@@ -459,6 +459,135 @@ def components(request: Request) -> Page:
             t"Anywhere else, wrap the code in {Code('with BaseElement.formatter:')} "
             t"to avoid leaking memory. None of this applies to t-strings.",
         ),
+        H2("Custom HTML Elements"),
+        Paragraph(
+            t"Custom elements, also known as web components, are HTML elements defined "
+            t"in JavaScript. To use one, create a subclass of {Code('Element')}, set "
+            t"{Code('html_name')} to the name of the tag and describe its attributes. "
+            t"For example, this is the {Code('<md-outlined-button>')} element from {
+                Link(
+                    'Material Web',
+                    to='https://material-web.dev/components/button/',
+                )
+            }:"
+        ),
+        CodeBlock(
+            """
+            from ludic.attrs import GlobalAttrs
+            from ludic.elements import Element
+            from ludic.html import div, span
+            from ludic.types import AnyChildren
+
+            class MdButtonAttrs(GlobalAttrs, total=False):
+                disabled: bool
+                href: str
+                trailing_icon: bool
+
+            class MdOutlinedButton(Element[AnyChildren, MdButtonAttrs]):
+                html_name = "md-outlined-button"
+            """,
+            language="python",
+        ),
+        Paragraph(
+            "The new element works like any other element, also inside a t-string:"
+        ),
+        CodeBlock(
+            """
+            button = MdOutlinedButton(
+                "Next", span("→", slot="icon"), trailing_icon=True
+            )
+
+            div(t"Continue: {button}").to_html()
+            """,
+            language="python",
+        ),
+        Paragraph("This renders as the following HTML (formatted for readability):"),
+        CodeBlock(
+            """
+            <div>
+              Continue:
+              <md-outlined-button trailing-icon="trailing-icon">
+                Next<span slot="icon">→</span>
+              </md-outlined-button>
+            </div>
+            """,
+            language="html",
+        ),
+        Message(
+            Title("Ludic renders only the tag"),
+            t"Load the JavaScript that defines the element yourself, e.g. with "
+            t"{Code('script(type="module", src="...")')} in the head of the page.",
+        ),
+        H3("Attributes of Custom Elements"),
+        List(
+            Item(
+                t"{i('Global attributes')}: Inherit from {Code('GlobalAttrs')} to "
+                t"accept {Code('id')}, {Code('class_')}, {Code('slot')}, "
+                t"{Code('hx_get')} and the others. Inherit from {Code('Attrs')} to "
+                t"accept only the attributes you define."
+            ),
+            Item(
+                t"{i('Names')}: Underscores become dashes, so "
+                t"{Code('trailing_icon')} renders as {Code('trailing-icon')}. Pass "
+                t"names that cannot be written this way through {Code('attrs')}, e.g. "
+                t"{Code('attrs={"@click": "next"}')}. These names are rendered "
+                t"unchanged and mypy does not check them."
+            ),
+            Item(
+                t"{i('Booleans')}: {Code('True')} renders the attribute, "
+                t"{Code('False')} omits it. If the element expects the text "
+                t"{Code('true')} or {Code('false')}, use "
+                t"{Code('Literal["true", "false"]')} as the type and pass a string."
+            ),
+            Item(
+                t"{i('JSON')}: Declare the attribute as {Code('str')} and pass "
+                t"{Code('json.dumps(...)')}. The value is escaped for you."
+            ),
+        ),
+        H3("Elements Without Children"),
+        Paragraph(
+            t"Use {Code('NoChildren')} for an element that does not accept any "
+            t"children:"
+        ),
+        CodeBlock(
+            """
+            from ludic.attrs import Attrs
+            from ludic.elements import Element
+            from ludic.types import NoChildren
+
+            class ModelViewerAttrs(Attrs):
+                src: str
+
+            class ModelViewer(Element[NoChildren, ModelViewerAttrs]):
+                html_name = "model-viewer"
+
+            ModelViewer(src="chair.glb").to_html()
+            '<model-viewer src="chair.glb"></model-viewer>'
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Do not set {Code('void_element')}, which leaves out the closing tag. "
+            t"Custom elements always need one."
+        ),
+        H3("Type Checking Custom Elements"),
+        Paragraph(
+            t"With the {
+                Link(
+                    'mypy plugin',
+                    to=f'{request.url_for("docs:index").path}#type-checking',
+                )
+            } enabled, mypy checks the children and the attributes of your elements:"
+        ),
+        CodeBlock(
+            """
+            MdOutlinedButton("Next", trailing_icon="yes")  # error: wrong type
+            MdOutlinedButton("Next", trailing="yes")  # error: unknown attribute
+            ModelViewer()  # error: missing attribute "src"
+            ModelViewer("Chair", src="chair.glb")  # error: no children allowed
+            """,
+            language="python",
+        ),
         H2("Available Methods"),
         Paragraph(
             t"All components (and elements too) inherit the following properties and "
