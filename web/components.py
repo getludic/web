@@ -190,7 +190,7 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                 "border-color": "transparent",
                 "background-color": theme.colors.white,
             },
-            "body:has(main.home) .site-header a:hover": {
+            "body:has(main.home) .site-header a:not(.logo):hover": {
                 "background-color": "rgb(255 255 255 / 0.25)",
             },
             ".site-header nav.site-nav ul": {
