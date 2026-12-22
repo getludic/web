@@ -3,11 +3,11 @@ from typing import NotRequired, override
 from ludic import Attrs, Component
 from ludic.catalog.buttons import ButtonLink
 from ludic.catalog.cards import Card
-from ludic.catalog.layouts import Box, Cluster, Grid
+from ludic.catalog.layouts import Box, Cluster
 from ludic.catalog.tabs import Tab, Tabs
 from ludic.catalog.typography import Code, CodeBlock, Link
-from ludic.html import a, b, div, h1, h2, h3, p, section, span, style
-from ludic.types import AnyChildren
+from ludic.html import a, b, code, div, h1, h2, h3, p, section, style
+from ludic.types import AnyChildren, NoChildren, Safe
 from ludic.web import LudicApp, Request
 from starlette.responses import FileResponse
 
@@ -15,6 +15,7 @@ from web import config
 from web.components import Quote
 from web.endpoints.docs.index import Counter
 from web.pages import HomePage
+from web.themes import INK, LEAF, field_color
 
 app = LudicApp(debug=config.DEBUG)
 
@@ -48,24 +49,69 @@ class Link(Component[str, LinkAttrs]):
 p(t"Hello {b('Stranger')}! Click {Link('here', to='/docs/')}.")
 """
 
-INVALID_CODE = """
-br("Hello, World!")
-html(body())
-div("Test", href="test")
-Link("here", too="/home")
-Link(div("here"), to="/home")
-Link("here")
-"""
+# Each line of app.py with the error mypy reports for it.
+TYPE_ERRORS: list[tuple[str, str]] = [
+    (
+        'br("Hello, World!")',
+        'Argument 1 to "br" has incompatible type "str"; expected "Never"',
+    ),
+    (
+        "html(body())",
+        'Argument 1 to "html" has incompatible type "body"; expected "head"',
+    ),
+    (
+        'div("Test", href="test")',
+        'Unexpected keyword argument "href" for "div"',
+    ),
+    (
+        'Link("here", too="/home")',
+        'Unexpected keyword argument "too" for "Link"; did you mean "to"?',
+    ),
+    (
+        'Link(div("here"), to="/home")',
+        'Argument 1 to "Link" has incompatible type "div"; expected "str"',
+    ),
+    (
+        'Link("here")',
+        'Missing named argument "to" for "Link"',
+    ),
+]
 
-MYPY_OUTPUT = """
-app.py:1: error: Argument 1 to "br" has incompatible type "str"; expected "Never"
-app.py:2: error: Argument 1 to "html" has incompatible type "body"; expected "head"
-app.py:3: error: Unexpected keyword argument "href" for "div"
-app.py:4: error: Unexpected keyword argument "too" for "Link"; did you mean "to"?
-app.py:5: error: Argument 1 to "Link" has incompatible type "div"; expected "str"
-app.py:6: error: Missing named argument "to" for "Link"
-Found 6 errors in 1 file (checked 1 source file)
-"""
+# The element tree of the hero code sample, drawn as the tree from the logo.
+HERO_TREE = Safe("""
+<svg viewBox="0 0 600 500" role="img" aria-label="The sample as a tree: a p element
+with the text Hello, a b element with Stranger, the text Click and an a element
+with here">
+<path class="crown" fill="currentColor"
+transform="translate(16 14)" d="M180 372C85 378 28 315 42 240
+22 165 78 108 150 112 168 45 240 14 300 16 360 14 432 45 450 112 522 108 578 165
+558 240 572 315 515 378 420 372Z"/>
+<path class="line" fill="none" stroke="currentColor" stroke-width="9"
+stroke-linecap="round" stroke-linejoin="round"
+d="M262 372H180C85 378 28 315 42 240 22 165 78 108 150 112 168 45
+240 14 300 16 360 14 432 45 450 112 522 108 578 165 558 240 572 315 515 378 420 372
+H338M300 488V340M300 340C300 260 215 280 215 190V95M300 340C300 250 385 270 385 160
+M300 415C300 330 125 370 125 270M300 415C300 340 470 370 470 270V190"/>
+<g class="tag" fill="currentColor"
+text-anchor="middle">
+<rect x="272" y="418" width="56" height="42" rx="21"/>
+<rect x="187" y="164" width="56" height="42" rx="21"/>
+<rect x="442" y="254" width="56" height="42" rx="21"/>
+<text fill="currentColor" x="300" y="446">p</text>
+<text fill="currentColor" x="215" y="192">b</text>
+<text fill="currentColor" x="470" y="282">a</text></g>
+<g class="text" fill="currentColor"
+text-anchor="middle">
+<rect x="78" y="245" width="94" height="42" rx="21"/>
+<rect x="152" y="78" width="126" height="42" rx="21"/>
+<rect x="333" y="132" width="104" height="42" rx="21"/>
+<rect x="427" y="172" width="86" height="42" rx="21"/>
+<text fill="currentColor" x="125" y="273">Hello</text>
+<text fill="currentColor" x="215" y="106">Stranger</text>
+<text fill="currentColor" x="385" y="160">! Click</text>
+<text fill="currentColor" x="470" y="200">here</text></g>
+</svg>
+""")
 
 FRAMEWORKS: list[tuple[str, str, str]] = [
     (
@@ -155,55 +201,54 @@ class Counter(Endpoint[CounterAttrs]):
 
 FEATURES: list[tuple[str, str, str]] = [
     (
-        "✓",
         "Type-guided HTML",
         "Every element knows which children and attributes it allows, so mypy "
         "catches invalid markup.",
+        'img(src="/logo.png", alt="Ludic")',
     ),
     (
-        "</>",
         "Components",
         "Compose pages from small Python classes, like in React, with typed "
         "children and attributes.",
+        "class Link(Component[str, LinkAttrs]): ...",
     ),
     (
-        't""',
         "t-strings",
         "Mix text and elements with Python 3.14 template strings, no template "
         "language needed.",
+        "p(t\"Hello {b('Stranger')}!\")",
     ),
     (
-        "<",
         "Escaped by default",
         "Text is always escaped. Trusted markup is marked explicitly with Safe.",
+        'p("<script>")  # &lt;script&gt;',
     ),
     (
-        "hx-",
         "htmx attributes",
         "Typed hx-* attributes make dynamic pages with almost no JavaScript.",
+        'button("Load", hx_get="/rows")',
     ),
     (
-        "{}",
         "Any framework",
         "Use the Starlette based web framework, FastAPI, Django, or just call "
         ".to_html().",
+        'p("Hello").to_html()',
     ),
     (
-        "◐",
         "Themes",
         "Components declare their CSS and read colors and sizes from the theme. "
         "This site's dark mode is a second theme.",
+        'style.use(lambda theme: {"a": {"color": theme.colors.primary}})',
     ),
     (
-        "▦",
         "Layouts",
         "Responsive layouts adopted from the Every Layout book, ready in the catalog.",
+        "Grid(Card(...), Card(...), Card(...))",
     ),
 ]
 
 
 class SectionAttrs(Attrs):
-    eyebrow: str
     title: str
     lead: NotRequired[AnyChildren]
     id: NotRequired[str]
@@ -211,7 +256,7 @@ class SectionAttrs(Attrs):
 
 
 class HomeSection(Component[AnyChildren, SectionAttrs]):
-    """A section of the homepage with a small label, a title and a lead."""
+    """A section of the homepage with a title and a lead next to it."""
 
     classes = ["home-section"]
     styles = style.use(
@@ -220,10 +265,17 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
                 "padding-block": theme.sizes.xxxxl * 1.6,
             },
             "section.home-section.tinted": {
-                "border-block": (
-                    f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
-                ),
                 "background-color": theme.colors.light.lighten(1),
+            },
+            "section.home-section.field": {
+                "background-color": field_color(theme),
+            },
+            ".home-section.field .section-header .lead": {
+                "color": theme.colors.dark,
+            },
+            ".home-section.field .btn:not(.primary)": {
+                "background-color": theme.colors.white,
+                "color": theme.colors.dark,
             },
             ".home-section > .section-content": {
                 "max-inline-size": "72rem",
@@ -231,23 +283,23 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
                 "padding-inline": theme.sizes.l,
             },
             ".home-section .section-header": {
-                "max-inline-size": "44rem",
+                "display": "grid",
+                "grid-template-columns": "minmax(0, 1.5fr) minmax(0, 1fr)",
+                "gap": f"{theme.sizes.s} {theme.sizes.xxl}",
+                "align-items": "flex-end",
                 "margin-block-end": theme.sizes.xxl,
             },
-            ".home-section .eyebrow": {
-                "color": theme.colors.primary.darken(1),
-                "font-size": theme.fonts.size * 0.8,
-                "font-weight": "700",
-                "letter-spacing": "0.08em",
-                "text-transform": "uppercase",
-            },
             ".home-section .section-header h2": {
-                "margin-block-start": theme.sizes.xxs,
-                "font-size": "clamp(1.9rem, 1.4rem + 1.8vw, 2.75rem)",
+                "font-size": "clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem)",
                 "line-height": 1.15,
             },
+            "@media (max-width: 58rem)": {
+                ".home-section .section-header": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
+            },
             ".home-section .section-header .lead": {
-                "margin-block-start": theme.sizes.s,
+                "margin": "0",
                 "color": theme.colors.dark.lighten(1),
                 "font-size": theme.fonts.size * 1.1,
             },
@@ -256,10 +308,7 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
 
     @override
     def render(self) -> section:
-        header = [
-            p(self.attrs["eyebrow"], classes=["eyebrow"]),
-            h2(self.attrs["title"]),
-        ]
+        header: list[h2 | p] = [h2(self.attrs["title"])]
         if lead := self.attrs.get("lead"):
             header.append(p(lead, classes=["lead"]))
         return section(
@@ -277,48 +326,67 @@ class Hero(Component[AnyChildren, Attrs]):
     styles = style.use(
         lambda theme: {
             "section.hero": {
-                "padding-block": f"{theme.sizes.xxxxl * 1.4} {theme.sizes.xxxxl}",
+                "padding-block": theme.sizes.xl,
+                # The green ends behind the code sample, which overlaps its edge.
                 "background-image": (
-                    "radial-gradient(60rem 30rem at 80% -10%, "
-                    f"{theme.colors.primary.lighten(1)}, transparent 70%)"
+                    f"linear-gradient(to top, transparent 9rem, {field_color(theme)} 0)"
                 ),
             },
             ".hero > .hero-content": {
                 "display": "grid",
-                "grid-template-columns": "minmax(0, 1fr) minmax(0, 1.1fr)",
-                "gap": theme.sizes.xxxl,
+                "grid-template-columns": "minmax(0, 1.1fr) minmax(0, 1fr)",
+                "gap": f"{theme.sizes.xxl} {theme.sizes.xxl}",
                 "align-items": "center",
                 "max-inline-size": "72rem",
                 "margin-inline": "auto",
                 "padding-inline": theme.sizes.l,
             },
             ".hero a.badge": {
-                "display": "inline-block",
-                "padding": f"{theme.sizes.xxxxs} {theme.sizes.s}",
-                "border": (
-                    f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
-                ),
-                "border-radius": "999px",
-                "background-color": theme.colors.white,
-                "color": theme.colors.dark.lighten(1),
-                "font-size": theme.fonts.size * 0.85,
-                "font-weight": "500",
+                "color": theme.colors.dark,
+                "font-size": theme.fonts.size * 0.95,
+                "font-weight": "600",
+                "text-decoration": "underline",
+                "text-underline-offset": "0.25em",
             },
-            ".hero a.badge:hover": {
-                "border-color": theme.colors.primary,
-                "text-decoration": "none",
+            ".hero .btn:not(.primary)": {
+                "background-color": theme.colors.white,
+                "color": theme.colors.dark,
+            },
+            ".hero svg": {
+                "display": "block",
+                "inline-size": "100%",
+                "max-inline-size": "36rem",
+                "margin-inline": "auto",
+            },
+            ".hero svg .crown": {
+                "color": "#2f6151" if theme.color_scheme == "dark" else "#d3edd4",
+            },
+            (".hero svg .line", ".hero svg .tag rect"): {
+                "color": LEAF if theme.color_scheme == "dark" else INK,
+            },
+            ".hero svg .tag text": {
+                "color": INK if theme.color_scheme == "dark" else "#ffffff",
+            },
+            ".hero svg .text rect": {
+                "color": "#ffffff",
+            },
+            ".hero svg .text text": {
+                "color": INK,
+            },
+            ".hero svg text": {
+                "font-family": theme.fonts.monospace,
+                "font-size": "19px",
+                "font-weight": "600",
             },
             ".hero h1": {
                 "margin-block-start": theme.sizes.m,
-                "font-size": "clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem)",
+                "font-size": "clamp(2.6rem, 1.6rem + 3.8vw, 4.5rem)",
                 "line-height": 1.05,
             },
-            ".hero h1 .accent": {
-                "color": theme.colors.primary,
-            },
             ".hero .lead": {
+                "max-inline-size": "34rem",
                 "margin-block-start": theme.sizes.l,
-                "color": theme.colors.dark.lighten(1),
+                "color": theme.colors.dark,
                 "font-size": theme.fonts.size * 1.2,
             },
             ".hero .cluster": {
@@ -328,26 +396,42 @@ class Hero(Component[AnyChildren, Attrs]):
                 "max-inline-size": "22rem",
                 "margin-block-start": theme.sizes.l,
             },
-            ".hero .hero-demo > * + *": {
-                "margin-block-start": theme.sizes.s,
+            ".hero .hero-demo": {
+                "display": "grid",
+                "grid-column": "1 / -1",
+                "grid-template-columns": "minmax(0, 1.35fr) minmax(0, 1fr)",
+                "gap": theme.sizes.m,
+            },
+            ".hero .hero-output": {
+                "display": "grid",
+                "grid-template-rows": "auto 1fr",
+                "gap": theme.sizes.m,
+            },
+            ".hero .hero-output pre": {
+                "white-space": "pre-wrap",
+                "overflow-wrap": "anywhere",
             },
             ".hero .result": {
-                "padding": f"{theme.sizes.s} {theme.sizes.l}",
+                "display": "flex",
+                "flex-direction": "column",
+                "justify-content": "center",
+                "padding": theme.sizes.l,
                 "border": (
                     f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
                 ),
                 "border-radius": theme.rounding.normal,
                 "background-color": theme.colors.white,
+                "font-size": theme.fonts.size * 1.35,
             },
             ".hero .result-label": {
                 "color": theme.colors.dark.lighten(1),
-                "font-size": theme.fonts.size * 0.75,
-                "font-weight": "600",
-                "letter-spacing": "0.06em",
-                "text-transform": "uppercase",
+                "font-size": theme.fonts.size * 0.7,
             },
             "@media (max-width: 60rem)": {
                 ".hero > .hero-content": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
+                ".hero .hero-demo": {
                     "grid-template-columns": "minmax(0, 1fr)",
                 },
             },
@@ -359,36 +443,139 @@ class Hero(Component[AnyChildren, Attrs]):
         return section(div(*self.children, classes=["hero-content"]))
 
 
-class FeatureIcon(Component[str, Attrs]):
-    classes = ["feature-icon"]
+class FeatureListAttrs(Attrs):
+    features: list[tuple[str, str, str]]
+
+
+class FeatureList(Component[NoChildren, FeatureListAttrs]):
+    """Features in rows, each with a line of code which shows it."""
+
+    classes = ["feature-list"]
     styles = style.use(
         lambda theme: {
-            ".feature-icon": {
-                "display": "inline-grid",
-                "place-items": "center",
-                "inline-size": "2.5rem",
-                "block-size": "2.5rem",
-                "border-radius": theme.rounding.normal,
-                "background-color": theme.colors.primary.lighten(1),
+            ".feature-list > .feature": {
+                "display": "grid",
+                "grid-template-columns": (
+                    "minmax(0, 0.7fr) minmax(0, 1.25fr) minmax(0, 1.25fr)"
+                ),
+                "gap": f"{theme.sizes.xxs} {theme.sizes.xl}",
+                "align-items": "center",
+                "padding-block": theme.sizes.m,
+                "border-block-start": (
+                    f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
+                ),
+            },
+            ".feature-list h3": {
+                "font-size": theme.fonts.size * 1.25,
+            },
+            ".feature-list .feature > *": {
+                "margin": "0",
+            },
+            ".feature-list p": {
+                "color": theme.colors.dark.lighten(1),
+            },
+            ".feature-list code": {
                 "color": theme.colors.primary.darken(1),
                 "font-family": theme.fonts.monospace,
-                "font-size": theme.fonts.size * 0.9,
-                "font-weight": "700",
+                "font-size": theme.fonts.size * 0.875,
+                "overflow-wrap": "anywhere",
             },
-            ".home-section .card h3": {
-                "font-size": theme.fonts.size * 1.1,
-                "letter-spacing": "-0.01em",
-            },
-            ".home-section .card p": {
-                "color": theme.colors.dark.lighten(1),
-                "font-size": theme.fonts.size * 0.95,
+            "@media (max-width: 50rem)": {
+                ".feature-list > .feature": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
             },
         }
     )
 
     @override
-    def render(self) -> span:
-        return span(*self.children, aria_hidden="true")
+    def render(self) -> div:
+        return div(
+            *(
+                div(h3(title), p(text), code(sample), classes=["feature"])
+                for title, text, sample in self.attrs["features"]
+            )
+        )
+
+
+class TypeErrorsAttrs(Attrs):
+    errors: list[tuple[str, str]]
+
+
+class TypeErrors(Component[NoChildren, TypeErrorsAttrs]):
+    """Lines of code, each next to the error mypy reports for it."""
+
+    classes = ["type-errors"]
+    styles = style.use(
+        lambda theme: {
+            ".type-errors": {
+                "overflow": "hidden",
+                "border-radius": theme.rounding.more,
+                "background-color": theme.code.background_color,
+                "color": theme.code.color,
+                "font-size": theme.fonts.size * 0.9,
+            },
+            ".type-errors > .row": {
+                "display": "grid",
+                "grid-template-columns": "minmax(0, 1fr) minmax(0, 1.5fr)",
+                "gap": f"{theme.sizes.xxxs} {theme.sizes.l}",
+                "align-items": "center",
+                "padding": f"{theme.sizes.s} {theme.sizes.l}",
+            },
+            ".type-errors > .row + .row": {
+                "border-block-start": f"{theme.borders.thin} solid #ffffff1f",
+            },
+            (".type-errors .file", ".type-errors .total"): {
+                "color": theme.code.line_number_color,
+            },
+            ".type-errors p": {
+                "font-family": theme.fonts.monospace,
+                "margin": "0",
+                "max-inline-size": "none",
+            },
+            ".type-errors .error": {
+                "color": "#ffaba3",
+            },
+            ".type-errors .code-block": {
+                "border": "0",
+                "padding": "0",
+                "background": "none",
+                "font-size": "1em",
+                "white-space": "pre-wrap",
+            },
+            "@media (max-width: 48rem)": {
+                ".type-errors > .row": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
+            },
+        }
+    )
+
+    @override
+    def render(self) -> div:
+        errors = self.attrs["errors"]
+        return div(
+            div(
+                p("app.py", classes=["file"]),
+                p("$ mypy app.py", classes=["file"]),
+                classes=["row"],
+            ),
+            *(
+                div(
+                    CodeBlock(line, language="python"),
+                    p(f"error: {message}", classes=["error"]),
+                    classes=["row"],
+                )
+                for line, message in errors
+            ),
+            div(
+                p(
+                    f"Found {len(errors)} errors in 1 file (checked 1 source file)",
+                    classes=["total"],
+                ),
+                classes=["row"],
+            ),
+        )
 
 
 class TwoColumns(Component[AnyChildren, Attrs]):
@@ -426,15 +613,13 @@ class DemoPanel(Component[AnyChildren, Attrs]):
                 "justify-content": "center",
                 "align-items": "center",
                 "padding": theme.sizes.xl,
-                "border": (
-                    f"{theme.borders.thin} dashed {theme.colors.light.darken(2)}"
-                ),
                 "border-radius": theme.rounding.more,
+                "background-color": field_color(theme),
                 "text-align": "center",
             },
             ".demo-panel .demo-note": {
                 "max-inline-size": "32ch",
-                "color": theme.colors.dark.lighten(1),
+                "color": theme.colors.dark,
                 "font-size": theme.fonts.size * 0.9,
             },
         }
@@ -449,7 +634,6 @@ class DemoPanel(Component[AnyChildren, Attrs]):
 def index(request: Request) -> HomePage:
     docs_url = request.url_for("docs:index").path
     hero_result = p(t"Hello {b('Stranger')}! Click {HeroLink('here', to=docs_url)}.")
-    accent = span("pure Python", classes=["accent"])
 
     return HomePage(
         Hero(
@@ -459,7 +643,7 @@ def index(request: Request) -> HomePage:
                     href=request.url_for("docs:components").path,
                     classes=["badge"],
                 ),
-                h1(t"Typed HTML components in {accent}"),
+                h1("Typed HTML components in pure Python"),
                 p(
                     "Write HTML as Python components. Your type checker validates "
                     "the markup, so wrong nesting, unknown attributes and missing "
@@ -481,6 +665,7 @@ def index(request: Request) -> HomePage:
                 ),
                 CodeBlock("pip install ludic", copy_button=True, classes=["install"]),
             ),
+            div(HERO_TREE),
             div(
                 CodeBlock(
                     HERO_CODE,
@@ -489,41 +674,34 @@ def index(request: Request) -> HomePage:
                     copy_button=True,
                 ),
                 div(
-                    p("Rendered by this page", classes=["result-label"]),
-                    hero_result,
-                    classes=["result"],
+                    CodeBlock(hero_result.to_html(), language="html", label="HTML"),
+                    div(
+                        p("Rendered by this page", classes=["result-label"]),
+                        hero_result,
+                        classes=["result"],
+                    ),
+                    classes=["hero-output"],
                 ),
-                CodeBlock(hero_result.to_html(), language="html", label="HTML"),
                 classes=["hero-demo"],
             ),
         ),
         HomeSection(
-            TwoColumns(
-                CodeBlock(INVALID_CODE, language="python", label="app.py"),
-                CodeBlock(MYPY_OUTPUT, label="$ mypy app.py", classes=["wrap"]),
-            ),
-            eyebrow="Type checking",
+            TypeErrors(errors=TYPE_ERRORS),
             title="Invalid markup is a type error",
             lead=(
                 "Elements and components declare the children and attributes they "
                 "accept. The mypy plugin checks every call, so mistakes show up in "
                 "your editor and in CI instead of in the browser."
             ),
-            classes=["tinted"],
         ),
         HomeSection(
-            Grid(
-                *(
-                    Card(FeatureIcon(icon), h3(title), p(text))
-                    for icon, title, text in FEATURES
-                ),
-            ),
-            eyebrow="Features",
+            FeatureList(features=FEATURES),
             title="Everything you need to render HTML, nothing more",
             lead=(
                 "At its core Ludic only renders HTML, so it fits into the web "
                 "framework you already use."
             ),
+            classes=["tinted"],
         ),
         HomeSection(
             Tabs(
@@ -536,11 +714,9 @@ def index(request: Request) -> HomePage:
                 ),
                 id="frameworks",
             ),
-            eyebrow="Integrations",
             title="Use it with your framework",
             lead=t"Return elements from Starlette, FastAPI or Django views, or "
             t"render a string with {Code('.to_html()')} anywhere else.",
-            classes=["tinted"],
         ),
         HomeSection(
             TwoColumns(
@@ -554,12 +730,12 @@ def index(request: Request) -> HomePage:
                     ),
                 ),
             ),
-            eyebrow="htmx",
             title="Interactive pages without writing JavaScript",
             lead=(
                 "Endpoints render themselves as components, and typed hx-* "
                 "attributes wire them together."
             ),
+            classes=["tinted"],
         ),
         HomeSection(
             TwoColumns(
@@ -607,7 +783,6 @@ def index(request: Request) -> HomePage:
                     ),
                 ),
             ),
-            eyebrow="AI tooling",
             title="Built for coding agents",
             lead=(
                 "Most code is now written with an AI assistant. Ludic ships "
@@ -615,15 +790,13 @@ def index(request: Request) -> HomePage:
                 "and check it with mypy."
             ),
             id="agents",
-            classes=["tinted"],
         ),
-        HomeSection(
+        section(
             Quote(
                 "I've just composed my first PageLayout component and I have no words!",
                 source="Igor Davydenko",
             ),
-            eyebrow="From the community",
-            title="Loved by Python developers",
+            classes=["home-section", "tinted"],
         ),
         HomeSection(
             Cluster(
@@ -644,10 +817,9 @@ def index(request: Request) -> HomePage:
                 ),
                 classes=["small"],
             ),
-            eyebrow="Get started",
             title="Build your next page with Ludic",
             lead=t"Install it with {Code('pip install ludic')} and follow the guide.",
-            classes=["tinted"],
+            classes=["field"],
         ),
         request=request,
     )

@@ -24,6 +24,7 @@ DESCRIPTION = (
 def font_faces(request: Request) -> str:
     inter = request.url_for("static", path="fonts/inter-latin.woff2").path
     mono = request.url_for("static", path="fonts/jetbrains-mono-latin.woff2").path
+    display = request.url_for("static", path="fonts/nunito-latin.woff2").path
     latin = (
         "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, "
         "U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, "
@@ -33,6 +34,9 @@ def font_faces(request: Request) -> str:
         "@font-face { font-family: Inter; font-style: normal; "
         "font-weight: 100 900; font-display: swap; "
         f'src: url("{inter}") format("woff2"); unicode-range: {latin}; }}\n'
+        "@font-face { font-family: Nunito; font-style: normal; "
+        "font-weight: 800; font-display: swap; "
+        f'src: url("{display}") format("woff2"); unicode-range: {latin}; }}\n'
         '@font-face { font-family: "JetBrains Mono"; font-style: normal; '
         "font-weight: 100 800; font-display: swap; "
         f'src: url("{mono}") format("woff2"); unicode-range: {latin}; }}'
@@ -60,11 +64,12 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
             },
             ("h1", "h2", "h3", "h4"): {
                 "color": theme.colors.dark.darken(1),
-                "font-weight": "700",
-                "letter-spacing": "-0.02em",
+                "font-family": theme.fonts.secondary,
+                "font-weight": "800",
+                "letter-spacing": "-0.01em",
             },
             ("h1",): {
-                "letter-spacing": "-0.035em",
+                "letter-spacing": "-0.02em",
                 "line-height": 1.15,
             },
             ("h1 > span", "h2 > span", "h1 > .code", "h2 > .code", "h3 > .code"): {
@@ -102,8 +107,12 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                 "font-size": theme.fonts.size * 1.05,
             },
             ("a.btn.primary", "button.btn.primary"): {
-                "color": theme.colors.primary.readable(),
-                "background-color": theme.colors.primary,
+                "color": theme.colors.white,
+                "background-color": (
+                    theme.colors.primary
+                    if theme.color_scheme == "dark"
+                    else theme.colors.black
+                ),
             },
             "@media (prefers-reduced-motion: reduce)": {
                 "*, *::before, *::after": {
@@ -118,11 +127,18 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
     def render(self) -> HtmlPage:
         request = self.attrs["request"]
         title = self.attrs.get("title", config.TITLE)
-        image_url = str(request.url_for("static", path="ludic.png"))
+        image_url = str(request.url_for("static", path="og.png"))
         head_links = [
             link(
                 rel="preload",
                 href=request.url_for("static", path="fonts/inter-latin.woff2").path,
+                as_="font",
+                type="font/woff2",
+                crossorigin=True,
+            ),
+            link(
+                rel="preload",
+                href=request.url_for("static", path="fonts/nunito-latin.woff2").path,
                 as_="font",
                 type="font/woff2",
                 crossorigin=True,
@@ -149,6 +165,8 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                 meta(property="og:description", content=DESCRIPTION),
                 meta(property="og:url", content=config.HOME_URL),
                 meta(property="og:image", content=image_url),
+                meta(property="og:image:width", content="1200"),
+                meta(property="og:image:height", content="630"),
                 meta(name="twitter:card", content="summary_large_image"),
                 meta(name="twitter:title", content=title),
                 meta(name="twitter:description", content=DESCRIPTION),
@@ -224,6 +242,12 @@ class Page(Component[AnyChildren, PageAttrs]):
                 "max-block-size": "calc(100vh - 6.5rem)",
                 "overflow-y": "auto",
             },
+            ".docs-layout .table-of-contents .toc-title": {
+                "font-size": theme.fonts.size * 0.925,
+                "font-weight": "700",
+                "letter-spacing": "normal",
+                "text-transform": "none",
+            },
             ".docs-layout .docs-aside .table-of-contents": {
                 "margin-block-end": theme.sizes.xl,
             },
@@ -233,6 +257,12 @@ class Page(Component[AnyChildren, PageAttrs]):
             },
             ".docs-layout #main-content > * + .with-anchor": {
                 "margin-block-start": theme.sizes.xxxl,
+            },
+            ".docs-layout #main-content > .with-anchor + *": {
+                "margin-block-start": theme.sizes.s,
+            },
+            (".docs-layout #main-content li", ".docs-layout #main-content ol"): {
+                "max-inline-size": "none",
             },
             ".docs-layout .page-footer": {
                 "margin-block-start": theme.sizes.xxxl,
