@@ -29,6 +29,7 @@ from ludic.web import Request
 
 from . import config
 from .navigation import SECTIONS, get_page
+from .themes import field_color
 
 GITHUB_ICON = Safe(
     '<svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" '
@@ -77,6 +78,8 @@ class Logo(Component[NoChildren, LogoAttrs]):
             "a.logo img": {
                 "width": "auto",
                 "height": "2.1rem",
+                # The image has an empty margin around the tree.
+                "margin-inline-start": "-0.55rem",
                 "filter": (
                     "invert(1) hue-rotate(180deg) brightness(1.15)"
                     if theme.color_scheme == "dark"
@@ -177,6 +180,18 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
             ".site-header > .navbar-content": {
                 "max-inline-size": "90rem",
                 "margin-inline": "auto",
+            },
+            # The header is a part of the green hero on the homepage.
+            "body:has(main.home) .site-header": {
+                "background-color": field_color(theme),
+                "border-color": "transparent",
+            },
+            "body:has(main.home) .site-header .search-bar input[type=search]": {
+                "border-color": "transparent",
+                "background-color": theme.colors.white,
+            },
+            "body:has(main.home) .site-header a:hover": {
+                "background-color": "rgb(255 255 255 / 0.25)",
             },
             ".site-header nav.site-nav ul": {
                 "display": "flex",
@@ -294,7 +309,7 @@ class Menu(Component[NoChildren, MenuAttrs]):
     styles = style.use(
         lambda theme: {
             ".docs-menu li.section > a.btn": {
-                "padding-inline": "0",
+                "padding-inline": "0.6rem",
                 "background": "none",
                 "color": theme.colors.dark.darken(1),
                 "font-weight": "700",
@@ -309,7 +324,7 @@ class Menu(Component[NoChildren, MenuAttrs]):
                 "margin-block-start": "0.125rem",
             },
             ".docs-menu li.subsection a.btn": {
-                "padding-block": "0.3rem",
+                "padding": "0.3rem 0.6rem",
                 "color": theme.colors.dark.lighten(1),
                 "font-size": theme.fonts.size * 0.925,
                 "font-weight": "normal",
@@ -426,6 +441,9 @@ class SiteFooter(Component[NoChildren, SiteFooterAttrs]):
     classes = ["site-footer"]
     styles = style.use(
         lambda theme: {
+            "main.home + footer.site-footer": {
+                "margin-block-start": "0",
+            },
             "footer.site-footer": {
                 "margin-block-start": theme.sizes.xxxxl * 2,
                 "border-block-start": (
@@ -576,20 +594,30 @@ class Quote(Component[str, QuoteAttrs]):
     classes = ["user-quote"]
     styles = style.use(
         lambda theme: {
-            "blockquote.user-quote": {
-                "padding-inline-start": theme.sizes.l,
-                "border-inline-start": (
-                    f"{theme.borders.thick} solid {theme.colors.primary}"
-                ),
-            },
             "blockquote.user-quote .quote-text": {
                 "color": theme.colors.dark.darken(1),
                 "font-size": theme.fonts.size * 1.15,
-                "font-style": "italic",
             },
             "blockquote.user-quote .quote-source": {
                 "margin-block-start": theme.sizes.xxs,
                 "color": theme.colors.dark.lighten(1),
+            },
+            # On the homepage the quote is a section of its own.
+            ".home blockquote.user-quote": {
+                "max-inline-size": "none",
+                "text-align": "center",
+            },
+            ".home blockquote.user-quote .quote-text": {
+                "max-inline-size": "26ch",
+                "margin-inline": "auto",
+                "font-family": theme.fonts.secondary,
+                "font-size": "clamp(1.6rem, 1.1rem + 2.2vw, 2.75rem)",
+                "font-weight": "800",
+                "line-height": 1.25,
+            },
+            ".home blockquote.user-quote .quote-source": {
+                "margin-block-start": theme.sizes.m,
+                "margin-inline": "auto",
             },
         }
     )
