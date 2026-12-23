@@ -43,6 +43,18 @@ GITHUB_ICON = Safe(
     '2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
 )
 
+BLUESKY_ICON = Safe(
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" '
+    'aria-hidden="true"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566'
+    " .944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479"
+    ".815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04"
+    "-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308"
+    ".953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 "
+    "8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364"
+    ".246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62"
+    '-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8z"/></svg>'
+)
+
 
 class BadgeAttrs(Attrs):
     url: str
@@ -125,6 +137,22 @@ class GitHubLink(Component[NoChildren, IconLinkAttrs]):
         return a(
             GITHUB_ICON,
             href=self.attrs["to"],
+            aria_label=self.attrs["label"],
+            title=self.attrs["label"],
+        )
+
+
+class BlueskyLink(Component[NoChildren, IconLinkAttrs]):
+    """An icon link styled like ``GitHubLink``."""
+
+    classes = ["icon-link"]
+
+    @override
+    def render(self) -> a:
+        return a(
+            BLUESKY_ICON,
+            href=self.attrs["to"],
+            rel="me",  # type: ignore[arg-type]  # not in Ludic's Literal
             aria_label=self.attrs["label"],
             title=self.attrs["label"],
         )
@@ -219,6 +247,12 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
             ".site-header .search-bar": {
                 "margin": "0",
             },
+            # Keeps the header on one row on tablets.
+            "@media (max-width: 56rem)": {
+                ".site-header .search-bar input[type=search]": {
+                    "inline-size": "13rem",
+                },
+            },
             "@media (max-width: 40rem)": {
                 "header.site-header": {
                     "position": "static",
@@ -235,6 +269,11 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                 },
                 ".site-header .search-bar": {
                     "flex-grow": "1",
+                    # The search field gives way to the icons, not the reverse.
+                    "min-inline-size": "0",
+                },
+                ".site-header a.icon-link": {
+                    "flex-shrink": "0",
                 },
                 ".site-header .search-bar input[type=search]": {
                     "inline-size": "100%",
@@ -276,6 +315,7 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                     hx_select="#main-content",
                 ),
                 GitHubLink(to=config.GITHUB_REPO_URL, label="Ludic on GitHub"),
+                BlueskyLink(to=config.BLUESKY_URL, label="Ludic on Bluesky"),
                 ColorSchemeToggle(),
                 classes=["small", "header-actions"],
             ),
@@ -530,6 +570,7 @@ class SiteFooter(Component[NoChildren, SiteFooterAttrs]):
                     "Community",
                     ("GitHub", config.GITHUB_REPO_URL),
                     ("Discord", config.DISCORD_INVITE_URL),
+                    ("Bluesky", config.BLUESKY_URL),
                     ("PyPI", "https://pypi.org/project/ludic/"),
                     ("Discussions", f"{config.GITHUB_REPO_URL}/discussions"),
                 ),
