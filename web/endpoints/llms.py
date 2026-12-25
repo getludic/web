@@ -24,8 +24,8 @@ CACHE_CONTROL = {"Cache-Control": "public, max-age=3600"}
 
 SUMMARY = (
     "Ludic lets you write HTML as typed Python components. The type checker "
-    "validates the markup, so wrong nesting, unknown attributes and missing "
-    "arguments are caught before a page renders. Ludic only renders HTML, so it "
+    "catches unknown attributes, missing arguments and children of the wrong type "
+    "before a page renders. Ludic only renders HTML, so it "
     "fits into Starlette, FastAPI, Django or any other framework, and it pairs "
     "with htmx."
 )
@@ -35,9 +35,12 @@ RULES = (
     "`p(t\"Hello {b('World')}!\")`. Use f-strings only in projects on Ludic 0.5.x "
     "(Python 3.12 and 3.13), which renders elements inside f-strings.",
     'Set `plugins = ["ludic.mypy_plugin"]` for mypy and run mypy after changes. '
-    "Only mypy with the plugin checks everything. pyright and ty check the "
-    "attributes passed to your own component only if it defines `__init__`. Use "
-    "mypy 2.0 or newer: older versions report every t-string as an error.",
+    "pyright and ty check the attributes passed to your own component only if it "
+    "defines `__init__`. Use mypy 2.0 or newer: older versions report every "
+    "t-string as an error.",
+    "Passing mypy does not mean the HTML is valid. Most elements accept any "
+    "children, so `p(div())` and `ul(div())` pass, and Ludic does not check types "
+    "at runtime. Follow the nesting rules of HTML yourself.",
     "Text children are escaped. Wrap only trusted HTML in `Safe`, never user input.",
     "The HTTP methods of an `Endpoint` (`get`, `post`, `put`, ...) are "
     "classmethods that usually return `Self`; `render()` builds the HTML.",

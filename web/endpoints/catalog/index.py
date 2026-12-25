@@ -37,8 +37,8 @@ def index(request: Request) -> Page:
         ),
         List(
             Item(
-                "You write HTML in pure Python, this removes any need for template "
-                "engines and offers type safety as a bonus."
+                "You write HTML in pure Python, so you do not need a template engine "
+                "and a type checker can check the attributes you pass to components."
             ),
             Item(
                 t"The generated CSS is simple, extensible, and easy to understand. "

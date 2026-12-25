@@ -53,8 +53,8 @@ def index(request: Request) -> Page:
         ),
         Paragraph(
             t"Ludic lets you write HTML as typed Python components. Your type checker "
-            t"validates the markup, so wrong nesting, unknown attributes and missing "
-            t"arguments are caught before a page ever renders. At its core Ludic only "
+            t"catches unknown attributes, missing arguments and children of the wrong "
+            t"type before a page ever renders. At its core Ludic only "
             t"renders HTML, so it fits into the web framework you already use, and it "
             t"pairs naturally with {Link('htmx', to='https://htmx.org/')}."
         ),
@@ -82,20 +82,24 @@ def index(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            "Invalid markup is a type error. This is what ",
+            "Many markup mistakes are type errors. This is what ",
             Link("mypy", to="https://mypy-lang.org/"),
-            " reports:",
+            " reports with the ",
+            Link("Ludic plugin", to="#type-checking"),
+            ":",
         ),
         CodeBlock(
             """
             br("Hello, World!")
             # error: Argument 1 to "br" has incompatible type "str"; expected "Never"
 
-            html(body())
-            # error: Argument 1 to "html" has incompatible type "body"; expected "head"
-
             div("Test", href="test")
             # error: Unexpected keyword argument "href" for "div"
+
+            button("Save", type="sumbit")
+            # error: Argument "type" to "button" has incompatible type
+            #        "Literal['sumbit']";
+            #        expected "Literal['submit', 'reset', 'button']"
 
             Link("here", too="/home")
             # error: Unexpected keyword argument "too" for "Link"; did you mean "to"?
@@ -108,11 +112,21 @@ def index(request: Request) -> Page:
             """,
             language="python",
         ),
+        Paragraph(
+            t"This is not a full HTML validator. Attributes are typed for each "
+            t"element, but most elements accept any children, so mypy does not "
+            t"report {Code('p(div())')} or {Code('ul(div())')}. Only some elements "
+            t"limit their children: {Code('br')} and {Code('img')} accept none, "
+            t"{Code('title')} and {Code('option')} only text, {Code('ul')} and "
+            t"{Code('table')} only elements, and {Code('html')} a {Code('head')} "
+            t"followed by a {Code('body')}. Your own components accept the types you "
+            t"declare. Ludic does not check any of this at runtime."
+        ),
         H2("Features"),
         List(
             Item(
-                t"{b('Type-guided HTML')}: every element knows which children and "
-                t"attributes it allows"
+                t"{b('Type-guided HTML')}: every element has typed attributes, and "
+                t"some also limit their children"
             ),
             Item(
                 t"{b('Components')} in pure Python, composed like in "
@@ -141,7 +155,8 @@ def index(request: Request) -> Page:
         ),
         H2("Comparison"),
         Paragraph(
-            "Here is how Ludic compares to other ways of producing HTML in Python:"
+            "Here is how Ludic compares to other ways of producing HTML in Python, "
+            "as of December 2026:"
         ),
         Table(
             TableHead(
@@ -161,12 +176,20 @@ def index(request: Request) -> Page:
                 "Template files",
             ),
             TableRow(
-                "Children and attributes type-checked per element",
-                "Yes",
-                "No",
-                "No",
-                "No",
-                "No",
+                "Attributes a type checker verifies",
+                "Names and values, per element",
+                "Values, against one type for all attributes",
+                "Values of htmx attributes",
+                "None",
+                "None",
+            ),
+            TableRow(
+                "Children a type checker verifies",
+                "Void, text-only and some container elements, your components",
+                "Void elements",
+                "None",
+                "None",
+                "None",
             ),
             TableRow(
                 "Web framework",
@@ -179,8 +202,8 @@ def index(request: Request) -> Page:
             TableRow(
                 "Python",
                 "3.14+ (3.12+ with 0.5.x)",
-                "3.10+",
-                "3.10+",
+                "3.11+",
+                "3.11+",
                 "3.14+",
                 "3.7+",
             ),
@@ -189,14 +212,16 @@ def index(request: Request) -> Page:
         List(
             Item(
                 t"{b('htpy')} supports older Python versions and needs no type "
-                t"checker plugin."
+                t"checker plugin. Components are plain functions, so a type checker "
+                t"verifies their arguments too."
             ),
             Item(
                 t"{b('FastHTML')} is a complete web framework rather than a library "
                 t"you add to one."
             ),
             Item(
-                t"{b('tdom')} lets you write real HTML syntax instead of Python calls."
+                t"{b('tdom')} lets you write real HTML syntax instead of Python calls. "
+                t"Its authors describe it as pre-alpha."
             ),
             Item(
                 t"{b('Jinja2')} keeps templates in files that people who do not write "
@@ -325,11 +350,11 @@ def index(request: Request) -> Page:
             t"also powers Pylance in VS Code, and "
             t"{Link('ty', to='https://docs.astral.sh/ty/')} work without "
             t"configuration. They have no plugins, so they report less. Only mypy "
-            t"with the plugin checks everything:"
+            t"with the plugin reports all of these mistakes:"
         ),
         Table(
             TableHead("Mistake", "mypy with the plugin", "pyright", "ty"),
-            TableRow("Wrong children", "Yes", "Yes", "Yes"),
+            TableRow("Child of a type that is not accepted", "Yes", "Yes", "Yes"),
             TableRow("Wrong value of an attribute", "Yes", "Yes", "Yes"),
             TableRow("Unknown attribute", "Yes", "Yes", "No"),
             TableRow("Missing attribute of a component", "Yes", "Yes", "Yes"),
