@@ -8,7 +8,7 @@ from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import MessageInfo
 from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
-from ludic.html import b, span
+from ludic.html import b
 from ludic.web import Endpoint, Request
 
 from web import config
@@ -222,7 +222,7 @@ def index(request: Request) -> Page:
             """
             from typing import override
 
-            from ludic.html import b, span
+            from ludic.html import b
             from ludic.web import Endpoint, LudicApp, Request
             from ludic.catalog.buttons import ButtonDanger, ButtonSuccess
             from ludic.catalog.layouts import Box, Cluster
@@ -333,17 +333,12 @@ def index(request: Request) -> Page:
             TableRow("Wrong value of an attribute", "Yes", "Yes", "Yes"),
             TableRow("Unknown attribute", "Yes", "Yes", "No"),
             TableRow("Missing attribute of a component", "Yes", "Yes", "Yes"),
-            TableRow(
-                "Attributes of your own components",
-                "Yes",
-                span("With ", Code("__init__")),
-                span("With ", Code("__init__")),
-            ),
+            TableRow("Attributes of your own components", "Yes", "Partly", "Partly"),
         ),
         Paragraph(
-            t"The catalog components define {Code('__init__')}, so pyright and ty "
-            t"check their attributes. To get the same for your own component, add "
-            t"it too:"
+            t"Pyright and ty check the attributes of a component only if it defines "
+            t"{Code('__init__')}. The catalog components do. To get the same for your "
+            t"own component, add it too:"
         ),
         CodeBlock(
             """

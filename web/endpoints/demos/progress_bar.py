@@ -13,7 +13,7 @@ which goes on when the server stops responding.
 """
 
 from ludic.catalog.buttons import ButtonPrimary
-from ludic.catalog.layouts import Box
+from ludic.catalog.layouts import Box, Cluster
 from ludic.html import div, p, progress
 from ludic.web import LudicApp, Request
 
@@ -45,7 +45,7 @@ async def index(request: Request) -> Box:
     return Box(
         div(
             p("Ready", role="status"),
-            ButtonPrimary("Start report", hx_post=request.url_for(start).path),
+            Cluster(ButtonPrimary("Start report", hx_post=request.url_for(start).path)),
             hx_target="this",
             hx_swap="outerHTML",
             classes=["stack"],
@@ -66,7 +66,7 @@ async def status(request: Request, completed: int) -> div:
     # This fragment requests nothing, so the polling stops here.
     return div(
         p(t"Units sold: {sum(map(sum, BATCHES))}", role="status"),
-        ButtonPrimary("Run again", hx_post=request.url_for(start).path),
+        Cluster(ButtonPrimary("Run again", hx_post=request.url_for(start).path)),
         hx_target="this",
         hx_swap="outerHTML",
         classes=["stack"],
