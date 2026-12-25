@@ -190,6 +190,7 @@ class SearchBar(Component[NoChildren, InputFieldAttrs]):
             "name": "search",
             "placeholder": "Search the docs",
             "aria_label": "Search the docs",
+            "maxlength": config.SEARCH_MAX_LENGTH,
             **self.attrs,
         }
         return InputField(**attrs)

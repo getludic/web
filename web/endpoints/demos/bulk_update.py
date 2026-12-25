@@ -12,7 +12,7 @@ from ludic.web.parsers import ListParser
 
 from web.database import DB, PersonData
 
-app = LudicApp(debug=True)
+app = LudicApp()
 
 
 class PersonAttrs(Attrs, total=False):
@@ -73,7 +73,7 @@ class PeopleTable(Endpoint[PeopleAttrs]):
     async def post(cls, request: Request, data: ListParser[PersonAttrs]) -> Toast:
         db: DB = request.scope["db"]
 
-        items = {row["id"]: row for row in data.validate()}
+        items = {row["id"]: row for row in data.validate() if "id" in row}
         activations = {True: 0, False: 0}
 
         for person in db.people.values():

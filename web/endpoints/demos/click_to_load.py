@@ -9,6 +9,8 @@ from ludic.types import URLType
 from ludic.web import Endpoint, LudicApp
 from ludic.web.datastructures import QueryParams
 
+from .params import get_page
+
 app = LudicApp()
 
 
@@ -59,7 +61,7 @@ async def index() -> ContactsTable:
 class ContactsSlice(Endpoint[ContactsSliceAttrs]):
     @classmethod
     async def get(cls, params: QueryParams) -> Self:
-        page = int(params.get("page", 1))
+        page = get_page(params)
         return cls(page=page, contacts=load_contacts(page))
 
     @override

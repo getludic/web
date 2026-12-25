@@ -16,6 +16,8 @@ BLUESKY_URL = os.getenv(
     "LUDIC_BLUESKY_URL", "https://bsky.app/profile/getludic.bsky.social"
 )
 
+SEARCH_MAX_LENGTH = 100
+
 HTMX_VERSION = os.getenv("LUDIC_HTMX_VERSION", "2.0.11")
 ENABLE_PROFILING = os.getenv("LUDIC_ENABLE_PROFILING", "0") == "1"
 

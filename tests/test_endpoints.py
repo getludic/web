@@ -2,6 +2,7 @@ import re
 
 from starlette.testclient import TestClient
 
+from web import config
 from web.navigation import SECTIONS
 from web.server import app
 
@@ -161,3 +162,38 @@ def test_table_rows_have_as_many_cells_as_the_header() -> None:
                     rows = table.split("</table>")[0].split("<tr")[1:]
                     cells = {len(re.findall(r"<t[hd][ >]", row)) for row in rows}
                     assert len(cells) == 1, (path, cells)
+
+
+def test_search() -> None:
+    with TestClient(app) as client:
+        response = client.post("/search/", data={"search": "button"})
+        assert response.status_code == 200
+        assert "/catalog/buttons" in response.text
+
+
+def test_search_without_any_word_finds_nothing() -> None:
+    with TestClient(app) as client:
+        for query in ("the", "?", " ", "the of ..."):
+            response = client.post("/search/", data={"search": query})
+            assert response.status_code == 200, query
+            assert "No results found" in response.text
+
+
+def test_search_uses_only_the_start_of_a_long_query() -> None:
+    with TestClient(app) as client:
+        response = client.post("/search/", data={"search": "button " * 10_000})
+        assert response.status_code == 200
+        title = response.text.split("</h2>")[0]
+        assert len(title) < config.SEARCH_MAX_LENGTH + 200
+
+
+def test_search_accepts_invalid_requests() -> None:
+    with TestClient(app) as client:
+        headers = {"HX-Current-Url": "http://["}
+        response = client.post("/search/", data={"search": "button"}, headers=headers)
+        assert response.status_code == 200
+        assert response.headers["hx-replace-url"] == "/?search=button"
+
+        files = {"search": ("file.txt", b"button")}
+        response = client.post("/search/", files=files, follow_redirects=False)
+        assert response.status_code == 303

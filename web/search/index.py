@@ -66,6 +66,10 @@ class Index:
             return []
 
         analyzed_query = analyze(query)
+        if not analyzed_query:
+            # The query has only stop words or punctuation, e.g. "the" or "?".
+            return []
+
         results = self._results(analyzed_query)
         if search_type == "AND":
             # all tokens must be in the document
