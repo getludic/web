@@ -23,11 +23,14 @@ class CarSelect(Component[str, SelectFieldAttrs]):
 
     @override
     def render(self) -> SelectField:
+        attrs: SelectFieldAttrs = {
+            "label": "Car Manufacturer",
+            **self.attrs,
+            "name": "manufacturer",
+        }
         return SelectField(
             *[Option(child, value=child.lower()) for child in self.children],
-            label=self.attrs.pop("label", "Car Manufacturer"),
-            name="manufacturer",
-            **self.attrs,
+            **attrs,
         )
 
 
@@ -36,11 +39,14 @@ class CarModelsSelect(Component[str, SelectFieldAttrs]):
 
     @override
     def render(self) -> SelectField:
+        attrs: SelectFieldAttrs = {
+            "label": "Car Model",
+            **self.attrs,
+            "id": "models",
+        }
         return SelectField(
             *[Option(child, value=child.lower()) for child in self.children],
-            label=self.attrs.pop("label", "Car Model"),
-            id="models",
-            **self.attrs,
+            **attrs,
         )
 
 
@@ -61,6 +67,6 @@ def models(
     manufacturer: str | None = None, db: Database = Depends(get_db)
 ) -> CarModelsSelect:
     if car := db.find_car_by_name(manufacturer):
-        return CarModelsSelect(*car.models, label=None)  # type: ignore
+        return CarModelsSelect(*car.models, label="")
     else:
         raise NotFoundError("Car could not be found")

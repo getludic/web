@@ -10,7 +10,7 @@ from ludic.html import span, style
 from ludic.web import Endpoint, LudicApp, Request
 from ludic.web.parsers import ListParser
 
-from web.database import DB
+from web.database import DB, PersonData
 
 app = LudicApp(debug=True)
 
@@ -53,6 +53,15 @@ class Toast(Inline):
         return span(*self.children, id=self.id)
 
 
+def person_attrs(person: PersonData) -> PersonAttrs:
+    return PersonAttrs(
+        id=person.id,
+        name=person.name,
+        email=person.email,
+        active=person.active,
+    )
+
+
 @app.get("/")
 async def index(request: Request) -> PeopleTable:
     return await PeopleTable.get(request)
@@ -78,7 +87,7 @@ class PeopleTable(Endpoint[PeopleAttrs]):
     @classmethod
     async def get(cls, request: Request) -> Self:
         db: DB = request.scope["db"]
-        return cls(people=(person.to_dict() for person in db.people.values()))
+        return cls(people=[person_attrs(person) for person in db.people.values()])
 
     @override
     def render(self) -> Form:

@@ -59,7 +59,6 @@ class SampleSearch(Component[NoChildren, GlobalAttrs]):
     def render(self) -> InputField:
         return InputField(
             type="search",
-            label=None,
             placeholder="Custom search bar",
             **self.attrs,
         )

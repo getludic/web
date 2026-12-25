@@ -1,3 +1,6 @@
+import re
+import time
+
 from httpx import Response
 from starlette.testclient import TestClient
 
@@ -127,3 +130,72 @@ def test_cascading_selects() -> None:
             client.get("/demos/cascading-selects/models/?manufacturer=audi").status_code
             == 200
         )
+
+
+def test_inline_validation() -> None:
+    base = "/demos/inline-validation"
+    invalid, taken = "Please enter a valid email", "That email is already taken"
+
+    with TestClient(app) as client:
+        index = client.get(f"{base}/")
+        assert index.status_code == 200
+        assert f'hx-post="{base}/contact/email/"' in index.text
+        assert f'hx-post="{base}/contact/"' in index.text
+        assert "error-message" not in index.text
+
+        for url in (f"{base}/contact/email/", f"{base}/contact/"):
+            for email, error in (("", invalid), ("a@b", invalid), ("a@b.c", taken)):
+                response = client.post(url, data={"email": email, "first_name": "Joe"})
+                assert response.status_code == 200
+                assert 'class="email-field error"' in response.text
+                assert error in response.text
+        assert 'value="Joe"' in response.text
+
+        escaped = client.post(f"{base}/contact/email/", data={"email": '"><script>'})
+        assert 'value="&quot;&gt;&lt;script&gt;"' in escaped.text
+
+        valid = client.post(f"{base}/contact/email/", data={"email": "test@test.com"})
+        assert 'class="email-field valid"' in valid.text
+        assert "error-message" not in valid.text
+
+        signup = client.post(f"{base}/contact/", data={"email": "test@test.com"})
+        assert "Thank you for signing up!" in signup.text
+
+
+def test_inline_validation_is_fast_for_long_emails() -> None:
+    # Without the length limit, the regular expression would take minutes.
+    email = "a@" + "." * 200_000 + "@"
+    with TestClient(app) as client:
+        start = time.perf_counter()
+        response = client.post(
+            "/demos/inline-validation/contact/email/", data={"email": email}
+        )
+        assert time.perf_counter() - start < 5
+        assert "Please enter a valid email" in response.text
+
+
+def test_progress_bar_stops_polling() -> None:
+    with TestClient(app) as client:
+        index = client.get("/demos/progress-bar/")
+        assert "Start report" in index.text
+        assert "hx-get" not in index.text
+
+        response = client.post("/demos/progress-bar/start/")
+        for completed in range(4):
+            assert f"Processed {completed} of 4 batches" in response.text
+            # Each response loads the next one just once.
+            assert 'hx-trigger="load delay:1s"' in response.text
+            found = re.search(r'hx-get="(/demos/progress-bar/job/\d+)"', response.text)
+            assert found
+            response = client.get(found[1])
+
+        assert "Units sold: 26" in response.text
+        assert "hx-get" not in response.text
+        # Numbers out of range end the report as well.
+        assert "hx-get" not in client.get("/demos/progress-bar/job/999").text
+
+
+def test_progress_bar_is_not_shared() -> None:
+    with TestClient(app) as first, TestClient(app) as second:
+        first.post("/demos/progress-bar/start/")
+        assert "Start report" in second.get("/demos/progress-bar/").text

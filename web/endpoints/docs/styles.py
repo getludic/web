@@ -57,6 +57,22 @@ def styles(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
+            t"When you keep the styles in a variable, annotate it with "
+            t"{Code('CSSProperties')}. Without the annotation, type checkers see a "
+            t"plain dictionary of strings and report every place that uses it:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import td
+            from ludic.styles import CSSProperties
+
+            WRAP: CSSProperties = {"white-space": "pre-wrap"}
+
+            td("text", style=WRAP)
+            """,
+            language="python",
+        ),
+        Paragraph(
             t"You probably want to take the color from the "
             t"{Link('theme', to=themes_url)}:"
         ),

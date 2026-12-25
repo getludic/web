@@ -80,14 +80,17 @@ async def cascading_selects(request: Request) -> Page:
 
                 @override
                 def render(self) -> SelectField:
+                    attrs: SelectFieldAttrs = {
+                        "label": "Car Manufacturer",
+                        **self.attrs,
+                        "name": "manufacturer",
+                    }
                     return SelectField(
                         *[
                             Option(child, value=child.lower())
                             for child in self.children
                         ],
-                        label=self.attrs.pop("label", "Car Manufacturer"),
-                        name="manufacturer",
-                        **self.attrs,
+                        **attrs,
                     )
 
 
@@ -96,14 +99,17 @@ async def cascading_selects(request: Request) -> Page:
 
                 @override
                 def render(self) -> SelectField:
+                    attrs: SelectFieldAttrs = {
+                        "label": "Car Model",
+                        **self.attrs,
+                        "id": "models",
+                    }
                     return SelectField(
                         *[
                             Option(child, value=child.lower())
                             for child in self.children
                         ],
-                        label=self.attrs.pop("label", "Car Model"),
-                        id="models",
-                        **self.attrs,
+                        **attrs,
                     )
             """,
             language="python",
@@ -147,7 +153,7 @@ async def cascading_selects(request: Request) -> Page:
                 manufacturer: str | None = None, db: Database = Depends(get_db)
             ) -> CarModelsSelect:
                 if car := db.find_car_by_name(manufacturer):
-                    return CarModelsSelect(*car.models, label=None)
+                    return CarModelsSelect(*car.models, label="")
                 else:
                     raise NotFoundError("Car could not be found")
             """,

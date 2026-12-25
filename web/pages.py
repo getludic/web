@@ -96,7 +96,7 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                 "font-weight": "600",
                 "line-height": 1.5,
                 "padding": "0.45em 1em",
-                "transition": "filter 0.15s, background-color 0.15s",
+                "transition": "background-color 0.15s",
             },
             ("a.btn.small", "button.btn.small"): {
                 "padding": "0.2em 0.65em",
@@ -208,6 +208,7 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                 SiteFooter(request=request),
                 htmx_version=config.HTMX_VERSION,
             ),
+            lang="en",
         )
 
 

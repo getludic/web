@@ -415,6 +415,11 @@ def web_framework(request: Request) -> Page:
                 "the handler's arguments",
             ),
             Item(
+                Code("<name>: str | None"),
+                " a parameter of the query string, see ",
+                Link("Query Parameters", to="#query-parameters"),
+            ),
+            Item(
                 Code("request: Request"),
                 t" the Ludic's slightly modified {Code('ludic.web.requests.Request')} ",
                 t"class based on {Link("Starlette's one", to='https://www.starlette.io/requests/')}",
@@ -432,6 +437,41 @@ def web_framework(request: Request) -> Page:
             Item(
                 Code("headers: Headers"),
                 " HTTP headers exposed as an immutable, case-insensitive, multi-dict",
+            ),
+        ),
+        H3("Query Parameters"),
+        Paragraph(
+            t"An argument annotated with {Code('str | None')} gets the value of the "
+            t"query parameter with the same name. When the parameter is missing, the "
+            t"argument gets its default value, or {Code('None')} without one:"
+        ),
+        CodeBlock(
+            """
+            @app.get("/people/")
+            async def list_people(
+                page: str | None = "1", search: str | None = None
+            ) -> PeopleTable:
+                ...  # GET /people/?search=joe calls it with page="1", search="joe"
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                t"The value is always a string. Convert it in the handler and handle "
+                t"invalid input."
+            ),
+            Item(
+                t"An empty parameter, as in {Code('?page=')}, is an empty string, not "
+                t"the default value."
+            ),
+            Item(
+                t"An argument annotated only with {Code('str')} is not filled in "
+                t"from the query string."
+            ),
+            Item("A path parameter wins over a query parameter of the same name."),
+            Item(
+                t"Use {Code('params: QueryParams')} for parameters that repeat, e.g. "
+                t"{Code('params.getlist("tag")')}."
             ),
         ),
         H2("Parsers"),

@@ -320,6 +320,53 @@ def index(request: Request) -> Page:
             "mypy supports t-strings since version 2.0. Older versions report "
             "every t-string as an error."
         ),
+        Paragraph(
+            t"{Link('pyright', to='https://microsoft.github.io/pyright/')}, which "
+            t"also powers Pylance in VS Code, and "
+            t"{Link('ty', to='https://docs.astral.sh/ty/')} work without "
+            t"configuration. They have no plugins, so they report less. Only mypy "
+            t"with the plugin checks everything:"
+        ),
+        Table(
+            TableHead("Mistake", "mypy with the plugin", "pyright", "ty"),
+            TableRow("Wrong children", "Yes", "Yes", "Yes"),
+            TableRow("Wrong value of an attribute", "Yes", "Yes", "Yes"),
+            TableRow("Unknown attribute", "Yes", "Yes", "No"),
+            TableRow("Missing attribute of a component", "Yes", "Yes", "Yes"),
+            TableRow("Attributes of your own components", "Yes", "Partly", "Partly"),
+        ),
+        Paragraph(
+            t"Pyright and ty check the attributes of a component only if it defines "
+            t"{Code('__init__')}. The catalog components do. To get the same for your "
+            t"own component, add it too:"
+        ),
+        CodeBlock(
+            """
+            from typing import Unpack
+
+
+            class Link(Component[str, LinkAttrs]):
+                def __init__(self, *children: str, **attrs: Unpack[LinkAttrs]) -> None:
+                    super().__init__(*children, **attrs)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"ty accepts unknown attributes, such as "
+            t"{Code('div("Test", href="test")')}, because a {Code('TypedDict')} may "
+            t"contain more keys than it declares. To make ty report them for your "
+            t"own component, use a closed {Code('TypedDict')} for its attributes:"
+        ),
+        CodeBlock(
+            """
+            from typing_extensions import TypedDict
+
+
+            class LinkAttrs(TypedDict, closed=True):
+                to: str
+            """,
+            language="python",
+        ),
         H2("Integrations"),
         Paragraph(
             "Here is a list of integrations and a link to the guide on how to get "

@@ -72,6 +72,22 @@ def forms(request: Request) -> Page:
             """,
             language="python",
         ),
+        Paragraph(
+            t"The {Code('id')} of a field is its {Code('name')}, and the label "
+            t"points to it. Pass an {Code('id')} when the page has more fields with "
+            t"the same name. The label follows it:"
+        ),
+        CodeBlock(
+            """
+            InputField(label="E-mail", name="email", id="billing-email")
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"This works for {Code('SelectField')} and {Code('TextAreaField')} too. "
+            t"In a {Code('ChoiceField')}, the whole field gets the {Code('id')} and "
+            t"its inputs get {Code('{id}-{value}')}."
+        ),
         H2("Select Field"),
         Paragraph(
             t"The {Code('SelectField')} component is a wrapper around the "
@@ -263,10 +279,40 @@ def forms(request: Request) -> Page:
             @dataclass
             class FieldMeta:
                 label: str | Literal["auto"] | None = "auto"
-                kind: Literal["input", "textarea", "checkbox"] = "input"
+                kind: Literal["input", "textarea", "checkbox", "select"] = "input"
                 type: Literal["text", "email", "password", "hidden"] = "text"
-                attrs: InputAttrs | TextAreaAttrs | None = None
+                attrs: InputAttrs | TextAreaAttrs | SelectMetaAttrs | None = None
                 parser: Callable[[Any], PrimitiveChildren] | None = None
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"A value that is missing or {Code('None')} has no field. All the others "
+            t"have one, even when they are empty: {Code('""')}, {Code('0')} and "
+            t"{Code('False')}. Pass {Code('""')} for a field that the user should "
+            t"fill in, e.g. in a form for a new record."
+        ),
+        Paragraph(
+            t"A field with {Code('kind="select"')} takes its options from "
+            t"{Code('attrs')} and selects the one with the current value:"
+        ),
+        CodeBlock(
+            """
+            class TaskAttrs(Attrs):
+                priority: Annotated[
+                    int,
+                    FieldMeta(
+                        kind="select",
+                        attrs={
+                            "options": [
+                                {"value": "1", "label": "Low"},
+                                {"value": "2", "label": "High"},
+                            ]
+                        },
+                    ),
+                ]
+
+            create_fields({"priority": 2}, spec=TaskAttrs)  # selects "High"
             """,
             language="python",
         ),

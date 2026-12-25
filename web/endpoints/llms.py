@@ -35,7 +35,8 @@ RULES = (
     "`p(t\"Hello {b('World')}!\")`. Use f-strings only in projects on Ludic 0.5.x "
     "(Python 3.12 and 3.13), which renders elements inside f-strings.",
     'Set `plugins = ["ludic.mypy_plugin"]` for mypy and run mypy after changes. '
-    "Only mypy with the plugin checks the attributes passed to components. Use "
+    "Only mypy with the plugin checks everything. pyright and ty check the "
+    "attributes passed to your own component only if it defines `__init__`. Use "
     "mypy 2.0 or newer: older versions report every t-string as an error.",
     "Text children are escaped. Wrap only trusted HTML in `Safe`, never user input.",
     "The HTTP methods of an `Endpoint` (`get`, `post`, `put`, ...) are "
