@@ -1,4 +1,4 @@
-import os
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import TypedDict
@@ -35,10 +35,11 @@ from .middlewares import (
 )
 from .pages import Page
 from .search import Index, build_index
-from .search.cache import load_from_s3
 from .themes import dark_theme, light_theme
 
 themes.set_default_theme(light_theme)
+
+logger = logging.getLogger(__name__)
 
 
 class State(TypedDict):
@@ -52,11 +53,12 @@ async def lifespan(app: LudicApp) -> AsyncIterator[State]:
     style.load(cache=True, theme=light_theme)
     style.load(cache=True, theme=dark_theme)
 
-    index: Index | None = None
-    if bucket := os.environ.get("INDEX_S3_BUCKET"):
-        index = load_from_s3(bucket)
-    if index is None:
+    try:
         index = await build_index(app)
+    except Exception:
+        # The site is useful without the search, so start with an empty index.
+        logger.exception("Could not build the search index")
+        index = Index()
 
     yield {
         "index": index,

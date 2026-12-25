@@ -18,7 +18,9 @@ BLUESKY_URL = os.getenv(
 
 SEARCH_MAX_LENGTH = 100
 
-HTMX_VERSION = os.getenv("LUDIC_HTMX_VERSION", "2.0.11")
+# The file dist/htmx.min.js of the npm package htmx.org. The version is a part of
+# the name, so a new version is never mixed up with a cached old one.
+HTMX_FILE = "htmx/htmx-2.0.11.min.js"
 ENABLE_PROFILING = os.getenv("LUDIC_ENABLE_PROFILING", "0") == "1"
 
 # Hosts the app will respond to. Anything else gets a 400 from

@@ -1,4 +1,7 @@
+import hashlib
 import re
+from pathlib import Path
+from unittest.mock import patch
 
 from starlette.testclient import TestClient
 
@@ -197,3 +200,48 @@ def test_search_accepts_invalid_requests() -> None:
         files = {"search": ("file.txt", b"button")}
         response = client.post("/search/", files=files, follow_redirects=False)
         assert response.status_code == 303
+
+
+def test_htmx_is_hosted_by_the_site() -> None:
+    with TestClient(app) as client:
+        for path in ("/", "/docs/", "/examples/edit-row", "/missing"):
+            response = client.get(path)
+            assert (
+                f'<script src="/static/{config.HTMX_FILE}"></script>' in response.text
+            )
+            assert 'src="https://unpkg.com' not in response.text
+            assert "unpkg" not in response.headers["content-security-policy"]
+
+        response = client.get(f"/static/{config.HTMX_FILE}")
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        # The same file as in the npm package htmx.org 2.0.11.
+        assert hashlib.sha256(response.content).hexdigest() == (
+            "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717"
+        )
+        assert Path("static/htmx/LICENSE").exists()
+
+
+def test_site_starts_without_the_search_index() -> None:
+    with (
+        patch("web.server.build_index", side_effect=RuntimeError("broken")),
+        TestClient(app) as client,
+    ):
+        assert client.get("/").status_code == 200
+        response = client.post("/search/", data={"search": "button"})
+        assert response.status_code == 200
+        assert "No results found" in response.text
+
+
+def test_endpoints_keep_their_cache_times() -> None:
+    with TestClient(app) as client:
+        for path, seconds in (
+            ("/", 300),
+            ("/docs/", 3600),
+            ("/llms.txt", 3600),
+            ("/llms-full.txt", 3600),
+            ("/examples/edit-row.md", 3600),
+            ("/sitemap.xml", 86400),
+        ):
+            cache_control = client.get(path).headers["cache-control"]
+            assert cache_control == f"public, max-age={seconds}", path

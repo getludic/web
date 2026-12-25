@@ -8,6 +8,9 @@ default_install_hook_types:
 default_stages:
   - pre-commit
 
+# Files of other projects stay exactly as published.
+exclude: ^static/htmx/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

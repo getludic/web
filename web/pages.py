@@ -206,7 +206,7 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                 ),
                 *self.children,
                 SiteFooter(request=request),
-                htmx_version=config.HTMX_VERSION,
+                htmx_path=request.url_for("static", path=config.HTMX_FILE).path,
             ),
             lang="en",
         )
