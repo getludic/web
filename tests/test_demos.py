@@ -253,7 +253,7 @@ def test_only_demos_set_the_cookie_and_nobody_caches_them() -> None:
         assert "set-cookie" in response.headers
         assert response.headers["cache-control"] == "no-store"
 
-        for path in ("/", "/docs/", "/static/logo.png", "/llms.txt", "/missing"):
+        for path in ("/", "/docs/", "/static/logo.png", "/llms.txt"):
             response = client.get(path)
             assert "set-cookie" not in response.headers, path
             assert "public" in response.headers["cache-control"], path

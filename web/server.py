@@ -8,6 +8,7 @@ from ludic.catalog.typography import Paragraph
 from ludic.html import style
 from ludic.styles import themes
 from ludic.web import LudicApp, Request
+from ludic.web.responses import LudicResponse
 from ludic.web.routing import Mount
 from starlette.middleware import Middleware
 from starlette.middleware.gzip import GZipMiddleware
@@ -113,10 +114,12 @@ async def not_found(request: Request) -> Page:
 
 
 @app.exception_handler(500)
-async def server_error(request: Request) -> Page:
-    return Page(
+async def server_error(request: Request) -> LudicResponse:
+    page = Page(
         H1("Server Error"),
         Paragraph("Server encountered an error during processing."),
         request=request,
         active_item=None,
     )
+    # This response is made outside of the middlewares, which set the header.
+    return LudicResponse(page, 500, {"Cache-Control": "no-store"})
