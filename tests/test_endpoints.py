@@ -245,3 +245,54 @@ def test_endpoints_keep_their_cache_times() -> None:
         ):
             cache_control = client.get(path).headers["cache-control"]
             assert cache_control == f"public, max-age={seconds}", path
+
+
+def test_only_successful_responses_are_cached() -> None:
+    with TestClient(app, follow_redirects=False) as client:
+        static_file = f"/static/{config.HTMX_FILE}"
+        response = client.get(static_file)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "public, max-age=3600"
+
+        etag = {"If-None-Match": response.headers["etag"]}
+        response = client.get(static_file, headers=etag)
+        assert response.status_code == 304
+        assert response.headers["cache-control"] == "public, max-age=3600"
+
+        response = client.get(static_file, headers={"Range": "bytes=0-9"})
+        assert response.status_code == 206
+        assert response.headers["cache-control"] == "public, max-age=3600"
+
+        for path in (
+            "/static/htmx/missing.js",
+            "/docs/missing/",
+            "/catalog/missing/",
+            "/missing",
+        ):
+            response = client.get(path)
+            assert response.status_code == 404, path
+            assert response.headers["cache-control"] == "no-store", path
+
+        response = client.post(static_file)
+        assert response.status_code == 405
+        assert response.headers["cache-control"] == "no-store"
+
+        response = client.get("/docs")
+        assert response.status_code == 307
+        assert response.headers["cache-control"] == "no-store"
+
+        response = client.post("/search/", data={"search": ""})
+        assert response.status_code == 303
+        assert response.headers["cache-control"] == "no-store"
+
+
+def test_server_errors_are_not_cached() -> None:
+    with (
+        TestClient(app, raise_server_exceptions=False) as client,
+        patch("web.server.Index.search", side_effect=RuntimeError),
+    ):
+        response = client.post("/search/", data={"search": "table"})
+
+        assert response.status_code == 500
+        assert "Server Error" in response.text
+        assert response.headers["cache-control"] == "no-store"

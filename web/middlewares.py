@@ -181,9 +181,16 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
                     response.status_code = 304
                     response.headers["Content-Length"] = "0"
 
-        # The demos show the data of the visitor, and a cookie belongs to one
-        # visitor, so the CDN must never store them.
-        if request.url.path.startswith("/demos/") or "set-cookie" in response.headers:
+        # Errors and redirects can be wrong a moment later, such as a 404 for a new
+        # file from the old version during a deploy, and a redirect can depend on
+        # the headers of the request. The demos show the data of the visitor, and
+        # a cookie belongs to one visitor. The CDN must never store any of them.
+        cacheable = 200 <= response.status_code < 300 or response.status_code == 304
+        if (
+            not cacheable
+            or request.url.path.startswith("/demos/")
+            or "set-cookie" in response.headers
+        ):
             response.headers["Cache-Control"] = "no-store"
         # Add cache control for static-like content, unless the endpoint has its own
         elif request.url.path.startswith(("/static", "/catalog", "/docs")):

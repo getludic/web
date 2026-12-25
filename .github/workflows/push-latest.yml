@@ -41,14 +41,7 @@ jobs:
         env:
           IMAGE: ${{ steps.ecr-login.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
         run: |
-          # --provenance=false: Lambda doesn't accept OCI attestation manifests.
-          # --platform linux/amd64: must match aws_lambda_function.architectures.
-          docker buildx build \
-            --platform linux/amd64 \
-            --provenance=false \
-            --push \
-            -t "$IMAGE" \
-            .
+          scripts/push_image.sh "$IMAGE"
           DIGEST=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')
           echo "image_uri=${IMAGE%:*}@$DIGEST" >> "$GITHUB_OUTPUT"
 
@@ -65,4 +58,12 @@ jobs:
             --function-name "$LAMBDA_FUNCTION" \
             --image-uri "${{ steps.build.outputs.image_uri }}" \
             --publish \
+            --region "$AWS_REGION"
+
+      - name: Wait until Lambda runs the new image
+        # The -v2 waiter calls GetFunction, which the deploy role may use. The
+        # older function-updated needs GetFunctionConfiguration, which it may not.
+        run: |
+          aws lambda wait function-updated-v2 \
+            --function-name "$LAMBDA_FUNCTION" \
             --region "$AWS_REGION"
