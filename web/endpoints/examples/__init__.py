@@ -10,7 +10,9 @@ from . import (
     edit_row,
     index,
     infinite_scroll,
+    inline_validation,
     lazy_loading,
+    progress_bar,
 )
 
 router = Router()
@@ -24,4 +26,6 @@ router.add_route("/click-to-load", click_to_load.click_to_load)
 router.add_route("/delete-row", delete_row.delete_row)
 router.add_route("/edit-row", edit_row.edit_row)
 router.add_route("/infinite-scroll", infinite_scroll.infinite_scroll)
+router.add_route("/inline-validation", inline_validation.inline_validation)
 router.add_route("/lazy-loading", lazy_loading.lazy_loading)
+router.add_route("/progress-bar", progress_bar.progress_bar)

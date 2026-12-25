@@ -46,7 +46,7 @@ SECTIONS: tuple[Section, ...] = (
                 "components",
                 "Components",
                 "HTML elements, Component and ComponentStrict, typed attributes, "
-                "t-strings and the available helper types.",
+                "t-strings, custom HTML elements and the available helper types.",
             ),
             PageInfo(
                 "styles",
@@ -70,8 +70,8 @@ SECTIONS: tuple[Section, ...] = (
             PageInfo(
                 "web_framework",
                 "Web Framework",
-                "Routing, function and class-based endpoints, form parsers, error "
-                "handlers, exceptions, WebSockets and testing.",
+                "Routing, function and class-based endpoints, query parameters, form "
+                "parsers, error handlers, exceptions, WebSockets and testing.",
             ),
             PageInfo(
                 "integrations",
@@ -174,9 +174,19 @@ SECTIONS: tuple[Section, ...] = (
                 "Load more rows when the last one scrolls into view.",
             ),
             PageInfo(
+                "inline_validation",
+                "Inline Validation",
+                "Validate a form field on the server when it changes.",
+            ),
+            PageInfo(
                 "lazy_loading",
                 "Lazy Loading",
                 "Load slow content after the page renders.",
+            ),
+            PageInfo(
+                "progress_bar",
+                "Progress Bar",
+                "Start a job and poll its progress until it finishes.",
             ),
             PageInfo(
                 "cascading_selects",

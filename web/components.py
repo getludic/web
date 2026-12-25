@@ -3,7 +3,7 @@ from typing import override
 from ludic import Component
 from ludic.attrs import Attrs, GlobalAttrs
 from ludic.catalog.cards import Card
-from ludic.catalog.forms import InputField
+from ludic.catalog.forms import InputField, InputFieldAttrs
 from ludic.catalog.layouts import Cluster
 from ludic.catalog.navigation import NavBar, Navigation, NavItem
 from ludic.catalog.pages import ColorSchemeToggle
@@ -152,13 +152,13 @@ class BlueskyLink(Component[NoChildren, IconLinkAttrs]):
         return a(
             BLUESKY_ICON,
             href=self.attrs["to"],
-            rel="me",  # type: ignore[arg-type]  # not in Ludic's Literal
+            rel="me",
             aria_label=self.attrs["label"],
             title=self.attrs["label"],
         )
 
 
-class SearchBar(Component[NoChildren, GlobalAttrs]):
+class SearchBar(Component[NoChildren, InputFieldAttrs]):
     classes = ["search-bar"]
     styles = style.use(
         lambda theme: {
@@ -185,13 +185,14 @@ class SearchBar(Component[NoChildren, GlobalAttrs]):
 
     @override
     def render(self) -> InputField:
-        return InputField(
-            type="search",
-            name="search",
-            placeholder="Search the docs",
-            aria_label="Search the docs",
+        attrs: InputFieldAttrs = {
+            "type": "search",
+            "name": "search",
+            "placeholder": "Search the docs",
+            "aria_label": "Search the docs",
             **self.attrs,
-        )
+        }
+        return InputField(**attrs)
 
 
 class SiteHeaderAttrs(Attrs):

@@ -7,7 +7,7 @@ from ludic.web import Endpoint, LudicApp, Request
 from ludic.web.exceptions import NotFoundError
 from starlette.responses import Response
 
-from web.database import DB
+from web.database import DB, PersonData
 
 app = LudicApp()
 
@@ -21,6 +21,15 @@ class PersonAttrs(Attrs):
 
 class PeopleAttrs(Attrs):
     people: list[PersonAttrs]
+
+
+def person_attrs(person: PersonData) -> PersonAttrs:
+    return PersonAttrs(
+        id=person.id,
+        name=person.name,
+        email=person.email,
+        active=person.active,
+    )
 
 
 @app.get("/")
@@ -64,7 +73,7 @@ class PeopleTable(Endpoint[PeopleAttrs]):
     @classmethod
     def get(cls, request: Request) -> Self:
         db: DB = request.scope["db"]
-        return cls(people=[person.to_dict() for person in db.people.values()])
+        return cls(people=[person_attrs(person) for person in db.people.values()])
 
     @override
     def render(self) -> Table[TableHead, PersonRow]:

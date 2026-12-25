@@ -588,6 +588,104 @@ def components(request: Request) -> Page:
             """,
             language="python",
         ),
+        H3("Generating Classes From a Manifest"),
+        MessageWarning(
+            Title("Experimental"),
+            "The command and the shape of the generated code may change in a minor "
+            "release.",
+        ),
+        Paragraph(
+            t"Libraries such as {Link('Web Awesome', to='https://webawesome.com')} "
+            t"publish a {
+                Link(
+                    'Custom Elements Manifest',
+                    to='https://github.com/webcomponents/custom-elements-manifest',
+                )
+            }, a {Code('custom-elements.json')} file that describes their elements. "
+            t"Ludic can generate the classes from it:"
+        ),
+        CodeBlock(
+            "python -m ludic.contrib.cem custom-elements.json webawesome.py",
+            language="sh",
+        ),
+        Paragraph(
+            t"The class of {Code('<wa-button>')} is then {Code('WaButton')}, with "
+            t"typed attributes and the documentation from the manifest:"
+        ),
+        CodeBlock(
+            """
+            from webawesome import WaButton
+
+            WaButton("Save", variant="brand", with_caret=True).to_html()
+            '<wa-button variant="brand" with-caret="with-caret">Save</wa-button>'
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                "Do not edit the generated module. Run the command again after you "
+                "upgrade the library or Ludic."
+            ),
+            Item(
+                t"Attributes typed as {Code('Unmapped')} accept any simple value, "
+                t"because the manifest does not say precisely which ones are valid. "
+                t"Their docstring shows the original TypeScript type."
+            ),
+        ),
+        H3("Checking a Class Against the Browser"),
+        Paragraph(
+            "Type checkers compare your pages with the Python class, but nothing "
+            "compares the class with the JavaScript. A test in a browser can. Open a "
+            "page that loads the element, wait until it is defined and evaluate this "
+            "expression, which works in any browser test tool:"
+        ),
+        CodeBlock(
+            """
+            customElements.get("md-outlined-button").observedAttributes
+            """,
+            language="javascript",
+        ),
+        Paragraph(
+            t"Pass the resulting list to a function that looks for attributes which "
+            t"only the class has:"
+        ),
+        CodeBlock(
+            """
+            from typing import get_type_hints
+
+            from ludic.attrs import GlobalAttrs
+
+            def check_attributes(attrs: type, observed: list[str]) -> None:
+                own = get_type_hints(attrs).keys() - get_type_hints(GlobalAttrs).keys()
+                names = {name.strip("_").replace("_", "-") for name in own}
+                unknown = sorted(names - set(observed))
+                assert not unknown, f"The element does not observe {unknown}"
+
+            check_attributes(MdButtonAttrs, observed)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"If you rename {Code('trailing_icon')} in {Code('MdButtonAttrs')} to "
+            t"{Code('trailing_icons')}, the check fails with {
+                Code("The element does not observe ['trailing-icons']")
+            }. It has limits:"
+        ),
+        List(
+            Item(
+                t"{Code('observedAttributes')} lists only the attributes whose "
+                t"changes the element observes. An attribute that it reads in another "
+                t"way, or that only its CSS uses, is valid but fails the check."
+            ),
+            Item(
+                t"The attributes from {Code('GlobalAttrs')} are left out, because "
+                t"they work on every element and most elements do not observe them."
+            ),
+            Item(
+                "The check compares only the names, not the types of the values, and "
+                "it does not report attributes that the class is missing."
+            ),
+        ),
         H2("Available Methods"),
         Paragraph(
             t"All components (and elements too) inherit the following properties and "

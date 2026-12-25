@@ -8,7 +8,7 @@ from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import MessageInfo
 from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
-from ludic.html import b
+from ludic.html import b, span
 from ludic.web import Endpoint, Request
 
 from web import config
@@ -222,7 +222,7 @@ def index(request: Request) -> Page:
             """
             from typing import override
 
-            from ludic.html import b
+            from ludic.html import b, span
             from ludic.web import Endpoint, LudicApp, Request
             from ludic.catalog.buttons import ButtonDanger, ButtonSuccess
             from ludic.catalog.layouts import Box, Cluster
@@ -319,6 +319,58 @@ def index(request: Request) -> Page:
         Paragraph(
             "mypy supports t-strings since version 2.0. Older versions report "
             "every t-string as an error."
+        ),
+        Paragraph(
+            t"{Link('pyright', to='https://microsoft.github.io/pyright/')}, which "
+            t"also powers Pylance in VS Code, and "
+            t"{Link('ty', to='https://docs.astral.sh/ty/')} work without "
+            t"configuration. They have no plugins, so they report less. Only mypy "
+            t"with the plugin checks everything:"
+        ),
+        Table(
+            TableHead("Mistake", "mypy with the plugin", "pyright", "ty"),
+            TableRow("Wrong children", "Yes", "Yes", "Yes"),
+            TableRow("Wrong value of an attribute", "Yes", "Yes", "Yes"),
+            TableRow("Unknown attribute", "Yes", "Yes", "No"),
+            TableRow("Missing attribute of a component", "Yes", "Yes", "Yes"),
+            TableRow(
+                "Attributes of your own components",
+                "Yes",
+                span("With ", Code("__init__")),
+                span("With ", Code("__init__")),
+            ),
+        ),
+        Paragraph(
+            t"The catalog components define {Code('__init__')}, so pyright and ty "
+            t"check their attributes. To get the same for your own component, add "
+            t"it too:"
+        ),
+        CodeBlock(
+            """
+            from typing import Unpack
+
+
+            class Link(Component[str, LinkAttrs]):
+                def __init__(self, *children: str, **attrs: Unpack[LinkAttrs]) -> None:
+                    super().__init__(*children, **attrs)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"ty accepts unknown attributes, such as "
+            t"{Code('div("Test", href="test")')}, because a {Code('TypedDict')} may "
+            t"contain more keys than it declares. To make ty report them for your "
+            t"own component, use a closed {Code('TypedDict')} for its attributes:"
+        ),
+        CodeBlock(
+            """
+            from typing_extensions import TypedDict
+
+
+            class LinkAttrs(TypedDict, closed=True):
+                to: str
+            """,
+            language="python",
         ),
         H2("Integrations"),
         Paragraph(

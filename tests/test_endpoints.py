@@ -29,7 +29,9 @@ routes: list[str] = [
     "/examples/delete-row/",
     "/examples/edit-row/",
     "/examples/infinite-scroll/",
+    "/examples/inline-validation/",
     "/examples/lazy-loading/",
+    "/examples/progress-bar/",
     "/examples/complex-layout/",
     "/examples/cascading-selects/",
     "/llms.txt",
@@ -121,6 +123,12 @@ def test_every_page_links_its_markdown_version() -> None:
                 assert f'href="{markdown}">View as Markdown</a>' in html
 
 
+def test_pages_have_a_language() -> None:
+    with TestClient(app) as client:
+        for path in ("/", "/docs/", "/examples/progress-bar", "/missing"):
+            assert '<html lang="en">' in client.get(path).text
+
+
 def test_pages_have_light_and_dark_styles() -> None:
     with TestClient(app) as client:
         html = client.get("/docs/").text
@@ -142,3 +150,14 @@ def test_homepage_sections() -> None:
         assert 'href="/llms.txt"' in html
         assert "&lt;p&gt;Hello" not in html.split("<pre")[0]
         assert client.get("/code-samples/0").status_code == 404
+
+
+def test_table_rows_have_as_many_cells_as_the_header() -> None:
+    with TestClient(app) as client:
+        for section in SECTIONS:
+            for page in section.pages:
+                path = app.url_path_for(f"{section.name}:{page.name}")
+                for table in client.get(path).text.split("<table")[1:]:
+                    rows = table.split("</table>")[0].split("<tr")[1:]
+                    cells = {len(re.findall(r"<t[hd][ >]", row)) for row in rows}
+                    assert len(cells) == 1, (path, cells)
