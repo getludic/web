@@ -16,8 +16,9 @@ from .navigation import get_page, markdown_path
 from .themes import dark_theme, light_theme
 
 DESCRIPTION = (
-    "Typed HTML components in pure Python. Ludic checks your markup with the "
-    "type checker, mixes text and elements with t-strings and pairs with htmx."
+    "Typed HTML components in pure Python. Your type checker catches unknown "
+    "attributes and missing arguments, t-strings mix text with elements, and it "
+    "pairs with htmx."
 )
 
 

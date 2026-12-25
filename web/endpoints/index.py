@@ -56,12 +56,13 @@ TYPE_ERRORS: list[tuple[str, str]] = [
         'Argument 1 to "br" has incompatible type "str"; expected "Never"',
     ),
     (
-        "html(body())",
-        'Argument 1 to "html" has incompatible type "body"; expected "head"',
-    ),
-    (
         'div("Test", href="test")',
         'Unexpected keyword argument "href" for "div"',
+    ),
+    (
+        'button("Save", type="sumbit")',
+        'Argument "type" to "button" has incompatible type "Literal[\'sumbit\']"; '
+        "expected \"Literal['submit', 'reset', 'button']\"",
     ),
     (
         'Link("here", too="/home")',
@@ -202,8 +203,8 @@ class Counter(Endpoint[CounterAttrs]):
 FEATURES: list[tuple[str, str, str]] = [
     (
         "Type-guided HTML",
-        "Every element knows which children and attributes it allows, so mypy "
-        "catches invalid markup.",
+        "Every element has typed attributes, and some also limit their children, "
+        "so mypy catches many markup mistakes.",
         'img(src="/logo.png", alt="Ludic")',
     ),
     (
@@ -645,9 +646,9 @@ def index(request: Request) -> HomePage:
                 ),
                 h1("Typed HTML components in pure Python"),
                 p(
-                    "Write HTML as Python components. Your type checker validates "
-                    "the markup, so wrong nesting, unknown attributes and missing "
-                    "arguments fail before a page ever renders.",
+                    "Write HTML as Python components. Your type checker catches "
+                    "unknown attributes, missing arguments and children of the "
+                    "wrong type before a page ever renders.",
                     classes=["lead"],
                 ),
                 Cluster(
@@ -687,11 +688,12 @@ def index(request: Request) -> HomePage:
         ),
         HomeSection(
             TypeErrors(errors=TYPE_ERRORS),
-            title="Invalid markup is a type error",
+            title="Many markup mistakes are type errors",
             lead=(
-                "Elements and components declare the children and attributes they "
-                "accept. The mypy plugin checks every call, so mistakes show up in "
-                "your editor and in CI instead of in the browser."
+                "Elements and components declare the attributes and the types of "
+                "children they accept, and mypy with the Ludic plugin reports calls "
+                "that do not match. This is not a full HTML validator: elements such "
+                "as p and div accept any children, so a div inside a p passes."
             ),
         ),
         HomeSection(
@@ -785,9 +787,8 @@ def index(request: Request) -> HomePage:
             ),
             title="Built for coding agents",
             lead=(
-                "Most code is now written with an AI assistant. Ludic ships "
-                "instructions for agents, so they write type-safe Ludic code "
-                "and check it with mypy."
+                "Ludic ships instructions for coding agents that show how to write "
+                "typed components and check them with mypy."
             ),
             id="agents",
         ),

@@ -44,8 +44,10 @@ def styles(request: Request) -> Page:
         List(
             Item(
                 t"The {Code('CSSProperties')} class is a {Code('TypedDict')} for "
-                t"convenience since type checkers can highlight unknown or incorrect "
-                t"usage."
+                t"convenience since type checkers can highlight unknown properties "
+                t"and wrong values of properties with a fixed set of values, such as "
+                t"{Code('display')}. Other values are plain strings, so "
+                t"{Code('color="nonsense"')} passes."
             ),
             Item(
                 "You can also use a regular Python dictionary, which might be better "

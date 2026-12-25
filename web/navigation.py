@@ -118,7 +118,7 @@ SECTIONS: tuple[Section, ...] = (
             PageInfo(
                 "tables",
                 "Tables",
-                "Typed tables, and table rows generated from data.",
+                "Table components, and table rows generated from data.",
             ),
             PageInfo(
                 "loaders",

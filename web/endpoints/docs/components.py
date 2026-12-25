@@ -38,21 +38,19 @@ def components(request: Request) -> Page:
                 t"elements, creating a tree-like structure."
             ),
             Item(
-                t"{b('Types')}: A safety net to help you write correct code, "
-                t"preventing errors just like making sure LEGO pieces fit together "
-                t"properly."
+                t"{b('Types')}: Components declare the types of their children and "
+                t"attributes, so a type checker can report calls that do not match."
             ),
         ),
         H2("Types of Components"),
         List(
             Item(
-                t"{b('Regular')}: These are flexible, letting you have multiple "
-                t"children of any type."
+                t"{b('Regular')}: These accept any number of children of the type "
+                t"you declare. Use {Code('AnyChildren')} to accept everything."
             ),
             Item(
-                t"{b('Strict')}: Perfect for when you need precise control over the "
-                t"structure of your component – like a table where you must have a "
-                t"head and a body."
+                t"{b('Strict')}: These declare the type of each child and their "
+                t"order, for example a table that needs a head and a body."
             ),
         ),
         H2("Regular Components"),
@@ -85,16 +83,13 @@ def components(request: Request) -> Page:
                 List(Item(Code('<a href="..." style="color:#abc">...</a>'))),
             ),
             Item(
-                t"{i('Type Hints')}: {Code('Component[str, LinkAttrs]')} provides type "
-                t"safety:",
+                t"{i('Type Hints')}: {Code('Component[str, LinkAttrs]')} tells the "
+                t"type checker what the component accepts:",
                 List(
+                    Item(t"{i('str')}: All children of the component must be strings"),
                     Item(
-                        t"{i('str')}: Enforces that all children of the component "
-                        t"must be strings"
-                    ),
-                    Item(
-                        t"{i('LinkAttrs')}: Ensures the required to attribute is "
-                        t"present"
+                        t"{i('LinkAttrs')}: The {Code('to')} attribute is required "
+                        t"and must be a string"
                     ),
                 ),
             ),
@@ -107,12 +102,17 @@ def components(request: Request) -> Page:
         Paragraph("The component would be instantiated like this:"),
         CodeBlock('Link("here", to="https://example.org")', language="python"),
         Paragraph(
-            "Static type checkers will validate that you're providing the "
-            "correct arguments and their types."
+            t"mypy with the {
+                Link(
+                    'Ludic plugin',
+                    to=f'{request.url_for("docs:index").path}#type-checking',
+                )
+            } reports missing and unknown attributes and values or children of the "
+            t"wrong type. Ludic itself does not check the types when your code runs."
         ),
         H3("Multiple Children"),
         Paragraph(
-            t"The current definition doesn't strictly enforce a single child. "
+            t"The current definition doesn't limit the number of children. "
             t"This means you could technically pass multiple strings "
             t"({Code('Link("a", "b")')}). To create a stricter component, inherit "
             t"from {Code('ComponentStrict')}: This subclass of Component allows for "
@@ -153,8 +153,8 @@ def components(request: Request) -> Page:
         b("Explanation"),
         List(
             Item(
-                t"{i('Strictness')}: The {Code('ComponentStrict')} class allows you to "
-                t"enforce the exact types and order of children."
+                t"{i('Strictness')}: With {Code('ComponentStrict')} you declare the "
+                t"exact types and order of children, which the type checker verifies."
             ),
             Item(
                 t"{i('Table Structure')}:",
@@ -188,21 +188,43 @@ def components(request: Request) -> Page:
             """,
             language="python",
         ),
-        b("Key Benefits"),
+        b("Invalid Usage (Reported by mypy)"),
+        CodeBlock(
+            """
+            Table(TableBody(tr(...)), TableHead(tr(...)))
+            # error: Argument 1 to "Table" has incompatible type "TableBody";
+            #        expected "TableHead"
+            # error: Argument 2 to "Table" has incompatible type "TableHead";
+            #        expected "TableBody"
+            """,
+            language="python",
+        ),
+        b("What Is Not Checked"),
         List(
             Item(
-                t"{i('Enforce Structure')}: Prevent incorrect usage that could break "
-                t"your component's layout or functionality."
+                "The check applies only to the direct children of the component. "
+                "Most HTML elements accept any children, so what you put deeper in "
+                "the tree is mostly not checked."
             ),
             Item(
-                t"{i('Type Safety')}: Static type checkers ensure you're building "
-                t"valid component hierarchies."
+                "Nothing is checked at runtime. A table with swapped children still "
+                "renders, only the type checker reports it."
+            ),
+            Item(
+                t"The {
+                    Link(
+                        'Table component from the catalog',
+                        to=f'{request.url_for("catalog:tables").path}'
+                        '#checking-the-order',
+                    )
+                } is generic, so its order is checked only if you write the types in "
+                t"square brackets."
             ),
         ),
         H2("Attributes"),
         Paragraph(
-            t"To ensure type safety and clarity, define your component attributes "
-            t"using a subclass of the {Code('Attrs')} class. Here's how:"
+            t"To let type checkers verify the attributes of your component, define "
+            t"them in a subclass of the {Code('Attrs')} class. Here's how:"
         ),
         CodeBlock(
             """
@@ -359,7 +381,8 @@ def components(request: Request) -> Page:
         Paragraph(
             t"Ludic supports HTML {Code('data-*')} attributes through the special "
             t"{Code('dataset')} attribute. This feature allows you to add custom data "
-            t"attributes to HTML elements in a type-safe way."
+            t"attributes to HTML elements. Type checkers verify that the values are "
+            t"strings, numbers or booleans, but not the names."
         ),
         CodeBlock(
             """
@@ -384,8 +407,8 @@ def components(request: Request) -> Page:
                 t"hyphens in HTML: {Code('user_id')} becomes {Code('data-user-id')}."
             ),
             Item(
-                t"{i('Type safety')}: Values are automatically converted to strings "
-                t"and properly escaped for HTML."
+                t"{i('Escaping')}: Values are automatically converted to strings "
+                t"and escaped for HTML."
             ),
         ),
         b("Common Use Cases:"),

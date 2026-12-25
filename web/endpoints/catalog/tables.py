@@ -46,7 +46,9 @@ def tables(request: Request) -> Page:
         H2("Creating a Table"),
         Paragraph(
             t"The {Code('Table')} component accepts a {Code('TableHead')} as the first "
-            t"item and any number of {Code('TableRow')} items."
+            t"item and any number of {Code('TableRow')} items. Type checkers do not "
+            t"verify this order by default, see "
+            t"{Link('Checking the Order', to='#checking-the-order')}."
         ),
         Table(
             TableHead("First Name", "Last Name", "Age"),
@@ -85,9 +87,27 @@ def tables(request: Request) -> Page:
             """,
             language="python",
         ),
+        H3("Checking the Order"),
         Paragraph(
-            "Note that the type specification in the square brackets is only for the "
-            "type-checkers to pass."
+            t"{Code('Table')} is generic. Without the square brackets, mypy infers the "
+            t"types from the arguments, so a table with the head and the row swapped "
+            t"passes. With the types in the square brackets, mypy checks the order:"
+        ),
+        CodeBlock(
+            """
+            Table(TableRow("1"), TableHead("Id"))  # passes
+
+            Table[TableHead, TableRow](TableRow("1"), TableHead("Id"))
+            # error: Argument 1 to "Table" has incompatible type "TableRow";
+            #        expected "TableHead"
+            # error: Argument 2 to "Table" has incompatible type "TableHead";
+            #        expected "TableRow"
+            """,
+            language="python",
+        ),
+        Paragraph(
+            "The square brackets are only for type checkers. They do not change how "
+            "the table renders, and nothing checks the order at runtime."
         ),
         H2("Generating Table Rows"),
         Paragraph(
