@@ -13,13 +13,25 @@ from web.components import SearchResult
 app = LudicApp(debug=config.DEBUG)
 
 
+def get_current_url(headers: Headers) -> URL:
+    """Get the page the visitor searches from, or the homepage if it is invalid."""
+    url = URL(headers.get("HX-Current-Url", "/").split("#")[0])
+    try:
+        url.components  # noqa: B018  # parses the URL
+    except ValueError:
+        return URL("/")
+    return url
+
+
 @app.post("/search/")
 def search_docs(
     form: FormData, headers: Headers, request: Request
 ) -> tuple[Stack, HXHeaders] | RedirectResponse:
-    current_url = URL(headers.get("HX-Current-Url", "/").split("#")[0])
+    current_url = get_current_url(headers)
+    query = form.get("search")
 
-    if query := form.get("search"):
+    if query and isinstance(query, str):
+        query = query[: config.SEARCH_MAX_LENGTH]
         index = request.state.index
         search_results: list[SearchResult | Box] = [
             SearchResult(

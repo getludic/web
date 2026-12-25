@@ -49,14 +49,27 @@ class TrustForwardedHostMiddleware:
 
 
 class CookieStorageMiddleware(BaseHTTPMiddleware):
+    """Keep the data of the demos in a cookie, so each visitor has their own.
+
+    Only the demos get the cookie. Other responses are the same for everyone and
+    may be stored by a shared cache, such as the CDN in front of ``/static``,
+    which could send the cookie of one visitor to the others.
+    """
+
     COOKIE_STORAGE_KEY: str = "ludic-examples-state"
+    # Browsers ignore larger cookies.
+    MAX_COOKIE_SIZE: int = 4096
 
     async def dispatch(
         self, request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
+        if not request.url.path.startswith("/demos/"):
+            return await call_next(request)
+
         try:
             db = DB.from_json(request.cookies[self.COOKIE_STORAGE_KEY])
-        except KeyError, TypeError:
+        except KeyError, TypeError, ValueError, AttributeError, RecursionError:
+            # The cookie is missing or it is not what this app has stored.
             db = init_db()
 
         if not db.people:
@@ -69,7 +82,8 @@ class CookieStorageMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
 
         data = request.scope["db"].to_json()
-        response.set_cookie(self.COOKIE_STORAGE_KEY, data, max_age=3600)
+        if len(data) <= self.MAX_COOKIE_SIZE:
+            response.set_cookie(self.COOKIE_STORAGE_KEY, data, max_age=3600)
 
         return response
 
@@ -167,8 +181,11 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
                     response.status_code = 304
                     response.headers["Content-Length"] = "0"
 
+        # The demos show the data of the visitor.
+        if request.url.path.startswith("/demos/"):
+            response.headers["Cache-Control"] = "no-store"
         # Add cache control for static-like content
-        if request.url.path.startswith(("/static", "/catalog", "/docs")):
+        elif request.url.path.startswith(("/static", "/catalog", "/docs")):
             response.headers["Cache-Control"] = "public, max-age=3600"
         else:
             response.headers["Cache-Control"] = "public, max-age=300"

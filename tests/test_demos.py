@@ -1,10 +1,13 @@
 import re
 import time
+from unittest.mock import AsyncMock, patch
 
 from httpx import Response
+from ludic.web.routing import Mount
 from starlette.testclient import TestClient
 
 from web.database import DB
+from web.endpoints import demos
 from web.middlewares import CookieStorageMiddleware
 from web.server import app
 
@@ -199,3 +202,74 @@ def test_progress_bar_is_not_shared() -> None:
     with TestClient(app) as first, TestClient(app) as second:
         first.post("/demos/progress-bar/start/")
         assert "Start report" in second.get("/demos/progress-bar/").text
+
+
+def test_lazy_loading_waits_two_seconds_at_most() -> None:
+    with (
+        patch("web.endpoints.demos.lazy_loading.asyncio.sleep", AsyncMock()) as sleep,
+        TestClient(app) as client,
+    ):
+        for seconds, expected in ((0, 0), (1, 1), (2, 2), (3, 2), (10**30, 2)):
+            response = client.get(f"/demos/lazy-loading/load/{seconds}")
+            assert response.status_code == 200
+            sleep.assert_awaited_with(expected)
+
+
+def test_invalid_page_is_a_bad_request() -> None:
+    with TestClient(app) as client:
+        for demo in ("click-to-load", "infinite-scroll"):
+            for page in ("", "abc", "-1", "1.5", "²", "9" * 5000):
+                response = client.get(f"/demos/{demo}/contacts/", params={"page": page})
+                assert response.status_code == 400, (demo, page)
+
+
+def test_bulk_update_ignores_rows_without_id() -> None:
+    with TestClient(app) as client:
+        response = client.post(
+            "/demos/bulk-update/people/", data={"active:_foo:1": "on"}
+        )
+        assert response.status_code == 200
+
+
+def test_demos_do_not_show_tracebacks() -> None:
+    for route in demos.router.routes:
+        assert isinstance(route, Mount)
+        assert not route.app.debug, route.name  # type: ignore[attr-defined]
+
+
+def test_invalid_cookie_is_replaced() -> None:
+    for cookie in ("nonsense", "[]", "1", "null", "[" * 10_000):
+        headers = {"Cookie": f"{CookieStorageMiddleware.COOKIE_STORAGE_KEY}={cookie}"}
+        with TestClient(app) as client:
+            assert client.get("/", headers=headers).status_code == 200
+            response = client.get("/demos/edit-row/", headers=headers)
+            assert response.status_code == 200
+            assert get_db(response).people["1"].name == "Joe Smith"
+
+
+def test_only_demos_set_the_cookie_and_nobody_caches_them() -> None:
+    with TestClient(app) as client:
+        response = client.get("/demos/edit-row/")
+        assert "set-cookie" in response.headers
+        assert response.headers["cache-control"] == "no-store"
+
+        for path in ("/", "/docs/", "/static/logo.png", "/llms.txt", "/missing"):
+            response = client.get(path)
+            assert "set-cookie" not in response.headers, path
+            assert "public" in response.headers["cache-control"], path
+
+
+def test_too_large_data_is_not_stored() -> None:
+    with TestClient(app) as client:
+        data = {"name": "x" * 10_000, "email": "test@example.com"}
+        response = client.put("/demos/edit-row/people/1", data=data)
+        assert response.status_code == 200
+        assert "set-cookie" not in response.headers
+
+
+def test_visitors_do_not_share_data() -> None:
+    with TestClient(app) as first, TestClient(app) as second:
+        data = {"name": "Changed", "email": "test@example.com"}
+        first.put("/demos/edit-row/people/1", data=data)
+        assert "Changed" in first.get("/demos/edit-row/").text
+        assert "Changed" not in second.get("/demos/edit-row/").text
