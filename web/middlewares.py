@@ -141,7 +141,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
                 "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
                 "Content-Security-Policy": (
                     "default-src 'self'; "
-                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' unpkg.com; "
+                    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
                     "style-src 'self' 'unsafe-inline' fonts.googleapis.com; "
                     "font-src 'self' fonts.gstatic.com; "
                     "img-src 'self' data: https: github.com; "
@@ -181,14 +181,15 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
                     response.status_code = 304
                     response.headers["Content-Length"] = "0"
 
-        # The demos show the data of the visitor.
-        if request.url.path.startswith("/demos/"):
+        # The demos show the data of the visitor, and a cookie belongs to one
+        # visitor, so the CDN must never store them.
+        if request.url.path.startswith("/demos/") or "set-cookie" in response.headers:
             response.headers["Cache-Control"] = "no-store"
-        # Add cache control for static-like content
+        # Add cache control for static-like content, unless the endpoint has its own
         elif request.url.path.startswith(("/static", "/catalog", "/docs")):
-            response.headers["Cache-Control"] = "public, max-age=3600"
+            response.headers.setdefault("Cache-Control", "public, max-age=3600")
         else:
-            response.headers["Cache-Control"] = "public, max-age=300"
+            response.headers.setdefault("Cache-Control", "public, max-age=300")
 
         # Performance timing header for monitoring
         duration = time.time() - start_time
