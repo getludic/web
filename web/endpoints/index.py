@@ -743,7 +743,10 @@ def index(request: Request) -> HomePage:
             TwoColumns(
                 Card(
                     h3("Agent skills"),
-                    p("Teach any coding agent to write idiomatic Ludic code."),
+                    p(
+                        "Two skills for coding agents: one on writing components, "
+                        "one on building web apps."
+                    ),
                     CodeBlock(
                         "npx skills add https://github.com/getludic/ludic --skill '*'",
                         copy_button=True,
@@ -772,8 +775,8 @@ def index(request: Request) -> HomePage:
                 Card(
                     h3("llms.txt"),
                     p(
-                        "Every page of this site has a Markdown version, listed "
-                        "in llms.txt, or all in one file."
+                        "The docs, catalog and examples have Markdown versions, "
+                        "listed in llms.txt, or all in one file."
                     ),
                     Cluster(
                         a("llms.txt", href=request.url_for("llms_txt").path),
@@ -785,7 +788,7 @@ def index(request: Request) -> HomePage:
                     ),
                 ),
             ),
-            title="Built for coding agents",
+            title="Guides for coding agents",
             lead=(
                 "Ludic ships instructions for coding agents that show how to write "
                 "typed components and check them with mypy."

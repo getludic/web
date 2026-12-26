@@ -150,7 +150,8 @@ def test_homepage_sections() -> None:
         assert 'id="frameworks"' in html
         assert html.count('class="tab-input"') == 4
         assert 'id="counter"' in html
-        assert "Built for coding agents" in html
+        assert "Guides for coding agents" in html
+        assert 'id="agents"' in html
         assert 'href="/llms.txt"' in html
         assert "&lt;p&gt;Hello" not in html.split("<pre")[0]
         assert client.get("/code-samples/0").status_code == 404
