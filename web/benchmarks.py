@@ -17,8 +17,8 @@ LABELS = {
     COMPILED: "Ludic with compiled",
     "handwritten": "Handwritten f-strings",
     "jinja2": "Jinja2",
-    "minijinja": "MiniJinja",
-    "simple_html": "simple-html",
+    "minijinja": "MiniJinja (Rust)",
+    "simple_html": "simple-html (mypyc)",
     "htpy": "htpy",
     "fasthtml": "FastHTML",
 }

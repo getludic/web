@@ -72,6 +72,12 @@ def get_faster(case: str) -> str:
     return ", ".join(LABELS[name] for name in names[: names.index(COMPILED)]) or "none"
 
 
+def get_slower_than_ludic(case: str) -> str:
+    times = BENCHMARKS.times_us[case]
+    names = sorted(times, key=times.__getitem__)
+    return ", ".join(LABELS[name] for name in names[names.index("ludic") + 1 :])
+
+
 def performance(request: Request) -> Page:
     versions = BENCHMARKS.versions
     slower_cases = ", ".join(
@@ -106,18 +112,22 @@ def performance(request: Request) -> Page:
         H2("A Table with 1,000 Rows"),
         Paragraph(
             t"Each row has 6 columns, a link and a button. These take less time than "
-            t"Ludic with {Code('compiled')}: {get_faster('table')}."
+            t"Ludic with {Code('compiled')}: {get_faster('table')}. MiniJinja is "
+            t"written in Rust and simple-html is compiled to C with mypyc, while "
+            t"Ludic is pure Python, also with the decorator."
         ),
         BarChart(
-            "Time to create and render the table, shorter is better.",
+            "Time to create and render the table, shorter is better. Left out, "
+            "because they take longer than Ludic without the decorator: "
+            f"{get_slower_than_ludic('table')}. The next chart has them.",
             title="Table with 1,000 rows",
-            bars=get_bars("table"),
+            bars=get_bars("table", slowest="ludic"),
         ),
         BarChart(
-            "The same times without the libraries that take longer than Ludic without "
-            "the decorator. Shorter is better.",
-            title="Table with 1,000 rows, a closer look",
-            bars=get_bars("table", slowest="ludic"),
+            "The same times with all libraries that we measured, on a smaller scale. "
+            "Shorter is better.",
+            title="Table with 1,000 rows, all libraries",
+            bars=get_bars("table"),
         ),
         H2("Other Pages"),
         Paragraph(

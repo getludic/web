@@ -37,11 +37,25 @@ def test_bars_are_sorted_and_start_at_zero() -> None:
 
     with TestClient(app) as client:
         html = client.get("/docs/performance").text
-    main_chart = html.split("<figure")[1].split("</figure>")[0]
-    widths = re.findall(r"calc\(\(100% - 5rem\) \* ([\d.]+)\)", main_chart)
-    assert [float(width) for width in widths] == pytest.approx(
-        [value / values[-1] for value in values], abs=1e-4
-    )
+    closer = [bar.value for bar in get_bars("table", slowest="ludic")]
+    for chart, expected in zip(
+        html.split("<figure")[1:3], (closer, values), strict=True
+    ):
+        figure = chart.split("</figure>")[0]
+        widths = re.findall(r"calc\(\(100% - 5rem\) \* ([\d.]+)\)", figure)
+        assert [float(width) for width in widths] == pytest.approx(
+            [value / expected[-1] for value in expected], abs=1e-4
+        )
+
+
+def test_first_chart_names_the_libraries_that_it_leaves_out() -> None:
+    with TestClient(app) as client:
+        first, second = client.get("/docs/performance").text.split("<figure")[1:3]
+    caption = first.split("</figcaption>")[0]
+    shown = {bar.label for bar in get_bars("table", slowest="ludic")}
+    for bar in get_bars("table"):
+        assert (bar.label in shown) or (bar.label in caption)
+        assert f">{bar.label}</span>" in second
 
 
 def test_every_time_is_text_in_html_and_markdown() -> None:
