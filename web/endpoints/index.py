@@ -12,6 +12,7 @@ from ludic.web import LudicApp, Request
 from starlette.responses import FileResponse
 
 from web import config
+from web.benchmarks import BENCHMARKS, COMPILED, format_times
 from web.components import Quote
 from web.endpoints.docs.index import Counter
 from web.pages import HomePage
@@ -445,7 +446,7 @@ class Hero(Component[AnyChildren, Attrs]):
 
 
 class FeatureListAttrs(Attrs):
-    features: list[tuple[str, str, str]]
+    features: list[tuple[str, AnyChildren, str]]
 
 
 class FeatureList(Component[NoChildren, FeatureListAttrs]):
@@ -631,6 +632,20 @@ class DemoPanel(Component[AnyChildren, Attrs]):
         return div(*self.children)
 
 
+def get_performance_feature(request: Request) -> tuple[str, AnyChildren, str]:
+    times = BENCHMARKS.times_us["table"]
+    ludic, jinja2 = format_times([times[COMPILED], times["jinja2"]])
+    url = request.url_for("docs:performance").path
+    return (
+        "Compiled functions",
+        t"In our benchmark, a table with 1,000 rows renders in {ludic} with this "
+        t"decorator and in {jinja2} with Jinja2. {
+            Link('See all results', to=url)
+        }, also those where Jinja2 is faster.",
+        "@compiled",
+    )
+
+
 @app.get("/")
 def index(request: Request) -> HomePage:
     docs_url = request.url_for("docs:index").path
@@ -697,7 +712,7 @@ def index(request: Request) -> HomePage:
             ),
         ),
         HomeSection(
-            FeatureList(features=FEATURES),
+            FeatureList(features=[*FEATURES, get_performance_feature(request)]),
             title="Everything you need to render HTML, nothing more",
             lead=(
                 "At its core Ludic only renders HTML, so it fits into the web "

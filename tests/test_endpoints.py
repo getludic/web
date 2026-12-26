@@ -26,6 +26,7 @@ routes: list[str] = [
     "/docs/styles/",
     "/docs/web-framework/",
     "/docs/integrations/",
+    "/docs/performance/",
     "/examples/",
     "/examples/bulk-update/",
     "/examples/click-to-edit/",

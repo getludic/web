@@ -6,6 +6,7 @@ from . import (
     htmx,
     index,
     integrations,
+    performance,
     styles,
     themes,
     web_framework,
@@ -24,3 +25,4 @@ router.add_route("/styles", styles.styles)
 router.add_route("/themes", themes.themes)
 router.add_route("/web-framework", web_framework.web_framework)
 router.add_route("/integrations", integrations.integrations)
+router.add_route("/performance", performance.performance)
