@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-26",
+  "computer": "Apple M4 Pro, macOS 26.7.3",
+  "python": "3.14.7",
+  "ludic_commit": "132d81d6d34c3f4424a413183d7b20f0df64df36",
+  "versions": {
+    "handwritten": "3.0.4",
+    "jinja2": "3.1.6",
+    "minijinja": "3.1.0",
+    "simple_html": "3.1.1",
+    "htpy": "26.12.0",
+    "fasthtml": "0.15.13"
+  },
+  "runs": 3,
+  "largest_difference": 0.071,
+  "times_us": {
+    "fragment": {
+      "ludic": 4.2,
+      "compiled": 1.4,
+      "handwritten": 0.5,
+      "jinja2": 3.4,
+      "minijinja": 0.8,
+      "simple_html": 1.6,
+      "htpy": 21.3,
+      "fasthtml": 45.0
+    },
+    "form": {
+      "ludic": 56.9,
+      "compiled": 31.8,
+      "handwritten": 21.1,
+      "jinja2": 23.2,
+      "minijinja": 10.2,
+      "simple_html": 17.2,
+      "htpy": 227.2,
+      "fasthtml": 481.1
+    },
+    "table": {
+      "ludic": 5683.9,
+      "compiled": 1102.6,
+      "handwritten": 1066.8,
+      "jinja2": 1811.2,
+      "minijinja": 620.0,
+      "simple_html": 2052.5,
+      "htpy": 23119.1,
+      "fasthtml": 62186.9
+    },
+    "cards": {
+      "ludic": 206.6,
+      "compiled": 51.1,
+      "handwritten": 33.8,
+      "jinja2": 61.3,
+      "minijinja": 12.6,
+      "simple_html": 61.1,
+      "htpy": 895.4,
+      "fasthtml": 2032.2
+    },
+    "catalog": {
+      "ludic": 402.5,
+      "compiled": 403.0,
+      "handwritten": 34.0,
+      "jinja2": 61.3,
+      "minijinja": 12.6,
+      "simple_html": 61.5,
+      "htpy": 906.5,
+      "fasthtml": 2028.8
+    },
+    "text": {
+      "ludic": 178.4,
+      "compiled": 108.0,
+      "handwritten": 54.2,
+      "jinja2": 119.1,
+      "minijinja": 41.9,
+      "simple_html": 56.6,
+      "htpy": 656.6,
+      "fasthtml": 1407.5
+    },
+    "page": {
+      "ludic": 14.0,
+      "compiled": 14.0,
+      "handwritten": 0.8,
+      "jinja2": 4.8,
+      "minijinja": 2.1,
+      "simple_html": 2.3,
+      "htpy": 31.5,
+      "fasthtml": 77.6
+    }
+  }
+}

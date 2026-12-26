@@ -17,6 +17,7 @@ from ludic.catalog.utils import remove_whitespaces
 from ludic.html import a, b, br, code, em, h1, h2, h3, h4, i, li, ol, p, strong, ul
 
 from . import config
+from .charts import BarChart, ChartGrid
 from .components import Quote as SiteQuote
 
 HEADINGS: dict[type[BaseElement], int] = {
@@ -153,6 +154,15 @@ def code_block(node: CodeBlock) -> str:
     return f"```{language}\n{source.strip()}\n```"
 
 
+def charts(node: BarChart | ChartGrid) -> str:
+    if isinstance(node, ChartGrid):
+        return "\n\n".join(charts(chart) for chart in node.children)
+    rows = [f"| {bar.label} | {bar.text} |" for bar in node.attrs["bars"]]
+    description = "".join(inline(child) for child in node.children)
+    table = "\n".join(["| | Time |", "|---|--:|", *rows])
+    return f"**{node.attrs['title']}**\n\n{description}\n\n{table}"
+
+
 def block(node: object) -> str:
     """Render a block-level node, or an empty string for a live preview."""
     match node:
@@ -168,6 +178,8 @@ def block(node: object) -> str:
             return message(node)
         case Table():
             return table(node)
+        case BarChart() | ChartGrid():
+            return charts(node)
         case Quote() | SiteQuote():
             return quote(node)
         case Paragraph() | p() | b() | strong() | i() | em():
