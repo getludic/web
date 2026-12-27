@@ -9,7 +9,7 @@ default_stages:
   - pre-commit
 
 # Files of other projects stay exactly as published.
-exclude: ^static/htmx/
+exclude: ^(static/htmx|vendor)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
