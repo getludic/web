@@ -197,6 +197,16 @@ def test_search() -> None:
         assert "/catalog/buttons" in response.text
 
 
+def test_repeated_search_gives_the_same_html() -> None:
+    # The search index keeps the elements, so every search renders the same ones.
+    with TestClient(app) as client:
+        first, second = (
+            client.post("/search/", data={"search": "button"}).text for _ in range(2)
+        )
+        assert 'class="small btn primary"' in first
+        assert first == second
+
+
 def test_search_without_any_word_finds_nothing() -> None:
     with TestClient(app) as client:
         for query in ("the", "?", " ", "the of ..."):
