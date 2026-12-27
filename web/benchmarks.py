@@ -17,11 +17,15 @@ LABELS = {
     COMPILED: "Ludic with compiled",
     "handwritten": "Handwritten f-strings",
     "jinja2": "Jinja2",
+    "django": "Django templates",
     "minijinja": "MiniJinja (Rust)",
     "simple_html": "simple-html (mypyc)",
     "htpy": "htpy",
     "fasthtml": "FastHTML",
 }
+# The chart on the homepage shows only these. A test fails if one of them is faster
+# than Ludic with compiled, because the selection would then hide it.
+HOMEPAGE_LIBRARIES = (COMPILED, "jinja2", "django", "htpy", "fasthtml")
 # Smaller differences than this are not worth a claim.
 SIMILAR = 0.15
 

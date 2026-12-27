@@ -12,7 +12,14 @@ from ludic.web import LudicApp, Request
 from starlette.responses import FileResponse
 
 from web import config
-from web.benchmarks import BENCHMARKS, COMPILED, format_times
+from web.benchmarks import (
+    BENCHMARKS,
+    COMPILED,
+    HOMEPAGE_LIBRARIES,
+    LABELS,
+    format_times,
+)
+from web.charts import Bar, BarChart
 from web.components import Quote
 from web.endpoints.docs.index import Counter
 from web.pages import HomePage
@@ -446,7 +453,7 @@ class Hero(Component[AnyChildren, Attrs]):
 
 
 class FeatureListAttrs(Attrs):
-    features: list[tuple[str, AnyChildren, str]]
+    features: list[tuple[str, str, str]]
 
 
 class FeatureList(Component[NoChildren, FeatureListAttrs]):
@@ -632,18 +639,91 @@ class DemoPanel(Component[AnyChildren, Attrs]):
         return div(*self.children)
 
 
-def get_performance_feature(request: Request) -> tuple[str, AnyChildren, str]:
+def get_homepage_bars() -> list[Bar]:
+    """Get the bars of the selected libraries that are in the data."""
     times = BENCHMARKS.times_us["table"]
-    ludic, jinja2 = format_times([times[COMPILED], times["jinja2"]])
-    url = request.url_for("docs:performance").path
-    return (
-        "Compiled functions",
-        t"In our benchmark, a table with 1,000 rows renders in {ludic} with this "
-        t"decorator and in {jinja2} with Jinja2. {
-            Link('See all results', to=url)
-        }, also those where Jinja2 is faster.",
-        "@compiled",
+    names = sorted(
+        (name for name in HOMEPAGE_LIBRARIES if name in times), key=times.__getitem__
     )
+    texts = format_times([times[name] for name in names])
+    return [
+        Bar(
+            "Ludic with @compiled" if name == COMPILED else LABELS[name],
+            times[name],
+            text,
+            highlighted=name == COMPILED,
+        )
+        for name, text in zip(names, texts, strict=True)
+    ]
+
+
+class PerformanceAttrs(Attrs):
+    bars: list[Bar]
+    url: str
+
+
+class Performance(Component[NoChildren, PerformanceAttrs]):
+    """The last row of the features, with a chart instead of a line of code."""
+
+    classes = ["performance"]
+    styles = style.use(
+        lambda theme: {
+            ".performance": {
+                "display": "grid",
+                "grid-template-columns": "minmax(0, 0.7fr) minmax(0, 1.25fr)",
+                "gap": f"{theme.sizes.m} {theme.sizes.xl}",
+                "align-items": "center",
+                "padding-block-start": theme.sizes.l,
+                "border-block-start": (
+                    f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
+                ),
+            },
+            ".performance h3": {
+                "font-size": theme.fonts.size * 1.25,
+            },
+            ".performance .about p": {
+                "margin": f"{theme.sizes.xs} 0 0",
+                "color": theme.colors.dark.lighten(1),
+            },
+            ".performance figure.bar-chart": {
+                "margin": "0",
+                "background-color": theme.colors.white,
+            },
+            # Ludic joins equal media queries of all components before this one, so
+            # the selector has to be stronger than the one above.
+            "@media (max-width: 50rem)": {
+                "div.performance": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
+            },
+        }
+    )
+
+    @override
+    def render(self) -> div:
+        return div(
+            div(
+                h3("Compiled functions"),
+                p(
+                    t"Decorate a function with {Code('@compiled')} and Ludic writes "
+                    t"its constant HTML only once. It helps most with long lists and "
+                    t"tables."
+                ),
+                p(
+                    Link(
+                        "All results, including libraries and pages where Ludic is "
+                        "slower →",
+                        to=self.attrs["url"],
+                    )
+                ),
+                classes=["about"],
+            ),
+            BarChart(
+                "One benchmark on one computer, shorter is better.",
+                title="Time to render a table with 1,000 rows",
+                bars=self.attrs["bars"],
+            ),
+        )
 
 
 @app.get("/")
@@ -712,7 +792,11 @@ def index(request: Request) -> HomePage:
             ),
         ),
         HomeSection(
-            FeatureList(features=[*FEATURES, get_performance_feature(request)]),
+            FeatureList(features=FEATURES),
+            Performance(
+                bars=get_homepage_bars(),
+                url=request.url_for("docs:performance").path,
+            ),
             title="Everything you need to render HTML, nothing more",
             lead=(
                 "At its core Ludic only renders HTML, so it fits into the web "

@@ -47,22 +47,22 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
                 "margin-block-start": theme.sizes.xxxs,
                 "color": theme.colors.dark.lighten(1),
             },
-            ".docs-layout #main-content .bar-chart ol": {
+            "#main-content .bar-chart ol": {
                 "display": "grid",
                 "gap": theme.sizes.xs,
                 "margin": "0",
                 "padding": "0",
                 "list-style": "none",
             },
-            ".docs-layout #main-content .bar-chart li": {
+            "#main-content .bar-chart li": {
                 "display": "grid",
-                "grid-template-columns": "9.5rem minmax(0, 1fr)",
+                "grid-template-columns": "10.5rem minmax(0, 1fr)",
                 "gap": f"0 {theme.sizes.xs}",
                 "align-items": "center",
                 "margin": "0",
                 "line-height": 1.3,
             },
-            ".docs-layout #main-content .bar-chart .track": {
+            "#main-content .bar-chart .track": {
                 "display": "flex",
                 "margin": "0",
                 "gap": theme.sizes.xxs,
@@ -93,7 +93,7 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
                 "figure.bar-chart": {
                     "padding": theme.sizes.m,
                 },
-                ".docs-layout #main-content .bar-chart li": {
+                "#main-content .bar-chart li": {
                     "grid-template-columns": "minmax(0, 1fr)",
                 },
             },
@@ -156,7 +156,7 @@ class ChartGrid(Component[BarChart, Attrs]):
                 "margin-block": "0",
             },
             # The names are above the bars, which would be too short next to them.
-            ".docs-layout #main-content .chart-grid .bar-chart li": {
+            "#main-content .chart-grid .bar-chart li": {
                 "grid-template-columns": "minmax(0, 1fr)",
             },
             ".chart-grid .bar-chart .bar": {

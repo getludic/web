@@ -27,11 +27,15 @@ PACKAGES = {
     "compiled": None,
     "handwritten": "markupsafe",
     "jinja2": "jinja2",
+    "django": "django",
     "minijinja": "minijinja",
     "simple_html": "simple-html",
     "htpy": "htpy",
     "fasthtml": "python-fasthtml",
 }
+
+# Older versions of the benchmarks do not have these.
+OPTIONAL = {"django"}
 
 type Times = dict[str, dict[str, float]]
 """Microseconds of building and rendering together, by case and variant."""
@@ -45,10 +49,15 @@ def parse_run(output: str) -> Times:
             r"^\| (\w+) \| [\d.,]+ \| [\d.,]+ \| ([\d.,]+) \|", rest, re.M
         )
         times[case.strip()] = {name: float(us.replace(",", "")) for name, us in rows}
-        if missing := PACKAGES.keys() - times[case.strip()].keys():
+        names = times[case.strip()].keys()
+        if missing := PACKAGES.keys() - OPTIONAL - names:
             raise SystemExit(f"{case}: no times of {', '.join(sorted(missing))}")
+        if unknown := names - PACKAGES.keys():
+            raise SystemExit(f"{case}: unknown names {', '.join(sorted(unknown))}")
     if not times:
         raise SystemExit("This is not the output of the benchmarks")
+    if len({frozenset(case) for case in times.values()}) > 1:
+        raise SystemExit("Some libraries are not in all cases")
     return times
 
 
@@ -96,13 +105,18 @@ def main() -> None:
     args = parser.parse_args()
 
     runs = [parse_run(path.read_text()) for path in args.runs]
+    measured = runs[0]["table"].keys()
+    if any(run["table"].keys() != measured for run in runs):
+        raise SystemExit("The runs do not have the same libraries")
     data = {
         "date": args.date,
         "computer": get_computer(),
         "python": platform.python_version(),
         "ludic_commit": args.commit,
         "versions": {
-            name: version(package) for name, package in PACKAGES.items() if package
+            name: version(package)
+            for name, package in PACKAGES.items()
+            if package and name in measured
         },
         "runs": len(runs),
         "largest_difference": round(get_largest_difference(runs), 3),

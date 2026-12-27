@@ -52,6 +52,17 @@ CASES: dict[str, tuple[str, str, str]] = {
 }
 
 
+# How the versions are written, and what to install to run the benchmarks.
+PACKAGES = {
+    "jinja2": ("Jinja2", "jinja2"),
+    "minijinja": ("MiniJinja", "minijinja"),
+    "django": ("Django", "django"),
+    "simple_html": ("simple-html", "simple-html"),
+    "htpy": ("htpy", "htpy"),
+    "fasthtml": ("FastHTML", "python-fasthtml"),
+}
+
+
 def get_bars(case: str, slowest: str | None = None) -> list[Bar]:
     """Get the bars from the shortest one, optionally only up to one library."""
     times = BENCHMARKS.times_us[case]
@@ -79,7 +90,11 @@ def get_slower_than_ludic(case: str) -> str:
 
 
 def performance(request: Request) -> Page:
-    versions = BENCHMARKS.versions
+    measured = [name for name in PACKAGES if name in BENCHMARKS.versions]
+    versions = ", ".join(
+        f"{PACKAGES[name][0]} {BENCHMARKS.versions[name]}" for name in measured
+    )
+    packages = ",".join(PACKAGES[name][1] for name in measured)
     slower_cases = ", ".join(
         title.lower()
         for case, (title, _, _) in CASES.items()
@@ -217,10 +232,8 @@ def performance(request: Request) -> Page:
             Item(
                 t"{b('Versions')}: Ludic at commit "
                 t"{Link(BENCHMARKS.ludic_commit[:7], to=TREE_URL)}, "
-                t"Jinja2 {versions['jinja2']}, MiniJinja {versions['minijinja']}, "
-                t"simple-html {versions['simple_html']}, htpy {versions['htpy']}, "
-                t"FastHTML {versions['fasthtml']} and MarkupSafe "
-                t"{versions['handwritten']} for the f-strings."
+                t"{versions} and MarkupSafe {BENCHMARKS.versions['handwritten']} for "
+                t"the f-strings."
             ),
             Item(
                 t"{b('The same work')}: every library renders the same content, which "
@@ -252,7 +265,7 @@ def performance(request: Request) -> Page:
             cd ludic
             git checkout {BENCHMARKS.ludic_commit[:7]}
             uv run --python 3.14 --with ".[full,test]" \\
-                --with jinja2,minijinja,htpy,python-fasthtml,simple-html \\
+                --with {packages} \\
                 python -m benchmarks
             """,
             language="sh",

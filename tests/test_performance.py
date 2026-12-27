@@ -1,17 +1,27 @@
 import re
+import runpy
+from pathlib import Path
 
 import pytest
 from starlette.testclient import TestClient
 
-from web.benchmarks import BENCHMARKS, COMPILED, LABELS, format_times
+from web.benchmarks import (
+    BENCHMARKS,
+    COMPILED,
+    HOMEPAGE_LIBRARIES,
+    LABELS,
+    format_times,
+)
 from web.endpoints.docs.performance import CASES, get_bars
+from web.endpoints.index import get_homepage_bars
 from web.server import app
 
 
 def test_data_has_every_library_in_every_case() -> None:
     assert BENCHMARKS.times_us.keys() == {"table", *CASES}
     for case, times in BENCHMARKS.times_us.items():
-        assert times.keys() == LABELS.keys(), case
+        assert LABELS.keys() - times.keys() <= {"django"}, case
+        assert times.keys() == BENCHMARKS.times_us["table"].keys(), case
         assert min(times.values()) > 0
 
 
@@ -77,9 +87,69 @@ def test_page_loads_nothing_from_other_sites() -> None:
     assert not re.findall(r'(?:src|srcset)="https?:', main)
 
 
-def test_homepage_links_to_the_performance_page() -> None:
+def get_homepage_section() -> str:
     with TestClient(app) as client:
-        assert 'href="/docs/performance"' in client.get("/").text
+        html: str = client.get("/").text
+    return html.split('<div class="performance"')[1].split("</section>")[0]
+
+
+def test_homepage_selection_hides_no_faster_library() -> None:
+    """If this fails, change the selection or drop the chart, not the test."""
+    times = BENCHMARKS.times_us["table"]
+    for name in HOMEPAGE_LIBRARIES:
+        if name in times:
+            assert times[name] >= times[COMPILED], name
+
+
+def test_homepage_chart_says_what_it_shows() -> None:
+    section = get_homepage_section()
+    assert "table with 1,000 rows" in section
+    assert "One benchmark" in section
+    assert 'href="/docs/performance"' in section
+    assert "where Ludic is slower" in section
+    assert min(BENCHMARKS.times_us["table"].values()) < get_homepage_bars()[0].value
+
+    bars = get_homepage_bars()
+    assert [bar.label for bar in bars if bar.highlighted] == ["Ludic with @compiled"]
+    for bar in bars:
+        assert f">{bar.label}</span>" in section
+        assert f">{bar.text}</span>" in section
+        assert f"* {bar.value / bars[-1].value:.4f})" in section
+
+
+def test_django_appears_with_the_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delitem(BENCHMARKS.versions, "django", raising=False)
+    for times in BENCHMARKS.times_us.values():
+        monkeypatch.delitem(times, "django", raising=False)
+    assert "Django templates" not in get_homepage_section()
+
+    monkeypatch.setitem(BENCHMARKS.versions, "django", "1.2.3")
+    for times in BENCHMARKS.times_us.values():
+        monkeypatch.setitem(times, "django", times["jinja2"] * 2)
+    assert "Django templates" in get_homepage_section()
+    with TestClient(app) as client:
+        html = client.get("/docs/performance").text
+    assert html.count(">Django templates</span>") == len(CASES) + 2
+    assert "Django 1.2.3" in html
+    assert "minijinja,django,simple-html" in re.sub("<[^>]+>", "", html)
+
+
+def test_script_accepts_django_and_no_unknown_names() -> None:
+    script = Path(__file__).parent.parent / "scripts" / "save_benchmarks.py"
+    module = runpy.run_path(str(script))
+
+    def get_output(names: list[str]) -> str:
+        rows = "".join(f"| {name} | 1.0 | 2.0 | 1,003.0 | +5% |\n" for name in names)
+        return f"### table\n\n{rows}"
+
+    names = [*module["PACKAGES"]]
+    assert set(names) == LABELS.keys()
+    assert module["parse_run"](get_output(names))["table"]["django"] == 1003
+    names.remove("django")
+    assert "django" not in module["parse_run"](get_output(names))["table"]
+    for wrong in ([*names, "other"], names[1:]):
+        with pytest.raises(SystemExit):
+            module["parse_run"](get_output(wrong))
 
 
 def test_times_of_one_chart_have_the_same_unit() -> None:
