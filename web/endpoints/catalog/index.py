@@ -1,14 +1,30 @@
 from ludic.catalog.headers import H1, H2, H3
+from ludic.catalog.layouts import Cluster
 from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import (
     Message,
     Title,
 )
+from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
 from ludic.html import b, i
 from ludic.web import Request
 
 from web.pages import Page
+
+UTILITIES = (
+    (("text-align-left", "text-align-center", "text-align-right"), "text-align"),
+    (("justify-start", "justify-center", "justify-end"), "justify-content"),
+    (
+        ("justify-space-between", "justify-space-around", "justify-space-evenly"),
+        "justify-content",
+    ),
+    (("align-start", "align-center", "align-end"), "align-items"),
+    (("no-padding", "no-inline-padding", "no-block-padding"), "padding to 0"),
+    (("no-margin", "no-inline-margin", "no-block-margin"), "margin to 0"),
+    (("no-border",), "no border and no rounded corners"),
+    (("no-border-radius",), "no rounded corners"),
+)
 
 
 def index(request: Request) -> Page:
@@ -22,8 +38,8 @@ def index(request: Request) -> Page:
         ),
         Paragraph(
             t"Each item in the catalog is a reusable component that generates HTML "
-            t"code and registers its own CSS styles.. The registered CSS are loaded "
-            t"using the {Code('style.load()')} method, as detailed in the "
+            t"code and registers its own CSS styles. {Code('HtmlPage')} adds the "
+            t"styles to your pages, as detailed in the "
             t"{Link('Styles', to=request.url_path_for('docs:styles'))} "
             t"section of the documentation. To change the colors, fonts and sizes "
             t"of the components, change the "
@@ -59,15 +75,21 @@ def index(request: Request) -> Page:
                 "loaded;"
             ),
             Item(
-                "It renders collected CSS styles loaded from components in the catalog."
+                "It links to the CSS styles collected from components in the catalog, "
+                "or contains them."
             ),
         ),
         Message(
             Title("How does CSS loading work?"),
             t"The CSS styles for components are loaded when the component is imported "
-            t"anywhere in your application. The {Code('style.load()')} method iterates "
-            t"over all imported components and checks if the components have any "
-            t"styles defined.",
+            t"anywhere in your application. Ludic iterates over all imported "
+            t"components and checks if they have any styles defined. Pages from "
+            t"{Code('LudicApp')} {
+                Link(
+                    'link to the styles',
+                    to=f'{request.url_path_for("docs:styles")}#linked-styles',
+                )
+            }, other pages contain them.",
         ),
         Paragraph(
             t"All rendered HTML documents will have this component as a base "
@@ -121,6 +143,7 @@ def index(request: Request) -> Page:
                             title="My Page",        # add custom title
                             favicon="favicon.ico",  # add favicon path
                             load_styles=True,       # load registered styles
+                            styles_url="/my.css",   # link to styles you serve
                             htmx_config=...,        # configure HTMX
                         ),
                         Body(
@@ -182,6 +205,37 @@ def index(request: Request) -> Page:
         List(
             Item(Code("ludic.catalog.pages")),
             Item(Code("ludic.catalog.layouts")),
+        ),
+        H2("CSS Utilities"),
+        Paragraph(
+            t"For small changes of the layout, add one of these classes to any element "
+            t"or component with {Code('classes')}:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.layouts import Box, Cluster
+            from ludic.html import b, span
+
+            Box(
+                Cluster(b("Total"), span("$42"), classes=["justify-space-between"]),
+                classes=["no-border"],
+            )
+            """,
+            language="python",
+        ),
+        Table(
+            TableHead("Classes", "What they set"),
+            *(
+                TableRow(Cluster(*map(Code, names), classes=["small"]), effect)
+                for names, effect in UTILITIES
+            ),
+        ),
+        Paragraph(
+            t"They use {Code('!important')}, so they also override the styles of "
+            t"components. They are a part of the page styles and do nothing with "
+            t"{Code('Head(load_styles=False)')}. {Code('justify-*')} and "
+            t"{Code('align-*')} work only in a flex or grid container, such as "
+            t"{Code('Cluster')}."
         ),
         request=request,
         active_item="catalog:index",

@@ -10,6 +10,7 @@ from web.pages import Page
 
 
 def integrations(request: Request) -> Page:
+    styles_url = request.url_path_for("docs:styles")
     return Page(
         H1("Other Integrations"),
         Paragraph(
@@ -118,6 +119,15 @@ def integrations(request: Request) -> Page:
                 )
             """,
             language="python",
+        ),
+        Paragraph(
+            t"These pages contain the styles of the components. To link to them "
+            t"instead, see {
+                Link(
+                    'Linked Styles In Other Frameworks',
+                    to=f'{styles_url}#linked-styles-in-other-frameworks',
+                )
+            }."
         ),
         H3("Manual Response Handling"),
         Paragraph(t"If you need more control, use {Code('LudicResponse')} explicitly:"),

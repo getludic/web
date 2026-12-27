@@ -9,6 +9,8 @@ from web.pages import Page
 
 
 def web_framework(request: Request) -> Page:
+    components_url = request.url_path_for("docs:components")
+    styles_url = request.url_path_for("docs:styles")
     return Page(
         H1("Web Framework"),
         Paragraph(
@@ -79,7 +81,7 @@ def web_framework(request: Request) -> Page:
             Code("ludic.app.LudicApp"),
             i(
                 "(debug=False, routes=None, middleware=None, exception_handlers=None, "
-                "on_startup=None, on_shutdown=None, lifespan=None)"
+                "on_startup=None, on_shutdown=None, lifespan=None, link_styles=True)"
             ),
         ),
         Paragraph("Creates an application instance."),
@@ -90,7 +92,21 @@ def web_framework(request: Request) -> Page:
                     'Starlette documentation',
                     to='https://www.starlette.io/applications/#instantiating-the-application',
                 )
-            }."
+            }. Ludic adds or extends these:"
+        ),
+        List(
+            Item(
+                t"{Code('debug=True')} also warns about {
+                    Link(
+                        'unknown attributes',
+                        to=f'{components_url}#unknown-attributes',
+                    )
+                }."
+            ),
+            Item(
+                t"{Code('link_styles=False')} puts the styles in every page instead of "
+                t"{Link('linking to them', to=f'{styles_url}#linked-styles')}."
+            ),
         ),
         H4("Methods"),
         List(

@@ -199,8 +199,8 @@ def styles(request: Request) -> Page:
                     language="html",
                 ),
                 Paragraph(
-                    t"You can also pass {Code('styles.load(cache=True)')} to cache "
-                    t"the styles"
+                    t"You can also pass {Code('style.load(cache=True)')} to cache "
+                    t"the styles."
                 ),
             ),
             Item(
@@ -228,7 +228,7 @@ def styles(request: Request) -> Page:
         ),
         NumberedList(
             Item(
-                t"Use the {Code('ludic.catalog.pages.HtmlPage')} component which loads "
+                t"Use the {Code('ludic.catalog.pages.HtmlPage')} component which adds "
                 t"the styles automatically."
             ),
             Item(
@@ -269,39 +269,89 @@ def styles(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Caching The Styles"),
+        H4("Linked Styles"),
         Paragraph(
-            t"As mentioned before, passing {Code('cache=True')} to {Code('style.load')}"
-            t" caches loaded elements' styles during the first render. The problem is "
-            t"that the first request to your application renders the styles without "
-            t"the cache, so the response is a bit slower. If you want to cache the "
-            t"styles before your component even renders for the first time, you can "
-            t"use the {Code('lifespan')} argument of the {Code('LudicApp')} class:"
+            t"Pages with {Code('HtmlPage')} returned from {Code('LudicApp')} do not "
+            t"contain the styles. They link to them, so browsers download the styles "
+            t"only once. The app serves them itself, you do not have to set up "
+            t"anything:"
         ),
         CodeBlock(
             """
-            from collections.abc import AsyncIterator
-            from contextlib import asynccontextmanager
+            <link rel="stylesheet" href="/_ludic/styles/light-441e806fe21efbf1.css" blocking="render">
+            """,  # noqa: E501
+            language="html",
+        ),
+        Paragraph("Check these things in your project:"),
+        List(
+            Item(
+                t"Everyone who can see a page must be able to open "
+                t"{Code('/_ludic/styles/')}, also through a proxy or a middleware that "
+                t"requires a login."
+            ),
+            Item(t"A Content-Security-Policy must allow {Code("style-src 'self'")}."),
+            Item("If you export pages to files, export the linked styles too."),
+        ),
+        Paragraph(
+            t"{Code('LudicApp(link_styles=False)')} puts the styles in every page "
+            t"instead. Use it for the first deployment of Ludic 1.5 if old and new "
+            t"processes run side by side. {Code('Head(styles_url="")')} does the same "
+            t"for one page."
+        ),
+        Paragraph(
+            "Some pages contain the styles anyway: with a theme created with "
+            "arguments that is not the default one, with components imported after the "
+            "start of the app, and in an app mounted in FastAPI or Starlette."
+        ),
+        H4("Linked Styles In Other Frameworks"),
+        Paragraph(
+            t"In FastAPI, Django and other frameworks, pages contain the styles. To "
+            t"link to them, serve them yourself and pass the URL to {Code('Head')}. "
+            t"This is an example for FastAPI:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import FastAPI, Request, Response
+            from ludic.catalog.pages import Body, Head, HtmlPage
+            from ludic.catalog.typography import Paragraph
+            from ludic.contrib.fastapi import LudicRoute
+            from ludic.styles import format_styles, from_loaded
+            from ludic.styles.themes import DarkTheme, LightTheme
 
-            from ludic.web import LudicApp
+            THEMES = {"light": LightTheme(), "dark": DarkTheme()}
+
+            app = FastAPI()
+            app.router.route_class = LudicRoute
 
 
-            @asynccontextmanager
-            async def lifespan(_: LudicApp) -> AsyncIterator[None]:
-                style.load(cache=True)  # cache styles before accepting requests
-                yield
+            @app.get("/styles.css")
+            def styles(theme: str = "light") -> Response:
+                return Response(
+                    format_styles(from_loaded(theme=THEMES.get(theme))),
+                    media_type="text/css",
+                    headers={"Cache-Control": "max-age=3600"},
+                )
 
 
-            app = LudicApp(lifespan=lifespan)
+            @app.get("/")
+            def index(request: Request) -> HtmlPage:
+                return HtmlPage(
+                    Head(title="My App", styles_url=request.url_for("styles").path),
+                    Body(Paragraph("Hello!")),
+                )
             """,
             language="python",
         ),
         Paragraph(
-            t"You can read more about {Code('Lifespan')} in {
-                Link(
-                    "Starlette's documentation", to='https://www.starlette.io/lifespan/'
-                )
-            }."
+            t"Ludic adds the name of the theme and a hash of the styles to the URL, so "
+            t"browsers download them again when they change. {Code('THEMES')} must "
+            t"contain every theme that your pages use."
+        ),
+        H4("Caching The Styles"),
+        Paragraph(
+            t"If your own {i('Page')} component calls {Code('style.load')}, pass "
+            t"{Code('cache=True')}. Ludic then collects the styles only for the first "
+            t"page. {Code('HtmlPage')} does this for you."
         ),
         H3(t"The {Code('style')} HTML Element"),
         Paragraph(

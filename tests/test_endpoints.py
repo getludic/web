@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 from unittest.mock import patch
 
+from ludic.styles import format_styles, from_loaded
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.requests import Request
@@ -11,6 +12,7 @@ from starlette.routing import Route
 from starlette.testclient import TestClient
 
 from web import config
+from web.endpoints.catalog.index import UTILITIES
 from web.middlewares import PerformanceMiddleware
 from web.navigation import SECTIONS
 from web.server import app
@@ -360,3 +362,24 @@ def test_server_errors_are_not_cached() -> None:
         assert response.status_code == 500
         assert "Server Error" in response.text
         assert response.headers["cache-control"] == "no-store"
+
+
+def test_links_to_headings_of_the_documentation_work() -> None:
+    with TestClient(app) as client:
+        pages = {
+            path: client.get(path).text
+            for section in SECTIONS
+            for page in section.pages
+            if (path := app.url_path_for(f"{section.name}:{page.name}"))
+        }
+    for path, html in pages.items():
+        for target, heading in re.findall(r'href="([^"#:]*)#([\w-]+)"', html):
+            if (target or path) in pages:
+                assert f'id="{heading}"' in pages[target or path], (path, heading)
+
+
+def test_css_utilities_in_the_catalog_exist() -> None:
+    styles = format_styles(from_loaded())
+    for names, _ in UTILITIES:
+        for name in names:
+            assert f".{name} {{" in styles, name
