@@ -24,6 +24,7 @@ def integrations(request: Request) -> Page:
         List(
             Item(Link("FastAPI", to="#fastapi")),
             Item(Link("Django", to="#django")),
+            Item(Link("Jinja2 Templates", to="#jinja2")),
         ),
         H2("FastAPI", id="fastapi"),
         Paragraph(
@@ -287,6 +288,95 @@ def integrations(request: Request) -> Page:
             t"If you keep the {Code('LudicMiddleware')} in the {Code('MIDDLEWARE')} "
             t"variable as the last, you can directly return Ludic components in your "
             t"views, without wrapping them in the {Code('LudicResponse')} class.",
+        ),
+        H2("Jinja2 Templates", id="jinja2"),
+        Paragraph(
+            "You can try Ludic on one button or table row of an app that renders "
+            "Jinja2 templates, and keep the rest as it is. The app has to run on "
+            "Python 3.14+. Pass the element to the template like any other value:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import FastAPI, Request
+            from fastapi.responses import HTMLResponse
+            from fastapi.templating import Jinja2Templates
+            from ludic.catalog.buttons import Button, ButtonPrimary
+            from ludic.html import style, td, tr
+
+            app = FastAPI()
+            templates = Jinja2Templates(directory="templates")
+
+
+            @app.get("/")
+            def index(request: Request) -> HTMLResponse:
+                context = {
+                    "row": tr(td("Tom & Jerry"), td(ButtonPrimary("Edit"))),
+                    "styles": style.from_components(Button, ButtonPrimary),
+                }
+                return templates.TemplateResponse(request, "index.html", context)
+            """,
+            language="python",
+        ),
+        Paragraph(t"This is the file {Code('templates/index.html')}:"),
+        CodeBlock(
+            """
+            <!DOCTYPE html>
+            <html lang="en">
+              <head>
+                <title>People</title>
+                {{ styles }}
+              </head>
+              <body>
+                <table>{{ row }}</table>
+              </body>
+            </html>
+            """,
+            language="html",
+        ),
+        Paragraph(
+            t"In Starlette, import {Code('Jinja2Templates')} from "
+            t"{Code('starlette.templating')}. The template does not need the filter "
+            t"{Code('safe')}: elements have the method {Code('__html__')}, which "
+            t"tells Jinja2 that they are HTML. Ludic has already escaped the text in "
+            t"them."
+        ),
+        H3("Autoescaping And Strings"),
+        List(
+            Item(
+                t"{b('Pass the element, not a string.')} {Code('str(row)')} and "
+                t"{Code("f'{row}'")} return a plain string, so Jinja2 escapes it and "
+                t"visitors see the tags as text."
+            ),
+            Item(
+                t"{b('Without autoescaping')}, elements render the same, but Jinja2 "
+                t"does not escape any other value in the template. "
+                t"{Code('Jinja2Templates(directory=...)')} turns autoescaping on for "
+                t"files ending with {Code('.html')}, {Code('.htm')} and "
+                t"{Code('.xml')}. {Code('jinja2.Environment()')} has it off by default."
+            ),
+        ),
+        H3("Styles Of Components"),
+        Paragraph(
+            t"Elements from {Code('ludic.html')} have no styles. The styles of "
+            t"components are not part of their HTML, so the page needs them "
+            t"separately, as {Code('styles')} in the example:"
+        ),
+        List(
+            Item(
+                t"{Code('style.from_components')} adds only the components you name. "
+                t"Name also those they inherit from or render inside: "
+                t"{Code('ButtonPrimary')} has only the colors, the rest is in "
+                t"{Code('Button')}."
+            ),
+            Item(
+                t"Do not use {Code('style.load')} here. It adds the styles of all "
+                t"imported components, and those of {Code('HtmlPage')} change the "
+                t"whole page."
+            ),
+            Item(
+                t"The catalog uses short class names such as {Code('btn')}. If your "
+                t"CSS has the same ones, for example from Bootstrap, the styles mix."
+            ),
         ),
         request=request,
         active_item="integrations",
