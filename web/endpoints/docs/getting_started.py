@@ -19,10 +19,11 @@ def getting_started(request: Request) -> Page:
             t"below to set up your project quickly."
         ),
         MessageInfo(
-            t"{b('Note')}: This guide covers Ludic 1.0 which requires Python 3.14+ and "
-            t"uses t-strings. If you're using Python 3.12 or 3.13, use Ludic 0.5.x "
-            t"with f-strings instead. Install with {Code('--python 3.13')} and use "
-            t"f-strings in your code.",
+            t"{b('Note')}: This guide covers Ludic 1.x, which requires Python 3.14+ "
+            t"and uses t-strings. With Python 3.12 or 3.13, use Ludic 0.5.x and "
+            t"f-strings instead: generate the project with "
+            t"{Code('uvx cookiecutter gh:getludic/template --checkout 0.5')} and "
+            t"install the dependencies with {Code('uv sync --python 3.13')}.",
         ),
         H2("Installation Steps"),
         NumberedList(
