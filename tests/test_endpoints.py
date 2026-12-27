@@ -3,9 +3,15 @@ import re
 from pathlib import Path
 from unittest.mock import patch
 
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.requests import Request
+from starlette.responses import Response
+from starlette.routing import Route
 from starlette.testclient import TestClient
 
 from web import config
+from web.middlewares import PerformanceMiddleware
 from web.navigation import SECTIONS
 from web.server import app
 
@@ -26,6 +32,7 @@ routes: list[str] = [
     "/docs/styles/",
     "/docs/web-framework/",
     "/docs/integrations/",
+    "/docs/performance/",
     "/examples/",
     "/examples/bulk-update/",
     "/examples/click-to-edit/",
@@ -133,13 +140,26 @@ def test_pages_have_a_language() -> None:
             assert '<html lang="en">' in client.get(path).text
 
 
+def get_style_links(html: str) -> list[str]:
+    return re.findall(r'href="(/_ludic/styles/[^"]+)"', html)
+
+
+def test_every_page_links_to_the_same_styles() -> None:
+    with TestClient(app) as client:
+        links = get_style_links(client.get("/").text)
+        assert len(links) == 2
+        for path in ("/docs/performance", "/catalog/", "/examples/", "/missing"):
+            assert get_style_links(client.get(path).text) == links, path
+
+
 def test_pages_have_light_and_dark_styles() -> None:
     with TestClient(app) as client:
         html = client.get("/docs/").text
-        assert html.count("<style") == 3  # fonts, light theme, dark theme
+        assert html.count("<style") == 1  # fonts
         assert 'media="(prefers-color-scheme: dark)" id="ludic-dark-styles"' in html
-        assert "html { color-scheme: light; }" in html
-        assert "html { color-scheme: dark; }" in html
+        light, dark = get_style_links(html)
+        assert "html { color-scheme: light; }" in client.get(light).text
+        assert "html { color-scheme: dark; }" in client.get(dark).text
         assert 'class="color-scheme-toggle"' in html
 
 
@@ -246,6 +266,49 @@ def test_endpoints_keep_their_cache_times() -> None:
         ):
             cache_control = client.get(path).headers["cache-control"]
             assert cache_control == f"public, max-age={seconds}", path
+
+
+def test_cdn_can_store_the_styles() -> None:
+    with TestClient(app) as client:
+        for link in get_style_links(client.get("/").text):
+            response = client.get(link)
+            assert response.status_code == 200
+            assert response.headers["content-type"].startswith("text/css")
+            assert (
+                response.headers["cache-control"]
+                == "public, max-age=31536000, immutable"
+            )
+
+            # A page from another version, which gets the current styles.
+            old = re.sub(r"-[0-9a-f]{16}\.css", f"-{'0' * 16}.css", link)
+            response = client.get(old)
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "no-store"
+
+
+def test_cdn_cannot_store_styles_with_a_cookie_or_that_can_change() -> None:
+    immutable = "private, max-age=31536000, immutable"
+
+    def styles(request: Request) -> Response:
+        name = request.path_params["name"]
+        cache_control = "private, max-age=60" if name == "changing" else immutable
+        response = Response("a {}", headers={"Cache-Control": cache_control})
+        if name == "cookie":
+            response.set_cookie("visitor", "1")
+        return response
+
+    app = Starlette(
+        routes=[Route("/_ludic/styles/{name}", styles), Route("/{name}", styles)],
+        middleware=[Middleware(PerformanceMiddleware)],
+    )
+    client = TestClient(app)
+    for path, expected in (
+        ("/_ludic/styles/exact", immutable.replace("private", "public")),
+        ("/_ludic/styles/cookie", "no-store"),
+        ("/_ludic/styles/changing", "private, max-age=60"),
+        ("/other", immutable),
+    ):
+        assert client.get(path).headers["cache-control"] == expected, path
 
 
 def test_only_successful_responses_are_cached() -> None:

@@ -1,6 +1,6 @@
 """The light and the dark theme of the site.
 
-Both are plain Ludic themes. The page renders the styles of every component
+Both are plain Ludic themes. The page links to the styles of every component
 twice, once with each theme, and the dark styles apply when the visitor's
 system is in dark mode or when they pick it with the toggle in the header.
 The colors come from the logo: its leaf green and its ink blue.

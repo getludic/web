@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-27",
+  "computer": "Apple M4 Pro, macOS 26.7.3",
+  "python": "3.14.7",
+  "ludic": "1.5.0",
+  "versions": {
+    "handwritten": "3.0.4",
+    "jinja2": "3.1.6",
+    "django": "6.1.4",
+    "minijinja": "3.1.0",
+    "simple_html": "3.1.1",
+    "htpy": "26.12.0",
+    "fasthtml": "0.15.15"
+  },
+  "runs": 3,
+  "largest_difference": 0.082,
+  "times_us": {
+    "fragment": {
+      "ludic": 4.3,
+      "compiled": 1.4,
+      "handwritten": 0.6,
+      "jinja2": 3.5,
+      "minijinja": 0.8,
+      "django": 6.2,
+      "simple_html": 1.6,
+      "htpy": 21.2,
+      "fasthtml": 47.6
+    },
+    "form": {
+      "ludic": 56.2,
+      "compiled": 32.2,
+      "handwritten": 21.7,
+      "jinja2": 23.2,
+      "minijinja": 10.2,
+      "django": 120.3,
+      "simple_html": 17.5,
+      "htpy": 227.9,
+      "fasthtml": 511.3
+    },
+    "table": {
+      "ludic": 5965.9,
+      "compiled": 1130.1,
+      "handwritten": 1055.3,
+      "jinja2": 1831.8,
+      "minijinja": 612.4,
+      "django": 11152.3,
+      "simple_html": 2065.2,
+      "htpy": 24139.6,
+      "fasthtml": 66266.1
+    },
+    "cards": {
+      "ludic": 207.7,
+      "compiled": 52.0,
+      "handwritten": 34.3,
+      "jinja2": 61.3,
+      "minijinja": 12.6,
+      "django": 161.2,
+      "simple_html": 62.2,
+      "htpy": 922.1,
+      "fasthtml": 2213.1
+    },
+    "catalog": {
+      "ludic": 402.0,
+      "compiled": 407.6,
+      "handwritten": 34.7,
+      "jinja2": 62.1,
+      "minijinja": 12.8,
+      "django": 159.1,
+      "simple_html": 62.3,
+      "htpy": 913.1,
+      "fasthtml": 2187.2
+    },
+    "text": {
+      "ludic": 181.0,
+      "compiled": 107.5,
+      "handwritten": 54.2,
+      "jinja2": 120.9,
+      "minijinja": 41.5,
+      "django": 346.1,
+      "simple_html": 57.4,
+      "htpy": 657.7,
+      "fasthtml": 1524.1
+    },
+    "page": {
+      "ludic": 15.3,
+      "compiled": 15.1,
+      "handwritten": 0.8,
+      "jinja2": 4.8,
+      "minijinja": 2.1,
+      "django": 7.8,
+      "simple_html": 2.3,
+      "htpy": 31.7,
+      "fasthtml": 82.0
+    }
+  }
+}

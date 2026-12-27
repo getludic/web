@@ -5,7 +5,6 @@ from typing import TypedDict
 
 from ludic.catalog.headers import H1
 from ludic.catalog.typography import Paragraph
-from ludic.html import style
 from ludic.styles import themes
 from ludic.web import LudicApp, Request
 from ludic.web.responses import LudicResponse
@@ -36,7 +35,7 @@ from .middlewares import (
 )
 from .pages import Page
 from .search import Index, build_index
-from .themes import dark_theme, light_theme
+from .themes import light_theme
 
 themes.set_default_theme(light_theme)
 
@@ -50,10 +49,6 @@ class State(TypedDict):
 
 @asynccontextmanager
 async def lifespan(app: LudicApp) -> AsyncIterator[State]:
-    # Render the styles of both themes once, Head reuses them from the cache.
-    style.load(cache=True, theme=light_theme)
-    style.load(cache=True, theme=dark_theme)
-
     try:
         index = await build_index(app)
     except Exception:

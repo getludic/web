@@ -192,6 +192,13 @@ class PerformanceMiddleware(BaseHTTPMiddleware):
             or "set-cookie" in response.headers
         ):
             response.headers["Cache-Control"] = "no-store"
+        # Ludic does not know that these styles are the same for every visitor. It
+        # sends "no-store" for the styles of another version, which must stay.
+        elif request.url.path.startswith("/_ludic/styles/"):
+            cache_control = response.headers.get("Cache-Control", "no-store")
+            if "immutable" in cache_control:
+                cache_control = cache_control.replace("private", "public")
+            response.headers["Cache-Control"] = cache_control
         # Add cache control for static-like content, unless the endpoint has its own
         elif request.url.path.startswith(("/static", "/catalog", "/docs")):
             response.headers.setdefault("Cache-Control", "public, max-age=3600")
