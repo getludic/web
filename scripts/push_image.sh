@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Docker image and push it: scripts/push_image.sh <image>
 #
-# The base images come from public registries with anonymous limits shared by all
+# The base image comes from a public registry with anonymous limits shared by all
 # GitHub runners ("toomanyrequests"), so a failed build is tried again after 30,
 # 60 and 120 seconds. A build that is really broken fails after the last attempt.
 set -euo pipefail

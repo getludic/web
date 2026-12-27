@@ -2,7 +2,9 @@ FROM python:3.14-slim
 
 # AWS Lambda Web Adapter: proxies Lambda invocations to the local HTTP server.
 # No-op outside Lambda, so the same image runs locally and in Docker Compose.
-COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.0 /lambda-adapter /opt/extensions/lambda-adapter
+# Stored in the repository, because public.ecr.aws limits anonymous downloads.
+ARG TARGETARCH
+COPY vendor/aws-lambda-adapter/${TARGETARCH}/lambda-adapter /opt/extensions/lambda-adapter
 
 RUN apt-get update && \
     apt-get install -y git curl gcc && \
