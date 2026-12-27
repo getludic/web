@@ -343,16 +343,24 @@ def integrations(request: Request) -> Page:
         H3("Autoescaping And Strings"),
         List(
             Item(
-                t"{b('Pass the element, not a string.')} {Code('str(row)')} and "
-                t"{Code("f'{row}'")} return a plain string, so Jinja2 escapes it and "
-                t"visitors see the tags as text."
+                t"{b('Pass the element, not a string.')} {Code("f'{row} text'")} and "
+                t"{Code('row.to_html()')} return a plain string, so Jinja2 escapes it "
+                t"and visitors see the tags as text. In Ludic 1.5.0 and older, "
+                t"{Code('str(row)')} does too."
+            ),
+            Item(
+                t"{b('Write elements only between tags.')} Quotes in their text are "
+                t"not escaped, so inside of an attribute they can end it and add other "
+                t"attributes. Use {Code('{{ row|forceescape }}')} there."
             ),
             Item(
                 t"{b('Without autoescaping')}, elements render the same, but Jinja2 "
                 t"does not escape any other value in the template. "
                 t"{Code('Jinja2Templates(directory=...)')} turns autoescaping on for "
                 t"files ending with {Code('.html')}, {Code('.htm')} and "
-                t"{Code('.xml')}. {Code('jinja2.Environment()')} has it off by default."
+                t"{Code('.xml')}. Files with other endings, such as "
+                t"{Code('index.html.j2')}, are not autoescaped. "
+                t"{Code('jinja2.Environment()')} has it off by default."
             ),
         ),
         H3("Styles Of Components"),
