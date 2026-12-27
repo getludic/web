@@ -35,7 +35,7 @@ class Benchmarks:
     date: str
     computer: str
     python: str
-    ludic_commit: str
+    ludic: str
     versions: dict[str, str]
     runs: int
     largest_difference: float

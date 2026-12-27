@@ -2,10 +2,11 @@
 
 Run the benchmarks from https://github.com/getludic/ludic/tree/main/benchmarks
 at least twice and save what each run prints. Then call this script with the
-Python that ran them, because it reads the versions of the libraries from there::
+same ``uv run ... python`` as the benchmarks, because it reads the versions of the
+libraries from there::
 
-    path/to/ludic/.venv/bin/python scripts/save_benchmarks.py \
-        --commit "$(git -C path/to/ludic rev-parse HEAD)" run1.txt run2.txt run3.txt
+    uv run ... python path/to/web/scripts/save_benchmarks.py \
+        --ludic 1.5.0 run1.txt run2.txt run3.txt
 
 It keeps the run with the lowest times and the largest difference between the runs.
 """
@@ -34,9 +35,6 @@ PACKAGES = {
     "fasthtml": "python-fasthtml",
 }
 
-# Older versions of the benchmarks do not have these.
-OPTIONAL = {"django"}
-
 type Times = dict[str, dict[str, float]]
 """Microseconds of building and rendering together, by case and variant."""
 
@@ -50,14 +48,12 @@ def parse_run(output: str) -> Times:
         )
         times[case.strip()] = {name: float(us.replace(",", "")) for name, us in rows}
         names = times[case.strip()].keys()
-        if missing := PACKAGES.keys() - OPTIONAL - names:
+        if missing := PACKAGES.keys() - names:
             raise SystemExit(f"{case}: no times of {', '.join(sorted(missing))}")
         if unknown := names - PACKAGES.keys():
             raise SystemExit(f"{case}: unknown names {', '.join(sorted(unknown))}")
     if not times:
         raise SystemExit("This is not the output of the benchmarks")
-    if len({frozenset(case) for case in times.values()}) > 1:
-        raise SystemExit("Some libraries are not in all cases")
     return times
 
 
@@ -100,23 +96,18 @@ def get_computer() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+", type=Path)
-    parser.add_argument("--commit", required=True, help="the commit of Ludic")
+    parser.add_argument("--ludic", required=True, help="the tag or commit of Ludic")
     parser.add_argument("--date", default=date.today().isoformat())
     args = parser.parse_args()
 
     runs = [parse_run(path.read_text()) for path in args.runs]
-    measured = runs[0]["table"].keys()
-    if any(run["table"].keys() != measured for run in runs):
-        raise SystemExit("The runs do not have the same libraries")
     data = {
         "date": args.date,
         "computer": get_computer(),
         "python": platform.python_version(),
-        "ludic_commit": args.commit,
+        "ludic": args.ludic,
         "versions": {
-            name: version(package)
-            for name, package in PACKAGES.items()
-            if package and name in measured
+            name: version(package) for name, package in PACKAGES.items() if package
         },
         "runs": len(runs),
         "largest_difference": round(get_largest_difference(runs), 3),

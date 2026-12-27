@@ -9,8 +9,8 @@ from web.benchmarks import BENCHMARKS, COMPILED, LABELS, format_times
 from web.charts import Bar, BarChart, ChartGrid
 from web.pages import Page
 
-SOURCE_URL = f"{config.GITHUB_REPO_URL}/blob/{BENCHMARKS.ludic_commit}/benchmarks"
-TREE_URL = f"{config.GITHUB_REPO_URL}/tree/{BENCHMARKS.ludic_commit}"
+SOURCE_URL = f"{config.GITHUB_REPO_URL}/blob/{BENCHMARKS.ludic}/benchmarks"
+TREE_URL = f"{config.GITHUB_REPO_URL}/tree/{BENCHMARKS.ludic}"
 
 # The title of each page, what is on it, and what its times depend on.
 CASES: dict[str, tuple[str, str, str]] = {
@@ -90,11 +90,10 @@ def get_slower_than_ludic(case: str) -> str:
 
 
 def performance(request: Request) -> Page:
-    measured = [name for name in PACKAGES if name in BENCHMARKS.versions]
     versions = ", ".join(
-        f"{PACKAGES[name][0]} {BENCHMARKS.versions[name]}" for name in measured
+        f"{title} {BENCHMARKS.versions[name]}" for name, (title, _) in PACKAGES.items()
     )
-    packages = ",".join(PACKAGES[name][1] for name in measured)
+    packages = ",".join(package for _, package in PACKAGES.values())
     slower_cases = ", ".join(
         title.lower()
         for case, (title, _, _) in CASES.items()
@@ -204,10 +203,7 @@ def performance(request: Request) -> Page:
                 "the page is made of components, including those of the catalog. They "
                 "render as usual,"
             ),
-            Item(
-                t"a child is not a text or a whole number. For a price, write "
-                t"{Code('t"{price:.2f}"')} instead of {Code('price')},"
-            ),
+            Item("an attribute is a t-string. Write it as an f-string instead,"),
             Item(
                 t"you decorate the method {Code('render')} of a component with "
                 t"{Code('classes')}. That makes it slower,"
@@ -230,16 +226,20 @@ def performance(request: Request) -> Page:
                 t"Python {BENCHMARKS.python}."
             ),
             Item(
-                t"{b('Versions')}: Ludic at commit "
-                t"{Link(BENCHMARKS.ludic_commit[:7], to=TREE_URL)}, "
+                t"{b('Versions')}: Ludic {Link(BENCHMARKS.ludic, to=TREE_URL)}, "
                 t"{versions} and MarkupSafe {BENCHMARKS.versions['handwritten']} for "
                 t"the f-strings."
             ),
             Item(
                 t"{b('The same work')}: every library renders the same content, which "
                 t"the benchmarks check in every run, and escapes the values. Jinja2 "
-                t"has autoescape turned on, and its templates are loaded before the "
-                t"measurement."
+                t"and Django have autoescape turned on, and their templates are loaded "
+                t"before the measurement."
+            ),
+            Item(
+                t"{b('Django')} has the setting {Code('USE_I18N')} turned off, which "
+                t"is in its favour. It is on in new projects and makes pages with "
+                t"many numbers slower."
             ),
             Item(
                 t"{b('The time')} covers creating the elements and turning them into "
@@ -263,7 +263,7 @@ def performance(request: Request) -> Page:
             f"""
             git clone https://github.com/getludic/ludic
             cd ludic
-            git checkout {BENCHMARKS.ludic_commit[:7]}
+            git checkout {BENCHMARKS.ludic}
             uv run --python 3.14 --with ".[full,test]" \\
                 --with {packages} \\
                 python -m benchmarks

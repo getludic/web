@@ -20,8 +20,7 @@ from web.server import app
 def test_data_has_every_library_in_every_case() -> None:
     assert BENCHMARKS.times_us.keys() == {"table", *CASES}
     for case, times in BENCHMARKS.times_us.items():
-        assert LABELS.keys() - times.keys() <= {"django"}, case
-        assert times.keys() == BENCHMARKS.times_us["table"].keys(), case
+        assert times.keys() == LABELS.keys(), case
         assert min(times.values()) > 0
 
 
@@ -97,8 +96,7 @@ def test_homepage_selection_hides_no_faster_library() -> None:
     """If this fails, change the selection or drop the chart, not the test."""
     times = BENCHMARKS.times_us["table"]
     for name in HOMEPAGE_LIBRARIES:
-        if name in times:
-            assert times[name] >= times[COMPILED], name
+        assert times[name] >= times[COMPILED], name
 
 
 def test_homepage_chart_says_what_it_shows() -> None:
@@ -117,24 +115,17 @@ def test_homepage_chart_says_what_it_shows() -> None:
         assert f"* {bar.value / bars[-1].value:.4f})" in section
 
 
-def test_django_appears_with_the_data(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delitem(BENCHMARKS.versions, "django", raising=False)
-    for times in BENCHMARKS.times_us.values():
-        monkeypatch.delitem(times, "django", raising=False)
-    assert "Django templates" not in get_homepage_section()
-
-    monkeypatch.setitem(BENCHMARKS.versions, "django", "1.2.3")
-    for times in BENCHMARKS.times_us.values():
-        monkeypatch.setitem(times, "django", times["jinja2"] * 2)
-    assert "Django templates" in get_homepage_section()
+def test_page_names_every_version_and_package() -> None:
     with TestClient(app) as client:
         html = client.get("/docs/performance").text
-    assert html.count(">Django templates</span>") == len(CASES) + 2
-    assert "Django 1.2.3" in html
-    assert "minijinja,django,simple-html" in re.sub("<[^>]+>", "", html)
+    text = re.sub("<[^>]+>", "", html)
+    assert f"git checkout {BENCHMARKS.ludic}\n" in text
+    assert "--with jinja2,minijinja,django,htpy," in text.replace("simple-html,", "")
+    for name, version in BENCHMARKS.versions.items():
+        assert f" {version}" in text, name
 
 
-def test_script_accepts_django_and_no_unknown_names() -> None:
+def test_script_needs_exactly_the_known_names() -> None:
     script = Path(__file__).parent.parent / "scripts" / "save_benchmarks.py"
     module = runpy.run_path(str(script))
 
@@ -145,8 +136,6 @@ def test_script_accepts_django_and_no_unknown_names() -> None:
     names = [*module["PACKAGES"]]
     assert set(names) == LABELS.keys()
     assert module["parse_run"](get_output(names))["table"]["django"] == 1003
-    names.remove("django")
-    assert "django" not in module["parse_run"](get_output(names))["table"]
     for wrong in ([*names, "other"], names[1:]):
         with pytest.raises(SystemExit):
             module["parse_run"](get_output(wrong))

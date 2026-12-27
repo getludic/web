@@ -56,8 +56,10 @@ resource "aws_cloudfront_function" "forward_host" {
 # response cannot depend on anything that is missing in the cache key. When a
 # page starts to use another header, add it here.
 #
-# The styles are a part of each page, so an old page never gets new styles. The
-# short lifetime replaces an invalidation after each deploy.
+# Pages link to /_ludic/styles/<theme>-<hash>.css, which this policy stores too. The
+# hash changes with the styles. When the app does not know the hash of an old page, it
+# answers with its current styles and "no-store". The short lifetime keeps that rare
+# and replaces an invalidation after each deploy.
 resource "aws_cloudfront_cache_policy" "html" {
   name    = "${var.app_name}-html"
   comment = "Public HTML for a minute at most"

@@ -640,11 +640,8 @@ class DemoPanel(Component[AnyChildren, Attrs]):
 
 
 def get_homepage_bars() -> list[Bar]:
-    """Get the bars of the selected libraries that are in the data."""
     times = BENCHMARKS.times_us["table"]
-    names = sorted(
-        (name for name in HOMEPAGE_LIBRARIES if name in times), key=times.__getitem__
-    )
+    names = sorted(HOMEPAGE_LIBRARIES, key=times.__getitem__)
     texts = format_times([times[name] for name in names])
     return [
         Bar(
