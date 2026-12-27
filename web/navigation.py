@@ -77,7 +77,7 @@ SECTIONS: tuple[Section, ...] = (
                 "integrations",
                 "Other Integrations",
                 "Return Ludic elements from FastAPI and Django views, and use them in "
-                "Jinja2 templates.",
+                "Jinja2 and Django templates.",
             ),
             PageInfo(
                 "performance",

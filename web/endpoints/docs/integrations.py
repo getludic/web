@@ -25,6 +25,7 @@ def integrations(request: Request) -> Page:
             Item(Link("FastAPI", to="#fastapi")),
             Item(Link("Django", to="#django")),
             Item(Link("Jinja2 Templates", to="#jinja2")),
+            Item(Link("Django Templates", to="#django-templates")),
         ),
         H2("FastAPI", id="fastapi"),
         Paragraph(
@@ -384,6 +385,43 @@ def integrations(request: Request) -> Page:
             Item(
                 t"The catalog uses short class names such as {Code('btn')}. If your "
                 t"CSS has the same ones, for example from Bootstrap, the styles mix."
+            ),
+        ),
+        H2("Django Templates", id="django-templates"),
+        Paragraph(
+            t"Django templates work the same way. This view renders the file "
+            t"{Code('templates/index.html')} from the Jinja2 example above without "
+            t"changes:"
+        ),
+        CodeBlock(
+            """
+            from django.http import HttpRequest, HttpResponse
+            from django.shortcuts import render
+            from ludic.catalog.buttons import Button, ButtonPrimary
+            from ludic.html import style, td, tr
+
+
+            def index(request: HttpRequest) -> HttpResponse:
+                context = {
+                    "row": tr(td("Tom & Jerry"), td(ButtonPrimary("Edit"))),
+                    "styles": style.from_components(Button, ButtonPrimary),
+                }
+                return render(request, "index.html", context)
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                t"{b('Between tags')}, write {Code('{{ row }}')}. This works from "
+                t"Ludic 1.5.1, and from 0.5.26 for Python 3.12 and 3.13. Older "
+                t"versions need {Code('{{ row|safe }}')} and "
+                t"{Code('{{ styles|safe }}')}, otherwise visitors see the tags as "
+                t"text."
+            ),
+            Item(
+                t"{b('Inside of an attribute')}, write "
+                t"{Code('title="{{ row|force_escape }}"')}. Without the filter, a "
+                t"quote in the text can end the attribute."
             ),
         ),
         request=request,
