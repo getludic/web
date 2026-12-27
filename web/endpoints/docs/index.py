@@ -117,7 +117,7 @@ def index(request: Request) -> Page:
             t"element, but most elements accept any children, so mypy does not "
             t"report {Code('p(div())')} or {Code('ul(div())')}. Only some elements "
             t"limit their children: {Code('br')} and {Code('img')} accept none, "
-            t"{Code('title')} and {Code('option')} only text, {Code('ul')} and "
+            t"{Code('title')} and {Code('textarea')} only text, {Code('ul')} and "
             t"{Code('table')} only elements, and {Code('html')} a {Code('head')} "
             t"followed by a {Code('body')}. Your own components accept the types you "
             t"declare. Ludic does not check any of this at runtime."

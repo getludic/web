@@ -277,7 +277,10 @@ def components(request: Request) -> Page:
             ),
             t"The {Code('Attrs')} class just provides typing information for static "
             t"type checkers. Your code will work even if you pass key-word arguments "
-            t"to components without declaring them first.",
+            t"to components without declaring them first. During development, Ludic "
+            t"can warn about them, see {
+                Link('Unknown Attributes', to='#unknown-attributes')
+            }.",
         ),
         Paragraph(
             t"All attributes can also subclass from other classes, for example, you "
@@ -309,6 +312,31 @@ def components(request: Request) -> Page:
         Paragraph(
             t"The method passes only the attributes registered for the {Code('<td>')} "
             t"element."
+        ),
+        H3("Unknown Attributes"),
+        Paragraph(
+            "During development, Ludic can warn about attributes that a component does "
+            "not have:"
+        ),
+        CodeBlock(
+            """
+            app.py:23: UnknownAttributeWarning: Badge got an unknown attribute 'sicne'. Did you mean 'since'?
+            """,  # noqa: E501
+        ),
+        Paragraph("There are three ways to turn the warnings on:"),
+        List(
+            Item(t"create the app with {Code('LudicApp(debug=True)')},"),
+            Item(t"run Python in development mode, {Code('python -X dev')},"),
+            Item(
+                t"call {Code('check_attributes()')} from {Code('ludic.checks')}, for "
+                t"example in the settings of Django if {Code('DEBUG')} is on."
+            ),
+        ),
+        Paragraph(
+            t"They find less than mypy. On HTML elements, they report only names that "
+            t"look like a typo of a known one, such as {Code('hreff')} on "
+            t"{Code('a')}, and they never check values. If your tests turn warnings "
+            t"into errors, a typo makes them fail."
         ),
         H3("Pre-defined Attributes"),
         Paragraph(
@@ -462,6 +490,32 @@ def components(request: Request) -> Page:
             """,
             language="python",
         ),
+        Paragraph("You can format values, and use a t-string inside another one:"),
+        CodeBlock(
+            """
+            price = 3.14159
+            greeting = t"Hello {b("Joe")}"
+
+            p(t"{price:.2f}").to_html()
+            '<p>3.14</p>'
+
+            p(t"{greeting}, welcome back!").to_html()
+            '<p>Hello <b>Joe</b>, welcome back!</p>'
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                t"A formatted or converted value is always text. "
+                t"{Code('{element!s}')} shows the tags of the element, so leave out "
+                t"{Code('!s')} to render it."
+            ),
+            Item(
+                t"Elements and nested t-strings cannot be formatted. Format the value "
+                t"inside: {Code('{b(t"{price:.2f}")}')}, not "
+                t"{Code('{b(price):.2f}')}, which raises an error."
+            ),
+        ),
         MessageWarning(
             Title("Use t-strings, not f-strings"),
             "An f-string turns an element into text before Ludic can see it, so the "
@@ -481,6 +535,55 @@ def components(request: Request) -> Page:
             t"cleared automatically in request handlers of the Ludic Web Framework. "
             t"Anywhere else, wrap the code in {Code('with BaseElement.formatter:')} "
             t"to avoid leaking memory. None of this applies to t-strings.",
+        ),
+        H3("t-strings in Attributes"),
+        Paragraph("Attributes that contain text accept t-strings too:"),
+        CodeBlock(
+            """
+            a("Joe", href=t"/people/{person_id}", class_=t"person-{person_id}")
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"The values are escaped, and {Code('None')} becomes the text "
+            t"{Code('None')}. For type checkers, use a regular string or an f-string "
+            t"in {Code('style')}, in the list {Code('classes')} and in attributes with "
+            t"a fixed set of values, such as {Code('type')} of a button. F-strings are "
+            t"also faster in functions with {
+                Link('compiled', to=request.url_path_for('docs:performance'))
+            }."
+        ),
+        Paragraph(
+            t"The attributes of your own components accept what you declare. Use "
+            t"{Code('AttrText')} for text or a t-string, and "
+            t"{Code('GlobalAttrsOf[AttrText]')} instead of {Code('GlobalAttrs')}:"
+        ),
+        CodeBlock(
+            """
+            from typing import override
+
+            from ludic.attrs import AttrText, GlobalAttrsOf
+            from ludic.components import Component
+            from ludic.html import b, div
+
+
+            class CardAttrs(GlobalAttrsOf[AttrText]):
+                heading: AttrText
+
+
+            class Card(Component[str, CardAttrs]):
+                @override
+                def render(self) -> div:
+                    return div(
+                        b(self.attrs["heading"]),
+                        *self.children,
+                        **self.attrs_for(div),
+                    )
+
+
+            Card("Developer", heading=t"Person {person_id}", id=t"card-{person_id}")
+            """,
+            language="python",
         ),
         H2("Custom HTML Elements"),
         Paragraph(
