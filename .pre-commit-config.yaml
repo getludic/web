@@ -36,7 +36,7 @@ repos:
       - id: mypy
         args: ["--ignore-missing-imports"]
         additional_dependencies:
-          - ludic[full,fastapi]>=1.5.1
+          - ludic[full,fastapi]>=1.5.3
 
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.105.0

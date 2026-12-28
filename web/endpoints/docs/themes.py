@@ -3,6 +3,7 @@ from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import Message, Title
 from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
+from ludic.elements import Blank
 from ludic.html import span
 from ludic.web import Request
 
@@ -74,9 +75,12 @@ def themes(request: Request) -> Page:
             language="python",
         ),
         Message(
-            Title("Give every theme its own name"),
-            "Ludic caches the rendered styles by the name of the theme, so two "
-            "themes with the same name would share their styles.",
+            Title("When the names must differ"),
+            Blank(
+                t"Themes with the same name keep their own styles in "
+                t"{Code('style.load(cache=True)')}. Give them different names where "
+                t"the name chooses the styles, such as in a view that serves them."
+            ),
         ),
         H2("Apply a Theme"),
         Paragraph(
