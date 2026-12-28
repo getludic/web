@@ -293,13 +293,13 @@ def index(request: Request) -> Page:
             TableRow("Child of a type that is not accepted", "Yes", "Yes", "Yes"),
             TableRow("Wrong value of an attribute", "Yes", "Yes", "Yes"),
             TableRow("Unknown attribute", "Yes", "Yes", "No"),
-            TableRow("Missing attribute of a component", "Yes", "Yes", "Yes"),
+            TableRow("Missing attribute of a component", "Yes", "Partly", "Partly"),
             TableRow("Attributes of your own components", "Yes", "Partly", "Partly"),
         ),
         Paragraph(
-            t"Pyright and ty check the attributes of a component only if it defines "
-            t"{Code('__init__')}. The catalog components do. To get the same for your "
-            t"own component, add it too:"
+            t"If a component is a class, pyright and ty check its attributes only if "
+            t"it defines {Code('__init__')}. The catalog components do. "
+            t"To get the same for your own component, add it too:"
         ),
         CodeBlock(
             """

@@ -35,8 +35,8 @@ RULES = (
     "`p(t\"Hello {b('World')}!\")`. Never put elements into f-strings, only Ludic "
     "0.5.x (Python 3.12 and 3.13) renders them. Attributes with text accept both.",
     'Set `plugins = ["ludic.mypy_plugin"]` for mypy and run mypy after changes. '
-    "pyright and ty check the attributes passed to your own component only if it "
-    "defines `__init__`. Use mypy 2.0 or newer: older versions report every "
+    "pyright and ty check the attributes passed to your own component class only "
+    "if it defines `__init__`. Use mypy 2.0 or newer: older versions report every "
     "t-string as an error.",
     "Passing mypy does not mean the HTML is valid. Most elements accept any "
     "children, so `p(div())` and `ul(div())` pass, and Ludic does not check types "

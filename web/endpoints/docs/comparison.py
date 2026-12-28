@@ -201,10 +201,11 @@ def comparison(request: Request) -> Page:
         ),
         List(
             Item(
-                t"{b('Ludic')} finds more mistakes in attributes, but the names of "
-                t"attributes only with mypy and its plugin. When the code runs, "
-                t"nothing is checked, only the debug mode warns about typos in "
-                t"names of attributes."
+                t"{b('Ludic')} finds more mistakes in attributes, but ty does not "
+                t"report unknown attributes of HTML elements. If your component is "
+                t"a class without {Code('__init__')}, only mypy with the plugin "
+                t"checks its attributes. When the code runs, nothing is checked, "
+                t"only the debug mode warns about typos in names of attributes."
             ),
             Item(
                 t"{b('htpy')} accepts any name of an attribute, so new and custom "
@@ -333,8 +334,9 @@ def comparison(request: Request) -> Page:
         Paragraph("Do not choose Ludic when:"),
         List(
             Item(
-                "you do not want to use mypy. Without it and its plugin, the main "
-                "difference from htpy and FastHTML is much smaller,"
+                "you do not want to use a type checker. The main difference from htpy "
+                "and FastHTML is in the mistakes that mypy reports, and ty "
+                "reports fewer of them,"
             ),
             Item(
                 "you cannot use Python 3.14. Ludic 0.5.x works with Python 3.12 and "
