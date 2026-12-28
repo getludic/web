@@ -133,8 +133,9 @@ def index(request: Request) -> Page:
                 t"{Link('React', to='https://react.dev/')}"
             ),
             Item(
-                t"Mix markup and text with Python 3.14 {b('t-strings')} "
-                t"(template strings)"
+                t"Mix markup and text with Python 3.14 {
+                    Link('t-strings', to=request.url_path_for('docs:t_strings'))
+                } (template strings)"
             ),
             Item(
                 t"Text is {b('escaped by default')}, trusted markup is marked "
@@ -155,78 +156,13 @@ def index(request: Request) -> Page:
         ),
         H2("Comparison"),
         Paragraph(
-            "Here is how Ludic compares to other ways of producing HTML in Python, "
-            "as of December 2026:"
-        ),
-        Table(
-            TableHead(
-                "Feature",
-                "Ludic",
-                Link("htpy", to="https://htpy.dev/"),
-                Link("FastHTML", to="https://fastht.ml/"),
-                Link("tdom", to="https://github.com/t-strings/tdom"),
-                Link("Jinja2", to="https://jinja.palletsprojects.com/"),
-            ),
-            TableRow(
-                "How you write HTML",
-                "Python calls and t-strings",
-                "Python calls, children in []",
-                "Python calls",
-                "HTML inside t-strings",
-                "Template files",
-            ),
-            TableRow(
-                "Attributes a type checker verifies",
-                "Names and values, per element",
-                "Values, against one type for all attributes",
-                "Values of htmx attributes",
-                "None",
-                "None",
-            ),
-            TableRow(
-                "Children a type checker verifies",
-                "Void, text-only and some container elements, your components",
-                "Void elements",
-                "None",
-                "None",
-                "None",
-            ),
-            TableRow(
-                "Web framework",
-                "Optional: Starlette, FastAPI, Django or none",
-                "Any",
-                "Its own, built on Starlette",
-                "Any",
-                "Any",
-            ),
-            TableRow(
-                "Python",
-                "3.14+ (3.12+ with 0.5.x)",
-                "3.11+",
-                "3.11+",
-                "3.14+",
-                "3.7+",
-            ),
-        ),
-        Paragraph("The others are a better fit in some cases:"),
-        List(
-            Item(
-                t"{b('htpy')} supports older Python versions and needs no type "
-                t"checker plugin. Components are plain functions, so a type checker "
-                t"verifies their arguments too."
-            ),
-            Item(
-                t"{b('FastHTML')} is a complete web framework rather than a library "
-                t"you add to one."
-            ),
-            Item(
-                t"{b('tdom')} lets you write real HTML syntax instead of Python calls. "
-                t"Its authors describe it as pre-alpha."
-            ),
-            Item(
-                t"{b('Jinja2')} keeps templates in files that people who do not write "
-                t"Python can edit."
-            ),
+            t"Jinja2, Django templates, htpy, FastHTML and tdom are a better choice "
+            t"in some cases. {
+                Link(
+                    'The comparison',
+                    to=request.url_path_for('docs:comparison'),
+                )
+            } shows their code, what a type checker reports and when to use which."
         ),
         H2("Quick Example"),
         Paragraph(

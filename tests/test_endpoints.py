@@ -36,6 +36,8 @@ routes: list[str] = [
     "/docs/web-framework/",
     "/docs/integrations/",
     "/docs/performance/",
+    "/docs/t-strings/",
+    "/docs/comparison/",
     "/examples/",
     "/examples/bulk-update/",
     "/examples/click-to-edit/",

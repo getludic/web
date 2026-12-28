@@ -732,8 +732,8 @@ def index(request: Request) -> HomePage:
         Hero(
             div(
                 a(
-                    "Ludic 1.0: t-strings for Python 3.14 →",
-                    href=request.url_for("docs:components").path,
+                    "HTML with t-strings in Python 3.14 →",
+                    href=request.url_for("docs:t_strings").path,
                     classes=["badge"],
                 ),
                 h1("Typed HTML components in pure Python"),
