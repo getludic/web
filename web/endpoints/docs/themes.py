@@ -235,6 +235,27 @@ def themes(request: Request) -> Page:
             t"{Code('dark')} the light text. The names describe the role of the "
             t"color in the light theme."
         ),
+        Paragraph(
+            t"A {Code('ColorRange')} has shades from the darkest to the lightest. The "
+            t"middle one is the color itself. If it is too light for links on your "
+            t"background, set another shade as {Code('text')}:"
+        ),
+        CodeBlock(
+            """
+            from ludic.styles import themes
+            from ludic.styles.types import ColorRange
+
+            colors = themes.Colors(
+                primary=ColorRange(["#276662", "#4ecdc4", "#dbf5f3"], text="#237a74"),
+            )
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Links use it, and your components can too: "
+            t"{Code('theme.colors.primary.text')}. Without {Code('text')}, it is the "
+            t"color itself."
+        ),
         H3("Fonts"),
         Table(
             TableHead("Field", "What it changes"),

@@ -7,6 +7,7 @@ from . import click_to_load as cl
 from . import complex_layout as cla
 from . import delete_row as dr
 from . import edit_row as er
+from . import form_errors as fe
 from . import infinite_scroll as isc
 from . import inline_validation as iv
 from . import lazy_loading as ll
@@ -21,6 +22,7 @@ router = Router(
         Mount("/complex-layout/", cla.app, name="complex_layout"),
         Mount("/delete-row/", dr.app, name="delete_row"),
         Mount("/edit-row/", er.app, name="edit_row"),
+        Mount("/form-errors/", fe.app, name="form_errors"),
         Mount("/infinite-scroll/", isc.app, name="infinite_scroll"),
         Mount("/inline-validation/", iv.app, name="inline_validation"),
         Mount("/lazy-loading/", ll.app, name="lazy_loading"),

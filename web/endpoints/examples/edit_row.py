@@ -69,7 +69,7 @@ async def edit_row(request: Request) -> Page:
             """
             from typing import Self, override
 
-            from ludic.base import JavaScript
+            from ludic.types import JavaScript
             from ludic.catalog.buttons import ButtonPrimary
             from ludic.catalog.tables import TableRow
             from ludic.web import Endpoint, LudicApp

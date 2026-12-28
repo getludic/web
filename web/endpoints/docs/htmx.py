@@ -25,11 +25,11 @@ def htmx(request: Request) -> Page:
             t"The most typical example is when you want to fetch content from a server "
             t"on a button click event and append or replace content on your page with "
             t"the response. You can examine a similar example {
-                Link('bellow', to='#sample-swap-operation')
+                Link('below', to='#sample-swap-operation')
             }."
         ),
         Paragraph(
-            "Here is a couple of HTMX attributes that allow you to add dynamic ",
+            "These HTMX attributes allow you to add dynamic ",
             "functionality to your pages:",
         ),
         List(
@@ -41,7 +41,7 @@ def htmx(request: Request) -> Page:
             ),
             Item(
                 Code("hx-select"),
-                " – specifies which element from the response is replaces",
+                " – specifies which element from the response is used",
             ),
             Item(Code("hx-swap"), " – controls how content is swapped"),
             Item(Code("hx-trigger"), " – specifies which event triggers the request"),
@@ -91,8 +91,23 @@ def htmx(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"This would render the attribute as {Code('hx-on--before-request')}"
+            t"This would render the attribute as {Code('hx-on--before-request')}, "
             t"which is {Link('fine with htmx', to='https://htmx.org/attributes/hx-on/')}."
+        ),
+        H3("Values and Headers"),
+        Paragraph(
+            t"{Code('hx_vals')} and {Code('hx_headers')} take a dictionary. Ludic "
+            t"writes it as JSON and escapes the quotes:"
+        ),
+        CodeBlock(
+            """
+            button("Like", hx_post="/likes", hx_vals={"post": 5})
+            button("Delete", hx_delete="/posts/5", hx_headers={"X-CSRF-Token": token})
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Text works too, for example {Code('hx_vals="js:{time: Date.now()}"')}."
         ),
         H2("Setting up an HTMX-Enabled Page"),
         NumberedList(
@@ -150,7 +165,7 @@ def htmx(request: Request) -> Page:
                         "This is a simple example with one button performing the "
                         "hx-swap operation."
                     ),
-                    button("Show Hidden Content", hx_get=request.url_for(content).path),
+                    button("Show Hidden Content", hx_get=request.url_path_for(content)),
                 )
 
             @app.get("/content")

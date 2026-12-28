@@ -124,7 +124,7 @@ async def index(request: Request) -> Page:
                 def render(self) -> Box:
                     return Box(
                         Cluster(
-                            ButtonLink("Logo"),
+                            ButtonLink("Logo", to="..."),
                             Cluster(
                                 ButtonLink("Item 1", to="..."),
                                 ButtonLink("Item 2", to="..."),

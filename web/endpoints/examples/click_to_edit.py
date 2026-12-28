@@ -41,7 +41,7 @@ async def click_to_edit(request: Request) -> Page:
         ),
         CodeBlock(
             """
-            from typing import Annotated
+            from typing import Annotated, NotRequired
 
             from ludic.attrs import Attrs
             from ludic.catalog.forms import FieldMeta
@@ -142,13 +142,11 @@ async def click_to_edit(request: Request) -> Page:
             ),
             Item(
                 Code("put"),
-                t" – handles the PUT request which contains form data. Since we "
-                t"later use the {Code('create_rows')} method, it is possible to use a "
-                t"parser to automatically convert the form data into a dictionary. "
-                t"First, we check that we have the contact in our database, than "
-                t"we validate the data submitted by the user and update the contact in "
-                t"our database, and finally, we return the updated contact as the "
-                t"{Code('Contact')} component.",
+                t" – handles the PUT request with the data of the form. The "
+                t"{Code('Parser')} reads the fields that {Code('create_fields')} "
+                t"creates below. First, we check that we have the contact in our "
+                t"database, then we validate the data and update the contact, and "
+                t"finally, we return it as the {Code('Contact')} component.",
             ),
             Item(
                 Code("render"),
@@ -198,6 +196,14 @@ async def click_to_edit(request: Request) -> Page:
                 t"HTMX swap operation to replace the form with the {Code('Contact')} "
                 t"component on submit or cancel.",
             ),
+        ),
+        Paragraph(
+            t"A wrong email is an answer with the status 400 here, and htmx does not "
+            t"show it. {
+                Link(
+                    'Form With Errors', to=request.url_path_for('examples:form_errors')
+                )
+            } shows the messages at the fields."
         ),
         request=request,
         active_item="click_to_edit",

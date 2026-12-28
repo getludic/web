@@ -68,7 +68,7 @@ class ContactsSlice(Endpoint[ContactsSliceAttrs]):
     def render(self) -> Blank[TableRow]:
         next_page = self.attrs["page"] + 1
         return Blank(
-            *(
+            (
                 TableRow(contact["id"], contact["name"], contact["email"])
                 for contact in self.attrs["contacts"]
             ),

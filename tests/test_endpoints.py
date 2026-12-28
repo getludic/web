@@ -38,6 +38,9 @@ routes: list[str] = [
     "/docs/integrations/",
     "/docs/performance/",
     "/docs/t-strings/",
+    "/docs/themes/",
+    "/docs/forms/",
+    "/docs/checks/",
     "/docs/comparison/",
     "/examples/",
     "/examples/bulk-update/",
@@ -45,6 +48,7 @@ routes: list[str] = [
     "/examples/click-to-load/",
     "/examples/delete-row/",
     "/examples/edit-row/",
+    "/examples/form-errors/",
     "/examples/infinite-scroll/",
     "/examples/inline-validation/",
     "/examples/lazy-loading/",
@@ -91,7 +95,7 @@ def test_markdown_keeps_code_and_drops_live_demos() -> None:
     with TestClient(app) as client:
         text = client.get("/examples/click-to-edit.md").text
         assert text.startswith("# Click To Edit\n")
-        assert "```python\nfrom typing import Annotated\n" in text
+        assert "```python\nfrom typing import Annotated, NotRequired\n" in text
         assert "## Demo" not in text
         assert "<" not in text.split("```")[0]
 

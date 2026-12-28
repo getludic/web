@@ -86,10 +86,10 @@ async def cascading_selects(request: Request) -> Page:
                         "name": "manufacturer",
                     }
                     return SelectField(
-                        *[
+                        (
                             Option(child, value=child.lower())
                             for child in self.children
-                        ],
+                        ),
                         **attrs,
                     )
 
@@ -105,10 +105,10 @@ async def cascading_selects(request: Request) -> Page:
                         "id": "models",
                     }
                     return SelectField(
-                        *[
+                        (
                             Option(child, value=child.lower())
                             for child in self.children
-                        ],
+                        ),
                         **attrs,
                     )
             """,
@@ -132,7 +132,7 @@ async def cascading_selects(request: Request) -> Page:
                 return Stack(
                     CarSelect(
                         *db.find_all_cars_names(),
-                        hx_get=request.url_for(models).path,
+                        hx_get=request.url_path_for(models),
                         hx_target="#models",
                     ),
                     CarModelsSelect(*db.find_first_car().models),

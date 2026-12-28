@@ -12,7 +12,6 @@ from ludic.catalog.buttons import ButtonPrimary
 from ludic.catalog.forms import Form, InputField
 from ludic.catalog.layouts import Box, Cluster
 from ludic.catalog.messages import MessageSuccess
-from ludic.html import div, style
 from ludic.web import Endpoint, LudicApp
 from ludic.web.parsers import Parser
 
@@ -70,39 +69,23 @@ class SignupForm(Endpoint[SignupAttrs]):
 
 @app.endpoint("/contact/email/")
 class EmailField(Endpoint[SignupAttrs]):
-    styles = style.use(
-        lambda theme: {
-            ".email-field .error-message": {
-                "margin-block-start": theme.sizes.xxs,
-                "color": theme.colors.danger,
-            },
-            ".email-field.error input": {"border-color": theme.colors.danger},
-            ".email-field.valid input": {"border-color": theme.colors.success},
-        }
-    )
-
     @classmethod
     async def post(cls, data: Parser[SignupAttrs]) -> Self:
         return cls(**data.validate())
 
     @override
-    def render(self) -> div:
+    def render(self) -> InputField:
         email = self.attrs.get("email")
-        error = None if email is None else get_email_error(email)
-        status = [] if email is None else ["error" if error else "valid"]
-        return div(
-            InputField(
-                label="Email Address",
-                name="email",
-                type="email",
-                value=email or "",
-                maxlength=MAX_EMAIL_LENGTH,
-                hx_post=self.url_for(EmailField).path,
-                # Submitting the form aborts the validation request of the field.
-                hx_sync="closest form:abort",
-            ),
-            *([div(error, classes=["error-message"])] if error else []),
-            hx_target="this",
+        return InputField(
+            label="Email Address",
+            name="email",
+            type="email",
+            value=email or "",
+            error=None if email is None else get_email_error(email),
+            maxlength=MAX_EMAIL_LENGTH,
+            hx_post=self.url_for(EmailField).path,
+            # Submitting the form aborts the validation request of the field.
+            hx_sync="closest form:abort",
+            hx_target="closest .form-field",
             hx_swap="outerHTML",
-            classes=["email-field", *status],
         )

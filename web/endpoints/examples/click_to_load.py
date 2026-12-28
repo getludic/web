@@ -74,7 +74,7 @@ async def click_to_load(request: Request) -> Page:
 
             @app.get("/")
             async def table_of_contacts() -> ContactsTable:
-                return ContactsTable(await ContactsSlice.get(QueryParams(page=1))),
+                return ContactsTable(await ContactsSlice.get(QueryParams(page=1)))
 
             @app.endpoint("/contacts/")
             class ContactsSlice(Endpoint[ContactsSliceAttrs]):
@@ -87,7 +87,7 @@ async def click_to_load(request: Request) -> Page:
                 def render(self) -> Blank[TableRow]:
                     next_page = self.attrs["page"] + 1
                     return Blank(
-                        *(
+                        (
                             TableRow(contact["id"], contact["name"], contact["email"])
                             for contact in self.attrs["contacts"]
                         ),

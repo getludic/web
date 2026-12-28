@@ -111,6 +111,20 @@ SECTIONS: tuple[Section, ...] = (
                 "parsers, error handlers and exceptions in an app with LudicApp.",
             ),
             PageInfo(
+                "forms",
+                "Forms",
+                "Forms with validation in Python",
+                "Describe a form as a class with types, read it, and show a message "
+                "at every wrong field. With htmx, and also without JavaScript.",
+            ),
+            PageInfo(
+                "checks",
+                "Checks During Development",
+                "Warnings about mistakes in HTML from Python",
+                "Every warning of Ludic with the mistake and its repair, and how to "
+                "turn the checks on in an app, in pytest and in Django.",
+            ),
+            PageInfo(
                 "integrations",
                 "Other Integrations",
                 "HTML components in FastAPI, Django and Jinja2",
@@ -249,6 +263,13 @@ SECTIONS: tuple[Section, ...] = (
                 "Edit a table row inline with htmx and Python",
                 "How to turn one row of a table into input fields and save it with a "
                 "PUT request, or cancel the change.",
+            ),
+            PageInfo(
+                "form_errors",
+                "Form With Errors",
+                "Form validation with htmx and Python",
+                "How to show a form again with a message at every wrong field. It "
+                "works with htmx, and also without JavaScript.",
             ),
             PageInfo(
                 "infinite_scroll",

@@ -212,13 +212,13 @@ def index(request: Request) -> Page:
                     ButtonDanger(
                         "Decrement",
                         disabled=number <= 0,
-                        hx_get=app.url_path_for("Counter", number=max(0, number - 1)),
+                        hx_get=app.url_path_for(Counter, number=max(0, number - 1)),
                         hx_target="#counter",
                     ),
                     b(number, style={"font-size": "2em"}),
                     ButtonSuccess(
                         "Increment",
-                        hx_get=app.url_path_for("Counter", number=number + 1),
+                        hx_get=app.url_path_for(Counter, number=number + 1),
                         hx_target="#counter",
                     ),
                     id="counter",

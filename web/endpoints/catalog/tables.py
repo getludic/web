@@ -38,10 +38,9 @@ def tables(request: Request) -> Page:
     return Page(
         H1("Tables"),
         Paragraph(
-            t"These components located in {Code('ludic.catalog.tables')} are in an "
-            t"experimental mode. There is the possibility to automatically create "
-            t"tables even containing form fields and actions from annotations, but "
-            t"it is far from production-ready."
+            t"The components in {Code('ludic.catalog.tables')} create a table by hand "
+            t"or from a class with types, also with form fields in the cells. This "
+            t"module is experimental, so its API may change."
         ),
         H2("Creating a Table"),
         Paragraph(
@@ -61,7 +60,7 @@ def tables(request: Request) -> Page:
             from ludic.catalog.tables import Table, TableHead, TableRow
 
             Table(
-                TableHead("First Name", "Last Name","Age"),
+                TableHead("First Name", "Last Name", "Age"),
                 TableRow("John", "Doe", 42),
                 TableRow("Jane", "Smith", 23),
                 classes=["text-align-center"],
@@ -143,9 +142,8 @@ def tables(request: Request) -> Page:
         ),
         H3("Table With Form Fields"),
         Paragraph(
-            t"There is also an experimental support for tables containing form fields."
-            t"The way it works is that you wrap your table in a form and use the "
-            t"{Code('create_rows')} function to generate the rows. Here is an example:"
+            t"Cells can have form fields. Put the table in a form and give "
+            t"{Code('ColumnMeta')} a {Code('FieldMeta')} as {Code('kind')}:"
         ),
         Form(
             Table(*create_rows(contacts_attrs_list, spec=SampleContactAttrs)),
@@ -156,6 +154,7 @@ def tables(request: Request) -> Page:
             from typing import Annotated
 
             from ludic.attrs import Attrs
+            from ludic.catalog.forms import FieldMeta, Form
             from ludic.catalog.tables import ColumnMeta, Table, create_rows
 
             class ContactAttrs(Attrs):
@@ -175,13 +174,18 @@ def tables(request: Request) -> Page:
             ]
 
             rows = create_rows(contacts, spec=ContactAttrs)
-            table = Table(*rows)
+            form = Form(Table(*rows))
             """,
             language="python",
         ),
         Paragraph(
-            t"The role of the identifier column is to be able to parse the form data "
-            t"using the {Code('ListParser')} function as documented in the {
+            t"{Code('label=None')} in {Code('FieldMeta')} hides the label, because the "
+            t"column has a header. Screen readers get the text of the header."
+        ),
+        Paragraph(
+            t"The value of the column with {Code('identifier=True')} is a part of the "
+            t"name of each field, so that {Code('ListParser')} can tell the rows "
+            t"apart, see the {
                 Link(
                     'Parsers section',
                     to=f'{request.url_for("docs:web_framework").path}#parsing-collections',

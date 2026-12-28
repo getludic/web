@@ -109,22 +109,14 @@ class _FakeRequest:
     def url_for(
         self, endpoint: Callable[[Request], Page] | str, *args: Any, **kwargs: Any
     ) -> URLPath:
-        result = self.app.url_path_for(
-            endpoint if isinstance(endpoint, str) else endpoint.__name__,
-            *args,
-            **kwargs,
-        )
+        result = self.app.url_path_for(endpoint, *args, **kwargs)
         result.path = result  # type: ignore
         return result
 
     def url_path_for(
         self, endpoint: Callable[[Request], Page] | str, *args: Any, **kwargs: Any
     ) -> URLPath:
-        return self.app.url_path_for(
-            endpoint if isinstance(endpoint, str) else endpoint.__name__,
-            *args,
-            **kwargs,
-        )
+        return self.app.url_path_for(endpoint, *args, **kwargs)
 
 
 async def build_index(app: LudicApp) -> Index:

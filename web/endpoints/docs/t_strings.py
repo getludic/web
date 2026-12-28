@@ -92,13 +92,14 @@ def t_strings(request: Request) -> Page:
         Paragraph("These cases can surprise you:"),
         List(
             Item(
-                t"{b('A list')} is an other value, so its elements would be shown as "
-                t"text. Pass them as arguments instead: "
-                t"{Code('ul(*(li(name) for name in names))')}."
+                t"{b('Lists')} and generators show their items: "
+                t"{Code('ul(t"{(li(name) for name in names)}")')}. A dictionary and a "
+                t"set are shown as text."
             ),
             Item(
-                t"{b('None')} becomes the text {Code('None')}. Use "
-                t"{Code('{value or ""}')} to show nothing."
+                t"{b('None')} shows nothing between tags. In an attribute, as in "
+                t"{Code('title=t"{value}"')}, it becomes the text {Code('None')}. Use "
+                t"{Code('{value or ""}')} there."
             ),
             Item(
                 t"{b('Formatting')} works for values, as in {Code('{price:.2f}')}, but "
@@ -342,7 +343,7 @@ def t_strings(request: Request) -> Page:
         CodeBlock(
             """
             fruits = ["Apple", "Banana", "Cherry"]
-            fruit_list = ul(*(li(fruit) for fruit in fruits)).to_html()
+            fruit_list = ul(li(fruit) for fruit in fruits).to_html()
             assert fruit_list == "<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>"
             """,
             language="python",

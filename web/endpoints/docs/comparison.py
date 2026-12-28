@@ -25,6 +25,7 @@ TEMPLATE = """
 
 
 def comparison(request: Request) -> Page:
+    checks_url = request.url_path_for("docs:checks")
     return Page(
         H1("Comparison"),
         Paragraph(
@@ -102,7 +103,7 @@ def comparison(request: Request) -> Page:
             def Team(names: list[str], on_call: str | None = None) -> section:
                 return section(
                     h2("Team"),
-                    ul(*(li(name) for name in names)),
+                    ul(li(name) for name in names),
                     p(t"On call: {on_call}") if on_call else "",
                 )
             """,
@@ -204,8 +205,10 @@ def comparison(request: Request) -> Page:
                 t"{b('Ludic')} finds more mistakes in attributes, but ty does not "
                 t"report unknown attributes of HTML elements. If your component is "
                 t"a class without {Code('__init__')}, only mypy with the plugin "
-                t"checks its attributes. When the code runs, nothing is checked, "
-                t"only the debug mode warns about typos in names of attributes."
+                t"checks its attributes. When the code runs, nothing is checked by "
+                t"default. The {
+                    Link('checks during development', to=checks_url)
+                } warn about common mistakes, such as typos in names of attributes."
             ),
             Item(
                 t"{b('htpy')} accepts any name of an attribute, so new and custom "

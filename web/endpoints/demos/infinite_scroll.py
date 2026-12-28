@@ -52,7 +52,7 @@ class ContactsSlice(Endpoint[ContactsSliceAttrs]):
             for contact in self.attrs["contacts"]
         )
         return Blank(
-            *(TableRow(*rows) for rows in init),
+            (TableRow(*rows) for rows in init),
             TableRow(
                 *last,
                 hx_get=(

@@ -83,6 +83,7 @@ def integrations(request: Request) -> Page:
             """
             import json
             from fastapi import FastAPI, Request
+            from ludic.attrs import GlobalAttrs
             from ludic.catalog.pages import HtmlPage, Head, Body
             from ludic.catalog.headers import H1
             from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
@@ -101,7 +102,7 @@ def integrations(request: Request) -> Page:
                         Body(
                             Center(
                                 Stack(*self.children, **self.attrs),
-                                style={"padding-block": "xxl"},
+                                style={"padding-block": self.theme.sizes.xxl},
                             ),
                             htmx_version="2.0.11",
                         ),
@@ -130,6 +131,56 @@ def integrations(request: Request) -> Page:
                     to=f'{styles_url}#linked-styles-in-other-frameworks',
                 )
             }."
+        ),
+        H3("Status and Headers"),
+        Paragraph(
+            "Return a pair of an element and a status, of an element and headers, or "
+            "all three:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import p
+
+            @app.get("/orders/{id}")
+            def order(id: int) -> tuple[p, int]:
+                return p(t"Order {id} does not exist."), 404
+
+            @app.post("/orders")
+            def create_order() -> tuple[p, int, dict[str, str]]:
+                return p("Saved."), 201, {"HX-Trigger": "orderCreated"}
+            """,
+            language="python",
+        ),
+        H3("Forms"),
+        Paragraph(
+            t"Create the {Code('Parser')} from the form of the request. {
+                Link('Forms', to=request.url_path_for('docs:forms'))
+            } describes the types, the messages and the fields. If one handler returns "
+            t"different elements, annotate it with {Code('BaseElement')}, because "
+            t"FastAPI does not accept a union such as {Code('Form | p')}:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import Request
+            from ludic.attrs import Attrs
+            from ludic.base import BaseElement
+            from ludic.html import p
+            from ludic.web.parsers import Parser, ValidationError
+
+            class ContactAttrs(Attrs):
+                name: str
+                age: int
+
+            @app.post("/contacts")
+            async def create_contact(request: Request) -> BaseElement:
+                data = Parser[ContactAttrs](await request.form())
+                try:
+                    values = data.validate()
+                except ValidationError as error:
+                    return p(", ".join(error.errors.values()))
+                return p(t"Saved {values['name']}.")
+            """,
+            language="python",
         ),
         H3("Manual Response Handling"),
         Paragraph(t"If you need more control, use {Code('LudicResponse')} explicitly:"),
@@ -170,7 +221,7 @@ def integrations(request: Request) -> Page:
         ),
         H2("Django", id="django"),
         Paragraph(
-            "This guide wil walk you through integration of the Ludic framework with "
+            "This guide will walk you through integration of the Ludic framework with "
             "a Django project. We will cover the necessary setup steps, how to "
             "configure middleware, and provide examples of how to use Ludic in your "
             "Django views."

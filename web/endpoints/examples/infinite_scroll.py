@@ -56,7 +56,7 @@ async def infinite_scroll(request: Request) -> Page:
                         for contact in self.attrs["contacts"]
                     )
                     return Blank(
-                        *(TableRow(*rows) for rows in init),
+                        (TableRow(*rows) for rows in init),
                         TableRow(
                             *last,
                             hx_get=(

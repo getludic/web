@@ -82,7 +82,6 @@ async def inline_validation(request: Request) -> Page:
             from typing import Self, override
 
             from ludic.catalog.forms import InputField
-            from ludic.html import div, style
             from ludic.web import Endpoint, LudicApp
             from ludic.web.parsers import Parser
 
@@ -90,37 +89,24 @@ async def inline_validation(request: Request) -> Page:
 
             @app.endpoint("/contact/email/")
             class EmailField(Endpoint[SignupAttrs]):
-                styles = style.use(
-                    lambda theme: {
-                        ".error-message": {"color": theme.colors.danger},
-                        ".error input": {"border-color": theme.colors.danger},
-                        ".valid input": {"border-color": theme.colors.success},
-                    }
-                )
-
                 @classmethod
                 async def post(cls, data: Parser[SignupAttrs]) -> Self:
                     return cls(**data.validate())
 
                 @override
-                def render(self) -> div:
+                def render(self) -> InputField:
                     email = self.attrs.get("email")
-                    error = None if email is None else get_email_error(email)
-                    status = [] if email is None else ["error" if error else "valid"]
-                    return div(
-                        InputField(
-                            label="Email Address",
-                            name="email",
-                            type="email",
-                            value=email or "",
-                            maxlength=MAX_EMAIL_LENGTH,
-                            hx_post=self.url_for(EmailField).path,
-                            hx_sync="closest form:abort",
-                        ),
-                        *([div(error, classes=["error-message"])] if error else []),
-                        hx_target="this",
+                    return InputField(
+                        label="Email Address",
+                        name="email",
+                        type="email",
+                        value=email or "",
+                        error=None if email is None else get_email_error(email),
+                        maxlength=MAX_EMAIL_LENGTH,
+                        hx_post=self.url_for(EmailField).path,
+                        hx_sync="closest form:abort",
+                        hx_target="closest .form-field",
                         hx_swap="outerHTML",
-                        classes=status,
                     )
             """,
             language="python",
@@ -128,7 +114,17 @@ async def inline_validation(request: Request) -> Page:
         List(
             Item(
                 t"A new form has no {Code('email')} attribute, so the field shows "
-                t"neither an error nor a success."
+                t"no error."
+            ),
+            Item(
+                t"{Code('error')} shows the message under the field and marks the "
+                t"field as wrong, also for screen readers. {Code('None')} shows "
+                t"nothing."
+            ),
+            Item(
+                t"All attributes except {Code('label')} and {Code('error')} belong to "
+                t"the {Code('input')}, so {Code('hx_target')} is the {Code('div')} "
+                t"with the class {Code('form-field')} around it."
             ),
             Item(
                 t"{Code('hx_sync="closest form:abort"')} cancels the validation of "
