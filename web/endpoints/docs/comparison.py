@@ -143,8 +143,8 @@ def comparison(request: Request) -> Page:
         CodeBlock(TEMPLATE, language="html"),
         H3("tdom"),
         Paragraph(
-            t"We do not have tdom installed, so these are a loop and an optional part "
-            t"from {
+            t"We did not run tdom. These two examples, a loop and an optional part, "
+            t"are from {
                 Link('its README', to='https://github.com/t-strings/tdom#readme')
             }, word for word:"
         ),
@@ -230,7 +230,8 @@ def comparison(request: Request) -> Page:
                 t"match and for missing arguments of a component, when the template "
                 t"renders. {
                     Link('t-linter', to='https://github.com/koxudaxi/t-linter')
-                } finds broken tags before that."
+                } finds broken tags before that. In an editor it can also check the "
+                t"arguments of tdom components, if you turn that on."
             ),
         ),
         H2("Escaping"),
