@@ -37,7 +37,7 @@ def comparison(request: Request) -> Page:
         Table(
             TableHead("Library", "How you write HTML", "Web framework", "Python"),
             TableRow(
-                "Ludic 1.5.1",
+                "Ludic 1.5.3",
                 "Python calls and t-strings",
                 "Any, with support for Starlette, FastAPI and Django",
                 "3.14+, or 3.12+ with Ludic 0.5.x",
