@@ -1,7 +1,8 @@
 """The pages of the documentation, catalog and examples sections.
 
-The menu, the sitemap, the search index and llms.txt are all built from this
-list, so a new page needs to be added only here (and to its router).
+The menu, the sitemap, the search index, llms.txt, and the title and description
+in the head of every page are all built from this list, so a new page needs to be
+added only here (and to its router).
 
 The route name of a page is also the name of its module and endpoint function,
 e.g. ``docs:getting_started`` is ``web.endpoints.docs.getting_started``.
@@ -12,9 +13,22 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class PageInfo:
+    """A page and the texts that describe it to people, search engines and agents.
+
+    The title is for the menu, where the reader already knows what Ludic is. The
+    topic names the content in the words that people search for, so it makes sense
+    outside of the site too.
+    """
+
     name: str
     title: str
+    topic: str
     description: str
+
+    @property
+    def head_title(self) -> str:
+        """The title of the HTML document, which search results show."""
+        return f"{self.topic} | Ludic"
 
 
 @dataclass(frozen=True)
@@ -25,6 +39,14 @@ class Section:
     pages: tuple[PageInfo, ...]
 
 
+HOME = PageInfo(
+    "index",
+    "Home",
+    "Typed HTML components in pure Python",
+    "Write HTML as Python components, and let mypy report unknown attributes and "
+    "missing arguments. For Starlette, FastAPI, Django and htmx.",
+)
+
 SECTIONS: tuple[Section, ...] = (
     Section(
         name="docs",
@@ -34,56 +56,65 @@ SECTIONS: tuple[Section, ...] = (
             PageInfo(
                 "index",
                 "Introduction",
-                "What Ludic is, its features, a comparison with htpy, FastHTML, "
-                "tdom and Jinja2, requirements and installation.",
+                "Introduction to writing HTML in typed Python",
+                "What Ludic is, which mistakes mypy, pyright and ty report, how it "
+                "compares to htpy, FastHTML, tdom and Jinja2, and how to install it.",
             ),
             PageInfo(
                 "getting_started",
                 "Getting Started",
-                "Install Ludic, create a first app with LudicApp and run it.",
+                "Create a Python web app with HTML components",
+                "Generate a project from a template with uv, run it with Uvicorn and "
+                "see what its files are for. Python 3.14, or 3.12+ with Ludic 0.5.",
             ),
             PageInfo(
                 "components",
                 "Components",
-                "HTML elements, Component and ComponentStrict, typed attributes, "
-                "t-strings, custom HTML elements and the available helper types.",
+                "HTML components in Python with typed attributes",
+                "How to write components with typed attributes and children, put "
+                "elements into t-strings and use web components from Python.",
             ),
             PageInfo(
                 "styles",
                 "Styles",
-                "Component styles, the style element and attribute, and loading "
-                "and caching CSS.",
+                "CSS for HTML components in Python",
+                "How to add CSS to a component with the style attribute, the styles "
+                "property or the style element, and how pages load and cache it.",
             ),
             PageInfo(
                 "themes",
                 "Themes",
-                "Create and apply a theme, dark mode, every theme setting (colors, "
-                "fonts, headers, layouts, code blocks, buttons), and the Color and "
-                "Size helpers.",
+                "Themes and dark mode for Python web pages",
+                "Set the colors, fonts and sizes of an app in one theme, add dark "
+                "mode and use the theme in the styles of your own components.",
             ),
             PageInfo(
                 "htmx",
                 "HTMX Support",
-                "Typed htmx attributes, loading htmx in a page, swap operations, "
-                "response headers and inline JavaScript.",
+                "htmx with Python components",
+                "How to write typed htmx attributes in Python, load htmx in a page, "
+                "swap content from an endpoint and send htmx response headers.",
             ),
             PageInfo(
                 "web_framework",
                 "Web Framework",
-                "Routing, function and class-based endpoints, query parameters, form "
-                "parsers, error handlers, exceptions, WebSockets and testing.",
+                "Python web framework for HTML, built on Starlette",
+                "Routes, function and class-based endpoints, query parameters, form "
+                "parsers, error handlers and exceptions in an app with LudicApp.",
             ),
             PageInfo(
                 "integrations",
                 "Other Integrations",
-                "Return Ludic elements from FastAPI and Django views, and use them in "
-                "Jinja2 and Django templates.",
+                "HTML components in FastAPI, Django and Jinja2",
+                "How to return HTML components from FastAPI and Django views, and how "
+                "to use them in Jinja2 and Django templates that you already have.",
             ),
             PageInfo(
                 "performance",
                 "Performance",
-                "Measured times of rendering next to Jinja2 and other libraries, "
-                "and how and when to use the decorator compiled.",
+                "Benchmark of HTML rendering in Python",
+                "Measured times of Ludic, Jinja2, MiniJinja, Django templates, htpy, "
+                "FastHTML and simple-html, also where Ludic is slower than Jinja2.",
             ),
         ),
     ),
@@ -95,43 +126,58 @@ SECTIONS: tuple[Section, ...] = (
             PageInfo(
                 "index",
                 "Basics",
-                "How the catalog works, how its CSS is loaded and how to create "
-                "the base page component.",
+                "Ready-made HTML components for Python",
+                "How to use the component catalog: create a base page that loads the "
+                "CSS and htmx, put components in it and adjust them with utilities.",
             ),
             PageInfo(
                 "layouts",
                 "Layouts",
-                "Stack, Box, Center, Cluster, Sidebar, Switcher, Cover, Grid and "
-                "Frame layouts based on the Every Layout book.",
+                "Responsive page layouts in Python",
+                "Layouts from the Every Layout book as Python components: Stack, Box, "
+                "Center, Cluster, Sidebar, Switcher, Cover, Grid and Frame.",
             ),
             PageInfo(
                 "typography",
                 "Typography",
-                "Links, paragraphs, inline code, code blocks, key-value pairs, "
-                "lists and headers with anchors.",
+                "Text, lists and code blocks as Python components",
+                "Components for links, paragraphs, lists, key-value pairs, headers "
+                "with anchors, and code blocks highlighted with Pygments.",
             ),
-            PageInfo("buttons", "Buttons", "Button variants, button links and sizes."),
+            PageInfo(
+                "buttons",
+                "Buttons",
+                "HTML buttons as Python components",
+                "Button variants such as primary, success and danger, links that look "
+                "like buttons, disabled buttons and three sizes.",
+            ),
             PageInfo(
                 "messages",
                 "Messages",
-                "Info, success, warning and danger message boxes.",
+                "Alert messages as Python components",
+                "Message boxes for information, success, warning and danger, with or "
+                "without a title.",
             ),
             PageInfo(
                 "forms",
                 "Forms",
-                "Input, select, text area and choice fields, forms, and fields "
-                "generated from an Attrs TypedDict.",
+                "HTML forms in Python, also from type annotations",
+                "Components for text inputs, selects, text areas and radio buttons, "
+                "and experimental form fields generated from an annotated TypedDict.",
             ),
             PageInfo(
                 "tables",
                 "Tables",
-                "Table components, and table rows generated from data.",
+                "HTML tables in Python, also from annotated data",
+                "How to write a table with a head and rows, let mypy check their "
+                "order, and generate the rows from a list of dictionaries.",
             ),
             PageInfo(
                 "loaders",
                 "Loaders",
-                "A loading indicator and LazyLoader, which loads content after the "
-                "page renders.",
+                "LazyLoader, a Python component for loading content",
+                "How to use LazyLoader, which shows a placeholder and loads the "
+                "content from a URL with htmx after the page renders.",
             ),
         ),
     ),
@@ -143,62 +189,86 @@ SECTIONS: tuple[Section, ...] = (
             PageInfo(
                 "index",
                 "Components",
-                "Custom components with styles: a link, a navigation and a search bar.",
+                "Examples of HTML components with CSS in Python",
+                "The code of three small components and their styles: a link, a "
+                "navigation bar and a search bar.",
             ),
             PageInfo(
                 "complex_layout",
                 "Complex Layout",
-                "A page layout composed from the catalog layouts.",
+                "Page layout with a sidebar and a grid in Python",
+                "The code of a page with a menu, a sidebar, a grid and boxes, composed "
+                "from the layout components of the catalog.",
             ),
             PageInfo(
                 "bulk_update",
                 "Bulk Update",
-                "Activate or deactivate several table rows with one form.",
+                "Bulk update of table rows with htmx and Python",
+                "How to set several people in a table active or inactive with one form "
+                "and show a message with the number of changes.",
             ),
             PageInfo(
                 "click_to_edit",
                 "Click to Edit",
-                "Switch a record to an edit form and save it with PUT.",
+                "Click to edit with htmx and Python",
+                "How to switch the details of a contact to a form, save them with a "
+                "PUT request and show the new values without reloading the page.",
             ),
             PageInfo(
                 "click_to_load",
                 "Click to Load",
-                "Load the next page of table rows with a button.",
+                "Load more table rows with htmx and Python",
+                "How to load the next page of contacts into a table when the user "
+                "clicks a button.",
             ),
             PageInfo(
                 "delete_row",
                 "Delete Row",
-                "Delete a table row after a confirmation.",
+                "Delete a table row with htmx and Python",
+                "How to delete a row of a table with a button that asks for "
+                "confirmation and sends a DELETE request.",
             ),
             PageInfo(
                 "edit_row",
                 "Edit Row",
-                "Edit a single table row inline.",
+                "Edit a table row inline with htmx and Python",
+                "How to turn one row of a table into input fields and save it with a "
+                "PUT request, or cancel the change.",
             ),
             PageInfo(
                 "infinite_scroll",
                 "Infinite Scroll",
-                "Load more rows when the last one scrolls into view.",
+                "Infinite scroll with htmx and Python",
+                "How to load the next rows of a table when the user scrolls to the "
+                "last one, with the htmx trigger revealed.",
             ),
             PageInfo(
                 "inline_validation",
                 "Inline Validation",
-                "Validate a form field on the server when it changes.",
+                "Inline form validation with htmx and Python",
+                "How to validate an e-mail field on the server when it changes, before "
+                "the user submits the form.",
             ),
             PageInfo(
                 "lazy_loading",
                 "Lazy Loading",
-                "Load slow content after the page renders.",
+                "Lazy loading with htmx and Python",
+                "How to show a page first and load a slow part of it, such as a large "
+                "image, in a second request.",
             ),
             PageInfo(
                 "progress_bar",
                 "Progress Bar",
-                "Start a job and poll its progress until it finishes.",
+                "Progress bar with htmx and Python",
+                "How to start a job on the server and show its progress, with a new "
+                "request every 600 ms until it finishes.",
             ),
             PageInfo(
                 "cascading_selects",
                 "FastAPI Example",
-                "Cascading select fields in a FastAPI app.",
+                "Cascading selects with htmx and FastAPI",
+                "How to fill a select with car models after the user chooses a "
+                "manufacturer in another select, in a FastAPI app.",
             ),
         ),
     ),

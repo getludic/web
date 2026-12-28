@@ -101,5 +101,4 @@ def complex_layout(request: Request) -> Page:
         ),
         request=request,
         active_item="complex_layout",
-        title="Ludic - Complex Layout",
     )

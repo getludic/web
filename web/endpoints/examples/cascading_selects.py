@@ -161,5 +161,4 @@ async def cascading_selects(request: Request) -> Page:
         ),
         request=request,
         active_item="cascading_selects",
-        title="Ludic - Cascading Selects",
     )

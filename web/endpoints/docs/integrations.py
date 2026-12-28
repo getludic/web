@@ -426,5 +426,4 @@ def integrations(request: Request) -> Page:
         ),
         request=request,
         active_item="integrations",
-        title="Ludic - Integrations",
     )

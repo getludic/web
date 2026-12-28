@@ -119,7 +119,7 @@ def llms_txt(request: Request) -> PlainTextResponse:
         lines += ["", f"## {section.title}", ""]
         for page in section.pages:
             url = config.HOME_URL + markdown_path(html_path(request, section, page))
-            lines.append(f"- [{page.title}]({url}): {page.description}")
+            lines.append(f"- [{page.topic}]({url}): {page.description}")
     lines += [
         "",
         "## Optional",

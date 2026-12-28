@@ -12,14 +12,8 @@ from ludic.web import Request
 
 from . import config
 from .components import Menu, MobileMenu, PageActions, SiteFooter, SiteHeader
-from .navigation import get_page, markdown_path
+from .navigation import HOME, PageInfo, get_page, markdown_path
 from .themes import dark_theme, light_theme
-
-DESCRIPTION = (
-    "Typed HTML components in pure Python. Your type checker catches unknown "
-    "attributes and missing arguments, t-strings mix text with elements, and it "
-    "pairs with htmx."
-)
 
 
 def font_faces(request: Request) -> str:
@@ -46,7 +40,8 @@ def font_faces(request: Request) -> str:
 
 class BasePageAttrs(Attrs):
     request: Request
-    title: NotRequired[str]
+    page: NotRequired[PageInfo | None]
+    path: NotRequired[str | None]
     active_section: NotRequired[str | None]
     markdown_url: NotRequired[str | None]
 
@@ -127,7 +122,12 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
     @override
     def render(self) -> HtmlPage:
         request = self.attrs["request"]
-        title = self.attrs.get("title", config.TITLE)
+        # Error pages have neither a description of their own nor an address.
+        page = self.attrs.get("page")
+        path = self.attrs.get("path")
+        title = page.head_title if page else config.TITLE
+        description = page.description if page else HOME.description
+        url = f"{config.HOME_URL}{path}" if path else None
         image_url = str(request.url_for("static", path="og.png"))
         head_links = [
             link(
@@ -150,6 +150,8 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                 type="image/png",
             ),
         ]
+        if url:
+            head_links.append(link(rel="canonical", href=url))
         if markdown_url := self.attrs.get("markdown_url"):
             head_links.append(
                 link(rel="alternate", type="text/markdown", href=markdown_url)
@@ -158,19 +160,19 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
         return HtmlPage(
             Head(
                 meta(name="viewport", content="width=device-width, initial-scale=1"),
-                meta(name="description", content=DESCRIPTION),
+                meta(name="description", content=description),
                 meta(name="author", content=config.AUTHOR),
                 meta(name="robots", content="index, follow"),
                 meta(name="theme-color", content=light_theme.colors.white),
                 meta(property="og:title", content=title),
-                meta(property="og:description", content=DESCRIPTION),
-                meta(property="og:url", content=config.HOME_URL),
+                meta(property="og:description", content=description),
+                meta(property="og:url", content=url or config.HOME_URL),
                 meta(property="og:image", content=image_url),
                 meta(property="og:image:width", content="1200"),
                 meta(property="og:image:height", content="630"),
                 meta(name="twitter:card", content="summary_large_image"),
                 meta(name="twitter:title", content=title),
-                meta(name="twitter:description", content=DESCRIPTION),
+                meta(name="twitter:description", content=description),
                 meta(name="twitter:image", content=image_url),
                 *head_links,
                 style(font_faces(request)),
@@ -180,7 +182,7 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
                             "@context": "https://schema.org",
                             "@type": "SoftwareApplication",
                             "name": "Ludic",
-                            "description": DESCRIPTION,
+                            "description": HOME.description,
                             "applicationCategory": "DeveloperApplication",
                             "operatingSystem": "Cross-platform",
                             "programmingLanguage": "Python",
@@ -216,7 +218,6 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
 class PageAttrs(Attrs):
     request: Request
     active_item: str | None
-    title: NotRequired[str]
 
 
 class Page(Component[AnyChildren, PageAttrs]):
@@ -305,14 +306,15 @@ class Page(Component[AnyChildren, PageAttrs]):
         request = self.attrs["request"]
         active_item = self.attrs["active_item"]
 
+        page = None
+        path = None
         markdown_url = None
         active_section = None
         if found := get_page(active_item):
             section, page = found
             active_section = section.name
-            markdown_url = markdown_path(
-                request.url_path_for(f"{section.name}:{page.name}")
-            )
+            path = request.url_path_for(f"{section.name}:{page.name}")
+            markdown_url = markdown_path(path)
 
         actions = PageActions(request=request, markdown_url=markdown_url)
         return BasePage(
@@ -334,7 +336,8 @@ class Page(Component[AnyChildren, PageAttrs]):
                 classes=["docs-layout"],
             ),
             request=request,
-            title=self.attrs.get("title", config.TITLE),
+            page=page,
+            path=path,
             active_section=active_section,
             markdown_url=markdown_url,
         )
@@ -347,8 +350,10 @@ class HomePageAttrs(Attrs):
 class HomePage(Component[AnyChildren, HomePageAttrs]):
     @override
     def render(self) -> BasePage:
+        request = self.attrs["request"]
         return BasePage(
             main(*self.children, id="main-content", classes=["home"]),
-            request=self.attrs["request"],
-            title=config.TITLE,
+            request=request,
+            page=HOME,
+            path=request.url_path_for("index"),
         )

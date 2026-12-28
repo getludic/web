@@ -177,5 +177,4 @@ async def inline_validation(request: Request) -> Page:
         ),
         request=request,
         active_item="inline_validation",
-        title="Ludic - Inline Validation",
     )

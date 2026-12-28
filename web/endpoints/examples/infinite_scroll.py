@@ -74,5 +74,4 @@ async def infinite_scroll(request: Request) -> Page:
         LazyLoader(load_url=request.url_for("infinite_scroll:index").path),
         request=request,
         active_item="infinite_scroll",
-        title="Ludic - Infinite Scroll",
     )
