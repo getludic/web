@@ -498,5 +498,4 @@ def themes(request: Request) -> Page:
         ),
         request=request,
         active_item="themes",
-        title="Ludic - Themes",
     )

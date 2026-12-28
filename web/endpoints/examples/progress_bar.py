@@ -151,5 +151,4 @@ async def progress_bar(request: Request) -> Page:
         ),
         request=request,
         active_item="progress_bar",
-        title="Ludic - Progress Bar",
     )

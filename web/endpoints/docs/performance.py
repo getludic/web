@@ -283,5 +283,4 @@ def performance(request: Request) -> Page:
         ),
         request=request,
         active_item="docs:performance",
-        title="Ludic - Performance",
     )

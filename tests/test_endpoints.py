@@ -1,5 +1,6 @@
 import hashlib
 import re
+from html import unescape
 from pathlib import Path
 from unittest.mock import patch
 
@@ -109,6 +110,52 @@ def test_sitemap_lists_every_page() -> None:
             for page in section.pages:
                 path = app.url_path_for(f"{section.name}:{page.name}")
                 assert f"<loc>https://getludic.dev{path}</loc>" in sitemap
+
+
+def test_pages_in_the_sitemap_have_their_own_title_and_description() -> None:
+    def content(html: str, pattern: str) -> str:
+        found: list[str] = re.findall(pattern, html.split("</head>")[0])
+        assert len(found) == 1, pattern
+        return unescape(found[0])
+
+    titles: dict[str, str] = {}
+    descriptions: dict[str, str] = {}
+    with TestClient(app) as client:
+        llms_txt = client.get("/llms.txt").text
+        for url in re.findall("<loc>(.+?)</loc>", client.get("/sitemap.xml").text):
+            path = url.removeprefix("https://getludic.dev")
+            html = client.get(path).text
+
+            title = content(html, "<title>(.*?)</title>")
+            assert title.endswith(" | Ludic"), path
+            assert len(title) <= 60, (path, len(title))
+            assert title not in titles, (path, titles[title])
+            titles[title] = path
+
+            description = content(html, '<meta name="description" content="(.*?)">')
+            assert 50 <= len(description) <= 155, (path, len(description))
+            assert description not in descriptions, (path, descriptions[description])
+            descriptions[description] = path
+
+            for name, expected in (
+                ('property="og:title"', title),
+                ('property="og:description"', description),
+                ('property="og:url"', url),
+                ('name="twitter:title"', title),
+                ('name="twitter:description"', description),
+            ):
+                assert content(html, f'<meta {name} content="(.*?)">') == expected
+            assert content(html, '<link rel="canonical" href="(.*?)">') == url
+            if path != "/":
+                assert f"): {description}\n" in llms_txt, path
+    assert len(titles) == 1 + sum(len(section.pages) for section in SECTIONS)
+
+
+def test_canonical_address_ignores_the_host_and_the_query() -> None:
+    canonical = '<link rel="canonical" href="https://getludic.dev/docs/htmx">'
+    with TestClient(app, base_url="https://www.getludic.dev") as client:
+        assert canonical in client.get("/docs/htmx?search=button").text
+        assert 'rel="canonical"' not in client.get("/missing").text
 
 
 def test_table_of_contents_links_to_existing_headings() -> None:

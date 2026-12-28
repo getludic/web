@@ -136,5 +136,4 @@ def getting_started(request: Request) -> Page:
         ),
         request=request,
         active_item="getting_started",
-        title="Ludic - Getting Started",
     )
