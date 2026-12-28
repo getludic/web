@@ -185,14 +185,13 @@ def t_strings(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"The part in braces is normal Python code, so mypy checks it. HTML "
-            t"elements need no plugin. The attributes of a class like "
-            t"{Code('Link')} need the {
+            t"The part in braces is normal Python code, so mypy checks it. The "
+            t"attributes of a class like {Code('Link')} need the {
                 Link(
                     'Ludic plugin',
                     to=f'{request.url_path_for("docs:index")}#type-checking',
                 )
-            }:"
+            }. Mistakes in HTML elements are reported without it:"
         ),
         CodeBlock(
             """

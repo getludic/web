@@ -293,7 +293,7 @@ def index(request: Request) -> Page:
             TableRow("Child of a type that is not accepted", "Yes", "Yes", "Yes"),
             TableRow("Wrong value of an attribute", "Yes", "Yes", "Yes"),
             TableRow("Unknown attribute", "Yes", "Yes", "No"),
-            TableRow("Missing attribute of a component", "Yes", "Yes", "Partly"),
+            TableRow("Missing attribute of a component", "Yes", "Partly", "Partly"),
             TableRow("Attributes of your own components", "Yes", "Partly", "Partly"),
         ),
         Paragraph(
