@@ -45,7 +45,9 @@ RULES = (
     "Ludic then warns about typos in the names of attributes, fields without a label "
     "and other common mistakes. In pytest, these warnings are on.",
     "Pass lists and generators as children without `*`: `ul(li(x) for x in items)`. "
-    "`None` renders nothing.",
+    "`None` renders nothing and leaves an attribute out: "
+    '`div(p(error) if error else None)`, `a("Home", href="/", aria_current="page" if '
+    "active else None)`.",
     "Text children are escaped. Wrap only trusted HTML in `Safe`, never user input.",
     "The HTTP methods of an `Endpoint` (`get`, `post`, `put`, ...) are "
     "classmethods that usually return `Self`; `render()` builds the HTML.",

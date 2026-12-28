@@ -104,7 +104,7 @@ def comparison(request: Request) -> Page:
                 return section(
                     h2("Team"),
                     ul(li(name) for name in names),
-                    p(t"On call: {on_call}") if on_call else "",
+                    p(t"On call: {on_call}") if on_call else None,
                 )
             """,
             language="python",

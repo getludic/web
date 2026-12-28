@@ -11,6 +11,7 @@ from web.pages import Page
 
 def integrations(request: Request) -> Page:
     styles_url = request.url_path_for("docs:styles")
+    web_framework_url = request.url_path_for("docs:web_framework")
     return Page(
         H1("Other Integrations"),
         Paragraph(
@@ -134,8 +135,8 @@ def integrations(request: Request) -> Page:
         ),
         H3("Status and Headers"),
         Paragraph(
-            "Return a pair of an element and a status, of an element and headers, or "
-            "all three:"
+            t"Return a pair of an element and a status, of an element and headers, or "
+            t"all three. The argument {Code('status_code')} of a route works too:"
         ),
         CodeBlock(
             """
@@ -148,6 +149,35 @@ def integrations(request: Request) -> Page:
             @app.post("/orders")
             def create_order() -> tuple[p, int, dict[str, str]]:
                 return p("Saved."), 201, {"HX-Trigger": "orderCreated"}
+
+            @app.post("/notes", status_code=201)
+            def create_note() -> p:
+                return p("Saved.")
+            """,
+            language="python",
+        ),
+        H3("Lists, T-Strings and Nothing"),
+        Paragraph(
+            t"A handler can also return a list or a generator of elements, a t-string "
+            t"or {Code('Safe')}, as {
+                Link('in LudicApp', to=f'{web_framework_url}#handler-responses')
+            }. Everything else stays JSON, as usual in FastAPI:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import li
+
+            @app.get("/names")
+            def names() -> list[li]:
+                return [li(name) for name in ("Ann", "Bob")]
+
+            @app.delete("/names/{id}")
+            def delete_name(id: int) -> None:
+                ...  # htmx gets an empty page and removes the target
+
+            @app.delete("/drafts/{id}", status_code=204)
+            def delete_draft(id: int) -> None:
+                ...  # htmx leaves the page as it is
             """,
             language="python",
         ),
@@ -155,30 +185,41 @@ def integrations(request: Request) -> Page:
         Paragraph(
             t"Create the {Code('Parser')} from the form of the request. {
                 Link('Forms', to=request.url_path_for('docs:forms'))
-            } describes the types, the messages and the fields. If one handler returns "
-            t"different elements, annotate it with {Code('BaseElement')}, because "
-            t"FastAPI does not accept a union such as {Code('Form | p')}:"
+            } describes the types, the messages and the fields. The return type "
+            t"can be a union, for example of a form and a redirect:"
         ),
         CodeBlock(
             """
+            from typing import Annotated
+
             from fastapi import Request
+            from fastapi.responses import RedirectResponse
             from ludic.attrs import Attrs
-            from ludic.base import BaseElement
-            from ludic.html import p
+            from ludic.catalog.buttons import ButtonPrimary
+            from ludic.catalog.forms import FieldMeta, Form, create_fields
             from ludic.web.parsers import Parser, ValidationError
 
             class ContactAttrs(Attrs):
-                name: str
-                age: int
+                name: Annotated[str, FieldMeta()]
+                age: Annotated[int, FieldMeta(type="number")]
 
             @app.post("/contacts")
-            async def create_contact(request: Request) -> BaseElement:
+            async def create_contact(request: Request) -> Form | RedirectResponse:
                 data = Parser[ContactAttrs](await request.form())
                 try:
-                    values = data.validate()
+                    contact = data.validate()
                 except ValidationError as error:
-                    return p(", ".join(error.errors.values()))
-                return p(t"Saved {values['name']}.")
+                    fields = create_fields(
+                        data.form_data, spec=ContactAttrs, errors=error.errors
+                    )
+                    return Form(
+                        *fields,
+                        ButtonPrimary("Save"),
+                        method="post",
+                        action="/contacts",
+                    )
+                ...  # save the contact
+                return RedirectResponse("/", status_code=303)
             """,
             language="python",
         ),

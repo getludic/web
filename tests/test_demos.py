@@ -80,7 +80,10 @@ def test_delete_row() -> None:
     with TestClient(app) as client:
         assert client.get("/demos/delete-row/").status_code == 200
         assert client.get("/demos/delete-row/people/").status_code == 200
-        response = client.delete("/demos/delete-row/people/1")
+        # Without the header of htmx, the response would be 204.
+        response = client.delete(
+            "/demos/delete-row/people/1", headers={"HX-Request": "true"}
+        )
         assert response.status_code == 200
         assert response.text == ""
 
@@ -129,10 +132,9 @@ def test_cascading_selects() -> None:
     with TestClient(app) as client:
         assert client.get("/demos/cascading-selects/").status_code == 200
         assert client.get("/demos/cascading-selects/models/").status_code == 404
-        assert (
-            client.get("/demos/cascading-selects/models/?manufacturer=audi").status_code
-            == 200
-        )
+        response = client.get("/demos/cascading-selects/models/?manufacturer=audi")
+        assert response.status_code == 200
+        assert response.text.count('id="models"') == 1
 
 
 def test_inline_validation() -> None:

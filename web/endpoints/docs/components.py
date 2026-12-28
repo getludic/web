@@ -253,23 +253,29 @@ def components(request: Request) -> Page:
         ),
         H3("Nothing"),
         Paragraph(
-            t"{Code('None')} renders nothing. It keeps its place in "
-            t"{Code('self.children')}, so {Code('TableRow("Ann", None, 5)')} has an "
-            t"empty cell in the middle. {Code('False')} is shown as a word, because "
-            t"{Code('td(user.is_active)')} can be right."
-        ),
-        Paragraph(
-            t"Type checkers still report {Code('None')}, because it is often a "
-            t"mistake. These two ways pass:"
+            t"{Code('None')} renders nothing, so you can write a condition right among "
+            t"the children:"
         ),
         CodeBlock(
             """
-            from ludic.elements import Blank
-
-            p("Phone: ", user.phone or "")
-            div(p(error) if error else Blank())
+            div(name, p(error) if error else None)
             """,
             language="python",
+        ),
+        List(
+            Item(
+                t"{Code('False')} is shown as a word, because "
+                t"{Code('td(user.is_active)')} can be right."
+            ),
+            Item(
+                t"In a table, {Code('None')} is an empty cell: "
+                t"{Code('TableRow("Ann", None, 5)')} has three cells. For type "
+                t"checkers, write {Code('""')} there."
+            ),
+            Item(
+                t"{Code('None')} stays in {Code('self.children')}, so type checkers do "
+                t"not accept it among the children of your own components."
+            ),
         ),
         H3("Components That Take Pairs"),
         Paragraph(
@@ -501,6 +507,12 @@ def components(request: Request) -> Page:
                 t"else."
             ),
             Item(
+                t"{Code('False')} also leaves out attributes of htmx. Only "
+                t"{Code('hx_boost')}, {Code('hx_history')}, {Code('hx_push_url')}, "
+                t"{Code('hx_replace_url')} and {Code('hx_validate')} are written as "
+                t"{Code('false')}, because htmx knows it there."
+            ),
+            Item(
                 t"{Code('hx_vals')} and {Code('hx_headers')} take a dictionary and "
                 t"write it as JSON."
             ),
@@ -510,7 +522,23 @@ def components(request: Request) -> Page:
                 t"it with {Code('active=True')}."
             ),
         ),
-        # Here comes the paragraph about ``aria_current="page" if active else None``.
+        Paragraph(
+            t"{Code('None')} leaves any attribute out. Use it for an attribute that is "
+            t"there only sometimes:"
+        ),
+        CodeBlock(
+            """
+            a("Home", href="/", aria_current="page" if active else None)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"You do not need {Code('**({"aria_current": "page"} if active else {})')} "
+            t"for this. Type checkers accept {Code('None')} for every optional "
+            t"attribute of the elements in {Code('ludic.html')} and of the catalog. "
+            t"Your own components accept only what you declare, for example "
+            t"{Code('note: NotRequired[str | None]')}."
+        ),
         H3("Dataset Attributes"),
         Paragraph(
             t"Ludic supports HTML {Code('data-*')} attributes through the special "

@@ -217,6 +217,27 @@ def htmx(request: Request) -> Page:
             } which allows arbitrary headers, not just "
             t"HTMX-specific ones."
         ),
+        H2("Empty Responses"),
+        Paragraph(
+            t"A handler for {Code('DELETE')} that returns nothing removes the target, "
+            t"because htmx gets an empty page. For other methods, {Code('None')} "
+            t"answers with the status 204, and htmx leaves the page as it is. To empty "
+            t"a target there, return an empty list:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import li
+
+            @app.delete("/people/{id}")
+            def delete_person(id: str) -> None:
+                people.pop(id)
+
+            @app.post("/results/clear")
+            def clear_results() -> list[li]:
+                return []
+            """,
+            language="python",
+        ),
         H2("Rendering JavaScript"),
         Paragraph(
             t"In some cases, HTMX components require some JavaScript code. For that "

@@ -73,6 +73,7 @@ async def edit_row(request: Request) -> Page:
             from ludic.catalog.buttons import ButtonPrimary
             from ludic.catalog.tables import TableRow
             from ludic.web import Endpoint, LudicApp
+            from ludic.web.exceptions import NotFoundError
             from ludic.web.parsers import Parser
 
             from your_app.attrs import PersonAttrs
@@ -150,7 +151,7 @@ async def edit_row(request: Request) -> Page:
             Item(
                 Code("get"),
                 t" – handles the GET request which returns an instance of the "
-                t"{Code('PeopleRow')} of the requested person.",
+                t"{Code('PersonRow')} of the requested person.",
             ),
             Item(
                 Code("render"),
@@ -168,8 +169,10 @@ async def edit_row(request: Request) -> Page:
 
             from ludic.catalog.buttons import ButtonSecondary, ButtonSuccess
             from ludic.catalog.forms import InputField
+            from ludic.catalog.layouts import Cluster
             from ludic.catalog.tables import TableRow
             from ludic.web import Endpoint
+            from ludic.web.exceptions import NotFoundError
 
             from your_app.attrs import PersonAttrs
             from your_app.database import db
@@ -188,8 +191,12 @@ async def edit_row(request: Request) -> Page:
                 @override
                 def render(self) -> TableRow:
                     return TableRow(
-                        InputField(name="name", value=self.attrs["name"]),
-                        InputField(name="email", value=self.attrs["email"]),
+                        InputField(
+                            name="name", value=self.attrs["name"], aria_label="Name"
+                        ),
+                        InputField(
+                            name="email", value=self.attrs["email"], aria_label="Email"
+                        ),
                         Cluster(
                             ButtonSecondary(
                                 "Cancel",
@@ -229,6 +236,7 @@ async def edit_row(request: Request) -> Page:
             """
             from typing import Self, override
 
+            from ludic.attrs import GlobalAttrs
             from ludic.catalog.tables import Table, TableHead
             from ludic.web import Endpoint
 
@@ -248,7 +256,7 @@ async def edit_row(request: Request) -> Page:
                     return Table[TableHead, PersonRow](
                         TableHead("Name", "Email", "Action"),
                         *(PersonRow(**person) for person in self.attrs["people"]),
-                        body_attrs=HtmxAttrs(
+                        body_attrs=GlobalAttrs(
                             hx_target="closest tr"
                         ),
                         classes=["text-align-center"],

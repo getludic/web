@@ -2,7 +2,7 @@ from ludic.catalog.headers import H1, H2, H3, H4
 from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import MessageWarning, Title
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
-from ludic.html import i
+from ludic.html import b, i
 from ludic.web import Request
 
 from web.pages import Page
@@ -11,6 +11,7 @@ from web.pages import Page
 def web_framework(request: Request) -> Page:
     checks_url = request.url_path_for("docs:checks")
     forms_url = request.url_path_for("docs:forms")
+    htmx_url = request.url_path_for("docs:htmx")
     styles_url = request.url_path_for("docs:styles")
     return Page(
         H1("Web Framework"),
@@ -403,44 +404,60 @@ def web_framework(request: Request) -> Page:
         ),
         H2("Requests and Responses"),
         H3("Handler Responses"),
+        Paragraph("A handler can return:"),
+        List(
+            Item(t"{b('An element')} or a component."),
+            Item(
+                t"{b('A list or a generator')} of elements, for example rows for the "
+                t"end of a table."
+            ),
+            Item(
+                t"{b('A t-string')}, such as {Code('t"Hello {b(name)}"')}. Its text is "
+                t"escaped, also tags that you write in it, so use elements for them."
+            ),
+            Item(
+                t"{b('Safe')} from {Code('ludic.types')}, which is finished HTML. "
+                t"Never put there what a user wrote."
+            ),
+            Item(
+                t"{b('A response')} of {
+                    Link('Starlette', to='https://www.starlette.io/responses/')
+                }, such as {Code('RedirectResponse')} or {Code('JSONResponse')}."
+            ),
+            Item(
+                t"{b('Nothing')}. The answer is 204, or an empty page when htmx sends "
+                t"{Code('DELETE')}, see {
+                    Link('Empty Responses', to=f'{htmx_url}#empty-responses')
+                }."
+            ),
+        ),
         Paragraph(
-            t"Your handler is not required to return only a valid element or "
-            t"component, you can also modify headers, status code, or return a "
-            t"{Code('JSONResponse')}:"
+            "All of them except a response can have a status, headers or both. The "
+            "return type can be a union:"
         ),
         CodeBlock(
             """
-            from ludic import types
-            from ludic.html import div
+            from ludic.catalog.forms import Form
+            from ludic.html import li, p
+            from starlette.responses import RedirectResponse
 
-            @app.get("/")
-            def index() -> tuple[div, types.Headers]:
-                return div("Headers Example"), {"Content-Type": "..."}
+            @app.get("/names")
+            def names() -> list[li]:
+                return [li(name) for name in ("Ann", "Bob")]
+
+            @app.post("/names")
+            def add_name() -> tuple[list[li], int]:
+                return [li("Eve")], 201
+
+            @app.get("/orders/{id:int}")
+            def order(id: int) -> tuple[p, int, dict[str, str]]:
+                return p("Not found."), 404, {"Cache-Control": "no-store"}
+
+            @app.post("/orders")
+            def create_order(data: Parser[OrderAttrs]) -> Form | RedirectResponse:
+                ...  # the form with errors, or a redirect
             """,
             language="python",
-        ),
-        Paragraph(
-            "When it comes to the handler's return type, you have the following "
-            "options:"
-        ),
-        List(
-            Item(Code("BaseElement"), " – any element or component"),
-            Item(
-                Code("tuple[BaseElement, int]"),
-                " – any element or component and a status code",
-            ),
-            Item(
-                Code("tuple[BaseElement, types.Headers]"),
-                " – any element or component and headers as a dict",
-            ),
-            Item(
-                Code("tuple[BaseElement, int, types.Headers]"),
-                " – any element or component, status code, and headers",
-            ),
-            Item(
-                Code("starlette.responses.Response"),
-                t" – valid Starlette {Code('Response')} object",
-            ),
         ),
         H3("Handler Arguments"),
         Paragraph(
@@ -629,13 +646,18 @@ def web_framework(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"Optionally, you can use the {Code('request: Request')} and "
-            t"{Code('exc: Exception')} arguments for the handler:"
+            "The response has the status of the exception. These handlers can return "
+            "the same as the others, so a status in a tuple wins. They can also take "
+            "the request and the exception, with types or without them:"
         ),
         CodeBlock(
             """
-            @app.exception_handler(500)
-            async def server_error(request: Request, exc: Exception) -> Page: ...
+            class SoldOutError(Exception): ...
+
+
+            @app.exception_handler(SoldOutError)
+            def sold_out(request, exc):
+                return Page(Header("Sold Out"), Body(Paragraph(str(exc)))), 409
             """,
             language="python",
         ),

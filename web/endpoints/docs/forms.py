@@ -250,12 +250,12 @@ def forms(request: Request) -> Page:
             TableRow(Code("list[int]"), "error", Code("[]")),
             TableRow(Code("list[int] | None"), "error", Code("None")),
             TableRow(Code("str"), Code('""'), "error"),
-            TableRow(Code("str | None"), Code('""'), "error"),
+            TableRow(Code("str | None"), Code("None"), "error"),
         ),
         Paragraph(
-            t"All other types behave like {Code('int')}. Only {Code('str')} is "
-            t"different, because an empty text is a valid text. If you want something "
-            t"else, add a function:"
+            t"All other types behave like {Code('int')}. Only {Code('str')} and "
+            t"{Code('NotRequired[str]')} keep an empty text, because it is a valid "
+            t"text. To ask for a text that is not empty, add a function:"
         ),
         CodeBlock(
             """
@@ -264,15 +264,10 @@ def forms(request: Request) -> Page:
                     raise ValidationError("Fill in this field.")
                 return text.strip()
 
-
-            def none_if_empty(text: str) -> str | None:
-                return text.strip() or None
-
-
             class CustomerAttrs(Attrs):
                 name: Annotated[str, FieldMeta(parser=required)]
-                phone: Annotated[str | None, FieldMeta(type="tel", parser=none_if_empty)]
-            """,  # noqa: E501
+                phone: Annotated[str | None, FieldMeta(type="tel")]
+            """,
             language="python",
         ),
         H2("Fields"),
@@ -438,10 +433,9 @@ def forms(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"{Code('CustomerAttrs')} is the class from above. Its function "
-            t"{Code('none_if_empty')} keeps {Code('None')} for a person without a "
-            t"phone. Without the function, saving the form would change it to an empty "
-            t"text."
+            t"{Code('CustomerAttrs')} is the class from above. A phone "
+            t"that nobody filled in is {Code('None')} again after saving, because its "
+            t"type is {Code('str | None')}."
         ),
         H2("Choices"),
         H3("Options From an Enum"),

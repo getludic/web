@@ -57,12 +57,10 @@ def delete_row(request: Request) -> Page:
             """
             from typing import override
 
-            from ludic.catalog.tables import Table, TableRow
             from ludic.catalog.buttons import ButtonDanger
-            from ludic.components import Component
+            from ludic.catalog.tables import TableRow
             from ludic.web import Endpoint, LudicApp
             from ludic.web.exceptions import NotFoundError
-            from starlette.responses import Response
 
             from your_app.attrs import PersonAttrs
             from your_app.database import db
@@ -72,12 +70,11 @@ def delete_row(request: Request) -> Page:
             @app.endpoint("/people/{id}")
             class PersonRow(Endpoint[PersonAttrs]):
                 @classmethod
-                def delete(cls, id: str) -> Response:
+                def delete(cls, id: str) -> None:
                     try:
                         db.people.pop(id)
                     except KeyError:
                         raise NotFoundError("Person not found")
-                    return Response()
 
                 @override
                 def render(self) -> TableRow:
@@ -99,10 +96,8 @@ def delete_row(request: Request) -> Page:
             Item(
                 Code("delete"),
                 t" – handles the DELETE request which removes a person from the "
-                t"database. It returns an empty {Code('200')} response, which tells "
-                t"htmx to replace the row with nothing. Returning {Code('None')} "
-                t"would send {Code('204 No Content')}, and htmx does not swap "
-                t"anything on a 204.",
+                t"database. It returns nothing, so htmx gets an empty page and "
+                t"removes the row.",
             ),
             Item(
                 Code("render"),
@@ -117,12 +112,10 @@ def delete_row(request: Request) -> Page:
         ),
         CodeBlock(
             """
-            from typing import override
+            from typing import Self, override
 
-            from ludic.catalog.tables import Table, TableRow
-            from ludic.catalog.buttons import ButtonDanger
-            from ludic.components import Component
-            from ludic.web import Endpoint, LudicApp
+            from ludic.attrs import GlobalAttrs
+            from ludic.catalog.tables import Table, TableHead
 
             from your_app.attrs import PeopleAttrs
             from your_app.database import db
@@ -147,7 +140,7 @@ def delete_row(request: Request) -> Page:
                     return Table(
                         TableHead("Name", "Email", "Active", ""),
                         *(PersonRow(**person) for person in self.attrs["people"]),
-                        body_attrs=HtmxAttrs(
+                        body_attrs=GlobalAttrs(
                             hx_confirm="Are you sure?",
                             hx_target="closest tr",
                             hx_swap="outerHTML swap:1s",

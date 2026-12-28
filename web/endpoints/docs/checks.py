@@ -144,7 +144,7 @@ def checks(request: Request) -> Page:
             # Wrong, it can show "False"
             ul(is_admin and li("Settings"))
             # Right
-            ul(li("Settings") if is_admin else Blank())
+            ul(li("Settings") if is_admin else None)
 
             # Wrong, < is escaped
             script("if (a < b) { go() }")
@@ -156,8 +156,7 @@ def checks(request: Request) -> Page:
         Paragraph(
             t"It also reports a dictionary, a set, bytes, a function that is not "
             t"called, and children of an element such as {Code('img')} that cannot "
-            t"have any. {Code('Blank')} is in {Code('ludic.elements')} and "
-            t"{Code('JavaScript')} in {Code('ludic.types')}."
+            t"have any. {Code('JavaScript')} is in {Code('ludic.types')}."
         ),
         H3("AccessibilityWarning"),
         Paragraph(
