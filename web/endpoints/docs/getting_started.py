@@ -2,7 +2,7 @@ from ludic.catalog.headers import H1, H2
 from ludic.catalog.lists import Item, NumberedList
 from ludic.catalog.messages import MessageInfo
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
-from ludic.html import b, h4
+from ludic.html import b, h3
 from ludic.web import Request
 
 from web.pages import Page
@@ -106,25 +106,25 @@ def getting_started(request: Request) -> Page:
             "connections. However, if you're just beginning, this still serves as "
             "a good starting point."
         ),
-        h4(Code("pages.py")),
+        h3(Code("pages.py")),
         Paragraph(
             t"The idea is to create a few pages (regular components) that render as "
             t"valid HTML documents using the {Code('<html>')} root tag."
         ),
-        h4(Code("endpoints")),
+        h3(Code("endpoints")),
         Paragraph(
             "The endpoints module contains all the application's endpoints. The index "
             "module includes endpoints that render when users open the site, serving "
             "as the root of your web application. The errors module contains error "
             "handlers, such as displaying the 404 page."
         ),
-        h4(Code("components.py")),
+        h3(Code("components.py")),
         Paragraph(
             t"Any component you want to use in your application should be registered "
             t"here. For example, a {Code('Navigation')} component and its attributes "
             t"could be registered in the {Code('components.py')} file."
         ),
-        h4(Code("main.py")),
+        h3(Code("main.py")),
         Paragraph(
             t"The module instantiates the {Code('LudicApp')} class and registers "
             t"routes by importing the {Code('endpoints')} module."

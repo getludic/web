@@ -1,4 +1,4 @@
-from ludic.catalog.headers import H1, H4
+from ludic.catalog.headers import H1, H2
 from ludic.catalog.loaders import Loading
 from ludic.catalog.typography import CodeBlock, Paragraph
 from ludic.web import Request
@@ -13,7 +13,7 @@ def loaders(request: Request) -> Page:
             "Loaders help load content asynchronously when the HTML page is rendered. "
             "The module currently contains only one loader requiring HTMX enabled."
         ),
-        H4("Lazy Loader"),
+        H2("Lazy Loader"),
         CodeBlock(
             """
             from ludic.catalog.loaders import LazyLoader

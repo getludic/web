@@ -89,13 +89,13 @@ def layouts(request: Request) -> Page:
             "So, essentially, each child stretches out horizontally as much as "
             "possible, with margins separating them."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Stack(
             Div("One"),
             Div("Two"),
             Div("Three"),
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Stack
@@ -109,7 +109,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Separating paragraphs in large texts"),
             Item("Creating a list of posts on a blog site"),
@@ -123,9 +123,9 @@ def layouts(request: Request) -> Page:
             "and bottom sides. By default, the Box also includes a border and "
             "a background that is not transparent."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Box("Box Content Has Padding From All Directions"),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Box
@@ -134,7 +134,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Creating a page menu or sidebar"),
             Item("Making important text stand out on a page"),
@@ -147,14 +147,14 @@ def layouts(request: Request) -> Page:
             "this maximum, instead of extending beyond the sides of the page, equal "
             "margins are created on both sides to keep the content centered."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Center(
             Div("One"),
             Div("Two"),
             Div("Three"),
             style={"max-inline-size": "30ch"},
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Center, Stack
@@ -169,7 +169,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Main content of a web page"),
             Item("Ideal layout for blog sites"),
@@ -182,7 +182,7 @@ def layouts(request: Request) -> Page:
             "the cluster layout is not intended to be used for block-level children "
             "elements like paragraphs."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Cluster(
             Div("One"),
             Div("Two"),
@@ -205,7 +205,7 @@ def layouts(request: Request) -> Page:
             Div("Nineteen"),
             Div("Twenty"),
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.buttons import Button, ButtonPrimary
@@ -218,7 +218,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Groups of elements that differ in length"),
             Item("Buttons appearing together at the end of a form"),
@@ -232,7 +232,7 @@ def layouts(request: Request) -> Page:
             "sidebar and the main content side by side, the layout adjusts into a "
             "stack-like format, where one block is stacked on top of the other."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         WithSidebar(
             Sidebar(
                 Div("Menu Item 1"),
@@ -249,7 +249,7 @@ def layouts(request: Request) -> Page:
                 classes=["showcase"],
             ),
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Box, Sidebar, Stack, WithSidebar
@@ -267,7 +267,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("A page with menu and content"),
             Item("A list of actions next to a form"),
@@ -317,13 +317,13 @@ def layouts(request: Request) -> Page:
             "sufficient room, it collapses and switches to a stack-like format for "
             "display."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Switcher(
             Div("One"),
             Div("Two"),
             Div("Three"),
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Switcher
@@ -337,7 +337,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Card components advertising products"),
         ),
@@ -347,14 +347,18 @@ def layouts(request: Request) -> Page:
             "is placed above the content and the footer is placed below. The "
             "content is centered both horizontally and vertically."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Cover(
             Div("Header"),
-            div(h1("Title", classes=["text-align-center"]), classes=["cover-main"]),
+            div(
+                # Not a heading of this page, only a part of the example.
+                h1("Title", role="presentation", classes=["text-align-center"]),
+                classes=["cover-main"],
+            ),
             Div("Footer"),
             style={"min-block-size": "40vh"},
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Cover
@@ -367,7 +371,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Introductory page for a website"),
         ),
@@ -375,7 +379,7 @@ def layouts(request: Request) -> Page:
         Paragraph(
             "The Grid layout creates a grid of blocks with equal height and width."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Grid(
             Div("One"),
             Div("Two"),
@@ -387,7 +391,7 @@ def layouts(request: Request) -> Page:
             Div("Eight"),
             Div("Nine"),
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Grid
@@ -402,7 +406,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("Teasers for permalinks or products"),
         ),
@@ -411,12 +415,12 @@ def layouts(request: Request) -> Page:
             "The Frame layout maintains aspect ratio even if it means the content "
             "needs to be cropped."
         ),
-        H4("Example", anchor=False),
+        H3("Example", anchor=False),
         Frame(
-            h1("Frame Content"),
+            h1("Frame Content", role="presentation"),
             classes=["showcase"],
         ),
-        H4("Usage", anchor=False),
+        H3("Usage", anchor=False),
         CodeBlock(
             """
             from ludic.catalog.layouts import Frame
@@ -428,7 +432,7 @@ def layouts(request: Request) -> Page:
             """,
             language="python",
         ),
-        H4("Use Cases", anchor=False),
+        H3("Use Cases", anchor=False),
         List(
             Item("cropping media (videos and images) to a desired aspect ratio"),
         ),

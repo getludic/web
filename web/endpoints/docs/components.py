@@ -1,4 +1,4 @@
-from ludic.catalog.headers import H1, H2, H3, H4
+from ludic.catalog.headers import H1, H2, H3
 from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import Message, MessageWarning, Title
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
@@ -857,7 +857,7 @@ def components(request: Request) -> Page:
             "The following is a list of all the other parts that can be used to type "
             "and build your application."
         ),
-        H4(t"{Code('ludic.elements')}"),
+        H3(t"{Code('ludic.elements')}"),
         List(
             Item(t"{Code('Element')} – base for HTML elements"),
             Item(t"{Code('ElementStrict')} – base for strict HTML elements"),
@@ -866,14 +866,14 @@ def components(request: Request) -> Page:
                 t"rendered, only its children"
             ),
         ),
-        H4(t"{Code('ludic.components')}"),
+        H3(t"{Code('ludic.components')}"),
         List(
             Item(t"{Code('Component')} – abstract class for components"),
             Item(t"{Code('ComponentStrict')} – abstract class for strict components"),
             Item(t"{Code('Block')} – component rendering as a div"),
             Item(t"{Code('Inline')} – component rendering as a span"),
         ),
-        H4(t"{Code('ludic.types')}"),
+        H3(t"{Code('ludic.types')}"),
         List(
             Item(t"{Code('NoChildren')} – Makes a component accept no children"),
             Item(
@@ -900,7 +900,7 @@ def components(request: Request) -> Page:
                 t"{Code('Safe')}"
             ),
         ),
-        H4(t"{Code('ludic.styles')}"),
+        H3(t"{Code('ludic.styles')}"),
         List(
             Item(
                 t"{Code('GlobalStyles')} – type for HTML classes and their CSS "

@@ -1,5 +1,5 @@
 from ludic.catalog.buttons import ButtonLink
-from ludic.catalog.headers import H2
+from ludic.catalog.headers import H1
 from ludic.catalog.layouts import Cluster
 from ludic.catalog.typography import CodeBlock, Link, Paragraph
 from ludic.web import Request
@@ -9,7 +9,7 @@ from web.pages import Page
 
 def complex_layout(request: Request) -> Page:
     return Page(
-        H2("Layout Example"),
+        H1("Layout Example", id="layout-example"),
         Paragraph(
             t"You are free to combine layouts and components together as described in "
             t"the {Link('Layouts', to=request.url_for('catalog:layouts').path)} "
