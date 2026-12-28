@@ -1,0 +1,364 @@
+from ludic.catalog.headers import H1, H2, H3
+from ludic.catalog.lists import Item, List
+from ludic.catalog.tables import Table, TableHead, TableRow
+from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
+from ludic.elements import Blank
+from ludic.html import b
+from ludic.web import Request
+
+from web import config
+from web.pages import Page
+
+TEMPLATE = """
+<section>
+  <h2>Team</h2>
+  <ul>
+    {% for name in names %}
+      <li>{{ name }}</li>
+    {% endfor %}
+  </ul>
+  {% if on_call %}
+    <p>On call: {{ on_call }}</p>
+  {% endif %}
+</section>
+"""
+
+
+def comparison(request: Request) -> Page:
+    return Page(
+        H1("Comparison"),
+        Paragraph(
+            "This page compares Ludic with Jinja2, Django templates, htpy, FastHTML "
+            "and tdom. We write Ludic, so we know it better than the others. To keep "
+            "this fair, we ran the examples and read the documentation of every "
+            "library, and we say what we did not try."
+        ),
+        H2("At a Glance"),
+        Table(
+            TableHead("Library", "How you write HTML", "Web framework", "Python"),
+            TableRow(
+                "Ludic 1.5.1",
+                "Python calls and t-strings",
+                "Any, with support for Starlette, FastAPI and Django",
+                "3.14+, or 3.12+ with Ludic 0.5.x",
+            ),
+            TableRow(
+                Blank(
+                    t"{Link('Jinja2', to='https://jinja.palletsprojects.com/')} 3.1.6"
+                ),
+                "Template files",
+                "Any",
+                "3.7+",
+            ),
+            TableRow(
+                Blank(
+                    t"{
+                        Link(
+                            'Django templates',
+                            to='https://docs.djangoproject.com/en/6.1/topics/templates/',
+                        )
+                    } 6.1.4"
+                ),
+                "Template files",
+                "Django",
+                "3.12+",
+            ),
+            TableRow(
+                Blank(t"{Link('htpy', to='https://htpy.dev/')} 26.12.1"),
+                "Python calls, children in []",
+                "Any",
+                "3.11+",
+            ),
+            TableRow(
+                Blank(t"{Link('FastHTML', to='https://fastht.ml/')} 0.15.16"),
+                "Python calls",
+                "Its own, built on Starlette",
+                "3.11+",
+            ),
+            TableRow(
+                Blank(t"{Link('tdom', to='https://github.com/t-strings/tdom')} 0.1.20"),
+                "HTML inside t-strings",
+                "Any",
+                "3.14+",
+            ),
+        ),
+        Paragraph(
+            "These are the newest versions on 28 December 2026. We ran the examples "
+            "with them, except for htpy 26.12.0 and FastHTML 0.15.13. We did not run "
+            "tdom."
+        ),
+        H2("The Same Component"),
+        Paragraph(
+            "A list of names, and a line that is there only if somebody is on call. "
+            "All of the versions that we ran escape the names and leave out the last "
+            "line when it is empty. For tdom, there are examples from its README."
+        ),
+        H3("Ludic"),
+        CodeBlock(
+            """
+            from ludic.html import h2, li, p, section, ul
+
+
+            def Team(names: list[str], on_call: str | None = None) -> section:
+                return section(
+                    h2("Team"),
+                    ul(*(li(name) for name in names)),
+                    p(t"On call: {on_call}") if on_call else "",
+                )
+            """,
+            language="python",
+        ),
+        H3("htpy"),
+        CodeBlock(
+            """
+            from htpy import Renderable, h2, li, p, section, ul
+
+
+            def team(names: list[str], on_call: str | None = None) -> Renderable:
+                return section[
+                    h2["Team"],
+                    ul[(li[name] for name in names)],
+                    on_call and p[f"On call: {on_call}"],
+                ]
+            """,
+            language="python",
+        ),
+        H3("FastHTML"),
+        CodeBlock(
+            """
+            from fasthtml.common import H2, Li, P, Section, Ul
+
+
+            def Team(names: list[str], on_call: str | None = None):
+                return Section(
+                    H2("Team"),
+                    Ul(*[Li(name) for name in names]),
+                    P(f"On call: {on_call}") if on_call else None,
+                )
+            """,
+            language="python",
+        ),
+        H3("Jinja2 and Django Templates"),
+        Paragraph("The same file works in both:"),
+        CodeBlock(TEMPLATE, language="html"),
+        H3("tdom"),
+        Paragraph(
+            t"We do not have tdom installed, so these are a loop and an optional part "
+            t"from {
+                Link('its README', to='https://github.com/t-strings/tdom#readme')
+            }, word for word:"
+        ),
+        CodeBlock(
+            """
+            fruits = ["Apple", "Banana", "Cherry"]
+            fruit_list = html(t"<ul>{[t'<li>{fruit}</li>' for fruit in fruits]}</ul>")
+            assert fruit_list == "<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>"
+            """,
+            language="python",
+        ),
+        CodeBlock(
+            """
+            show_warning = False
+            warning = t'<div class="alert">Warning message</div>'
+            page = html(t"<main>{show_warning and warning}</main>")
+            assert page == "<main></main>"
+            """,
+            language="python",
+        ),
+        H2("What a Type Checker Reports"),
+        Paragraph(
+            t"We made the same mistakes in the three libraries where tags are Python "
+            t"calls, and ran mypy 2.5.0 and ty 1.5.0. For Ludic, mypy had the {
+                Link(
+                    'Ludic plugin',
+                    to=f'{request.url_path_for("docs:index")}#type-checking',
+                )
+            }. We did not run pyright."
+        ),
+        Table(
+            TableHead("Mistake", "Ludic", "htpy", "FastHTML"),
+            TableRow(
+                "Missing argument of your component",
+                "mypy, ty",
+                "mypy, ty",
+                "mypy, ty",
+            ),
+            TableRow(
+                "Wrong type of its argument",
+                "mypy, ty",
+                "mypy, ty",
+                "mypy, ty",
+            ),
+            TableRow(Blank(t"Child in {Code('br')}"), "mypy, ty", "mypy, ty", "no"),
+            TableRow(Blank(t"{Code('href=object()')}"), "mypy, ty", "mypy, ty", "no"),
+            TableRow(
+                Blank(t"Wrong value: {Code('type="sumbit"')}"), "mypy, ty", "no", "no"
+            ),
+            TableRow(Blank(t"Unknown attribute: {Code('hrf')}"), "mypy", "no", "no"),
+            TableRow(Blank(t"Unknown attribute: {Code('hx_swp')}"), "mypy", "no", "no"),
+            TableRow(Blank(t"Typo in {Code('hx_swap="outerHTLM"')}"), "no", "no", "no"),
+            TableRow(Blank(t"{Code('div')} inside of {Code('p')}"), "no", "no", "no"),
+        ),
+        List(
+            Item(
+                t"{b('Ludic')} finds more mistakes in attributes, but the names of "
+                t"attributes only with mypy and its plugin. When the code runs, "
+                t"nothing is checked, only the debug mode warns about typos in "
+                t"names of attributes."
+            ),
+            Item(
+                t"{b('htpy')} accepts any name of an attribute, so new and custom "
+                t"attributes work without a change in the library. It needs no plugin."
+            ),
+            Item(
+                t"{b('FastHTML')} does not declare its types for type checkers, so "
+                t"mypy skips the library. With {Code('--follow-untyped-imports')}, and "
+                t"in ty, a value of an htmx attribute with a wrong type is reported, "
+                t"such as {Code('hx_swap=3')}, but not a typo in a string."
+            ),
+            Item(
+                t"{b('Jinja2 and Django')} templates are files that a type checker "
+                t"does not read. A missing variable is empty by default. Jinja2 "
+                t"raises an error with {Code('StrictUndefined')}. Linters for "
+                t"templates exist, for example {
+                    Link('djLint', to='https://github.com/djlint/djLint')
+                }."
+            ),
+            Item(
+                t"{b('tdom')} gets one t-string, in which the tags are only text for a "
+                t"type checker. tdom itself raises an error for tags that do not "
+                t"match and for missing arguments of a component, when the template "
+                t"renders. {
+                    Link('t-linter', to='https://github.com/koxudaxi/t-linter')
+                } finds broken tags before that."
+            ),
+        ),
+        H2("Escaping"),
+        Table(
+            TableHead("Library", "Escapes text", "How you mark trusted HTML"),
+            TableRow("Ludic", "By default", Code("Safe(…)")),
+            TableRow(
+                "Jinja2",
+                Blank(
+                    t"Only with {Code('autoescape')}, which is off by default. "
+                    t"Flask turns it on for HTML files."
+                ),
+                Code("{{ value|safe }}"),
+            ),
+            TableRow("Django templates", "By default", Code("{{ value|safe }}")),
+            TableRow("htpy", "By default", Code("Markup(…)")),
+            TableRow(
+                "FastHTML",
+                "By default",
+                Blank(t"{Code('NotStr(…)')}, {Code('Safe(…)')}"),
+            ),
+            TableRow("tdom", "By default", Code("Markup(…)")),
+        ),
+        Paragraph(
+            t"In htpy and FastHTML, an f-string with text is safe, because the whole "
+            t"string is escaped. In Ludic too, but an element in an f-string is shown "
+            t"as text, so sentences with elements need {
+                Link('a t-string', to=request.url_path_for('docs:t_strings'))
+            }. Escaping does not check addresses: Ludic, htpy and FastHTML all keep "
+            t"{Code('href="javascript:…"')}."
+        ),
+        H2("htmx"),
+        Paragraph("Ludic, htpy and FastHTML write htmx attributes the same way:"),
+        CodeBlock(
+            """
+            button("Delete", hx_delete="/people/7")   # Ludic
+            button(hx_delete="/people/7")["Delete"]   # htpy
+            Button("Delete", hx_delete="/people/7")   # FastHTML
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                "In template files and in tdom, you write the attributes as in the "
+                "documentation of htmx."
+            ),
+            Item(
+                "FastHTML does the most for you. Its app adds htmx to the page and "
+                "returns only the fragment when the request comes from htmx."
+            ),
+            Item(
+                "In Ludic and htpy, a part of a page is a function or a class, so an "
+                "endpoint can return just that part."
+            ),
+            Item(
+                t"Django 6.0 and newer can render a part of a template, which you "
+                t"mark with {Code('{% partialdef %}')}."
+            ),
+        ),
+        H2("Speed"),
+        Paragraph(
+            t"See {
+                Link('our benchmark', to=request.url_path_for('docs:performance'))
+            } with the times of most of these libraries and the code to run it "
+            t"yourself."
+        ),
+        H2("When to Choose Which"),
+        List(
+            Item(
+                t"{b('Jinja2')}: people who do not write Python edit the templates, "
+                t"you use Flask or another framework that supports it, or you also "
+                t"generate something else than HTML."
+            ),
+            Item(
+                t"{b('Django templates')}: you have a Django project. They are part of "
+                t"it, and the admin, the forms and many packages for Django use them."
+            ),
+            Item(
+                t"{b('htpy')}: you want HTML in Python with a small library, without a "
+                t"plugin, or on Python 3.11 to 3.13. Components are plain functions. "
+                t"It can also stream a page while it renders, and render "
+                t"asynchronously."
+            ),
+            Item(
+                t"{b('FastHTML')}: you start a new app and want one framework for "
+                t"routes, HTML and htmx, with little code."
+            ),
+            Item(
+                t"{b('tdom')}: you want to write real HTML with t-strings, and it is "
+                t"fine for you that its authors call it pre-alpha and may change it "
+                t"without a warning."
+            ),
+            Item(
+                t"{b('Ludic')}: you use mypy and want it to check attributes and "
+                t"components, you have Python 3.14, or you want a catalog of "
+                t"components with layouts and themes."
+            ),
+        ),
+        Paragraph("Do not choose Ludic when:"),
+        List(
+            Item(
+                "you do not want to use mypy. Without it and its plugin, the main "
+                "difference from htpy and FastHTML is much smaller,"
+            ),
+            Item(
+                "you cannot use Python 3.14. Ludic 0.5.x works with Python 3.12 and "
+                "3.13, but it does not have the newer features,"
+            ),
+            Item("designers or other people write your HTML without Python,"),
+            Item(
+                "you need a large community. Ludic is a small project next to "
+                "FastHTML, Django or Jinja2."
+            ),
+        ),
+        Paragraph(
+            t"You do not have to replace your templates at once. Ludic elements also "
+            t"work {
+                Link(
+                    'inside of Jinja2 and Django templates',
+                    to=f'{request.url_path_for("docs:integrations")}#jinja2',
+                )
+            }. The documentation of htpy describes the same for htpy."
+        ),
+        Paragraph(
+            t"If something here is wrong or unfair, {
+                Link('open an issue', to=f'{config.GITHUB_REPO_URL}/issues')
+            } and we will correct it."
+        ),
+        request=request,
+        active_item="docs:comparison",
+    )

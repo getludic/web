@@ -116,7 +116,13 @@ def performance(request: Request) -> Page:
         ),
         Paragraph(
             "This does not hold for every page. All pages that we measured are below, "
-            "including those where Ludic is slower than Jinja2."
+            "including those where Ludic is slower than Jinja2. For everything except "
+            "speed, see ",
+            Link(
+                "how these libraries compare",
+                to=request.url_path_for("docs:comparison"),
+            ),
+            ".",
         ),
         Paragraph(
             "These are times of rendering on one computer. A real request also needs "

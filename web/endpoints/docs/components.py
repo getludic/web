@@ -466,7 +466,10 @@ def components(request: Request) -> Page:
             t"In Ludic, t-strings offer a bit more readable way to construct component "
             t"content, especially if you need to do a lot of formatting with "
             t"{Code('<b>')}, {Code('<i>')}, and other elements for improving "
-            t"typography. Let's modify the previous example using t-strings:"
+            t"typography. This section has the basics, and {
+                Link('HTML with t-strings', to=request.url_path_for('docs:t_strings'))
+            } explains them in detail. Let's modify the previous example using "
+            t"t-strings:"
         ),
         CodeBlock(
             """

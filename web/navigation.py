@@ -43,8 +43,8 @@ HOME = PageInfo(
     "index",
     "Home",
     "Typed HTML components in pure Python",
-    "Write HTML as Python components, and let mypy report unknown attributes and "
-    "missing arguments. For Starlette, FastAPI, Django and htmx.",
+    "Write HTML as Python components with t-strings, and let mypy report unknown "
+    "attributes and missing arguments. For FastAPI, Django, Starlette and htmx.",
 )
 
 SECTIONS: tuple[Section, ...] = (
@@ -57,8 +57,8 @@ SECTIONS: tuple[Section, ...] = (
                 "index",
                 "Introduction",
                 "Introduction to writing HTML in typed Python",
-                "What Ludic is, which mistakes mypy, pyright and ty report, how it "
-                "compares to htpy, FastHTML, tdom and Jinja2, and how to install it.",
+                "What Ludic is, how to install it, and which mistakes in HTML mypy, "
+                "pyright and ty report before a page renders.",
             ),
             PageInfo(
                 "getting_started",
@@ -73,6 +73,14 @@ SECTIONS: tuple[Section, ...] = (
                 "HTML components in Python with typed attributes",
                 "How to write components with typed attributes and children, put "
                 "elements into t-strings and use web components from Python.",
+            ),
+            PageInfo(
+                "t_strings",
+                "HTML with t-strings",
+                "HTML with t-strings in Python 3.14",
+                "How to write HTML with template strings: escaping, attributes, "
+                "components inside, when to use an f-string, and tdom and similar "
+                "libraries.",
             ),
             PageInfo(
                 "styles",
@@ -115,6 +123,13 @@ SECTIONS: tuple[Section, ...] = (
                 "Benchmark of HTML rendering in Python",
                 "Measured times of Ludic, Jinja2, MiniJinja, Django templates, htpy, "
                 "FastHTML and simple-html, also where Ludic is slower than Jinja2.",
+            ),
+            PageInfo(
+                "comparison",
+                "Comparison",
+                "Jinja2, Django, htpy, FastHTML and tdom compared",
+                "Compare them with Ludic: the same component, what mypy and ty report, "
+                "escaping, htmx, Python versions, and when to choose which one.",
             ),
         ),
     ),

@@ -20,7 +20,9 @@ def getting_started(request: Request) -> Page:
         ),
         MessageInfo(
             t"{b('Note')}: This guide covers Ludic 1.x, which requires Python 3.14+ "
-            t"and uses t-strings. With Python 3.12 or 3.13, use Ludic 0.5.x and "
+            t"and uses {
+                Link('t-strings', to=request.url_path_for('docs:t_strings'))
+            }. With Python 3.12 or 3.13, use Ludic 0.5.x and "
             t"f-strings instead: generate the project with "
             t"{Code('uvx cookiecutter gh:getludic/template --checkout 0.5')} and "
             t"install the dependencies with {Code('uv sync --python 3.13')}.",
