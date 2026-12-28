@@ -1,6 +1,7 @@
 import hashlib
 import re
 from html import unescape
+from itertools import pairwise
 from pathlib import Path
 from unittest.mock import patch
 
@@ -170,6 +171,21 @@ def test_table_of_contents_links_to_existing_headings() -> None:
                 targets = re.findall(r'href="#([^"]+)"', toc)
                 for target in targets:
                     assert f'id="{target}"' in html, (path, target)
+
+
+def test_headings_do_not_skip_levels() -> None:
+    with TestClient(app) as client:
+        sitemap = client.get("/sitemap.xml").text
+        for url in re.findall("<loc>https://[^/]+(.*?)</loc>", sitemap):
+            html = client.get(url).text
+            levels = [
+                int(level)
+                for level, attrs in re.findall(r"<h([1-6])\b([^>]*)>", html)
+                if 'role="presentation"' not in attrs
+            ]
+            assert levels[0] == 1, url
+            for previous, level in pairwise(levels):
+                assert level <= previous + 1, (url, levels)
 
 
 def test_every_page_links_its_markdown_version() -> None:

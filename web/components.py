@@ -221,7 +221,12 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                 "background-color": theme.colors.white,
             },
             "body:has(main.home) .site-header a:not(.logo):hover": {
-                "background-color": "rgb(255 255 255 / 0.25)",
+                # Less white in the dark theme, so that the text stays readable.
+                "background-color": (
+                    "rgb(255 255 255 / 0.18)"
+                    if theme.color_scheme == "dark"
+                    else "rgb(255 255 255 / 0.25)"
+                ),
             },
             ".site-header nav.site-nav ul": {
                 "display": "flex",
