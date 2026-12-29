@@ -77,22 +77,24 @@ def htmx(request: Request) -> Page:
             language="html",
         ),
         Paragraph(
-            t"Please note that HTMX uses a special attribute, {Code('hx-on*')}, which "
-            t"cannot currently be type-checked. However, it can still be used in the "
-            t"following way:"
+            t"The attributes {Code('hx-on*')} run JavaScript when an event happens. "
+            t"{Code('hx_on_click')} is for an event of the browser, and "
+            t"{Code('hx_on__before_request')} with two underscores is for an event "
+            t"of htmx:"
         ),
         CodeBlock(
             """
             button(
                 "Get Info!",
                 hx_get="/info",
-                hx_on__before_request="alert('Alert!')",  # type: ignore[call-arg]
+                hx_on_click="console.log('Clicked')",
+                hx_on__before_request="alert('Alert!')",
             )
             """,
             language="python",
         ),
         Paragraph(
-            t"This would render the attribute as {Code('hx-on--before-request')}, "
+            t"The second one renders as {Code('hx-on--before-request')}, "
             t"which is {Link('fine with htmx', to='https://htmx.org/attributes/hx-on/')}."
         ),
         H3("Values and Headers"),

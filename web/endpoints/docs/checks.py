@@ -120,6 +120,11 @@ def checks(request: Request) -> Page:
             # Right
             button("Save", hx_post="/save")
 
+            # Wrong, htmx never runs the code
+            button("Save", hx_onclick="save()")
+            # Right
+            button("Save", hx_on_click="save()")
+
             # Wrong, a name from another library
             div("News", className="card")
             # Right

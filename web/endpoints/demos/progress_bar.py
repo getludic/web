@@ -31,7 +31,7 @@ def running_report(request: Request, completed: int) -> div:
             aria_label="Sales batches",
             style={
                 "inline-size": "100%",
-                "accent-color": "currentcolor",  # type: ignore[typeddict-unknown-key]
+                "accent-color": "currentcolor",
             },
         ),
         hx_get=request.url_for(status, completed=completed + 1).path,

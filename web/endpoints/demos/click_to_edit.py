@@ -63,7 +63,7 @@ class Contact(Endpoint[ContactAttrs]):
     @override
     def render(self) -> Stack:
         return Stack(
-            Pairs(items=self.attrs.items()),  # type: ignore
+            Pairs(items=self.attrs.items()),
             Cluster(
                 ButtonSecondary(
                     "Click To Edit",

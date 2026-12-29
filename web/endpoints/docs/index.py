@@ -379,6 +379,13 @@ def index(request: Request) -> Page:
                 "assistance.",
             ),
         ),
+        H2("How Ludic Is Developed"),
+        Paragraph(
+            "Since December 2026, an AI agent (Claude) writes and merges most of the "
+            "changes. The author decides on the direction, large features and breaking "
+            "changes. Every change is a pull request that has to pass the tests and "
+            "type checks, and commits written with AI say so."
+        ),
         request=request,
         active_item="docs:index",
     )
