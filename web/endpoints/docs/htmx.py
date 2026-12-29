@@ -221,12 +221,14 @@ def htmx(request: Request) -> Page:
         Paragraph(
             t"A handler for {Code('DELETE')} that returns nothing removes the target, "
             t"because htmx gets an empty page. For other methods, {Code('None')} "
-            t"answers with the status 204, and htmx leaves the page as it is. To empty "
-            t"a target there, return an empty list:"
+            t"answers with the status 204, and htmx leaves the page as it is. To send "
+            t"an empty page there, return an empty list. With the swap "
+            t"{Code('outerHTML')}, the default of {Code('HtmlPage')}, it removes the "
+            t"target. {Code('hx_swap="innerHTML"')} keeps the target and empties it:"
         ),
         CodeBlock(
             """
-            from ludic.html import li
+            from ludic.html import button, li
 
             @app.delete("/people/{id}")
             def delete_person(id: str) -> None:
@@ -235,6 +237,13 @@ def htmx(request: Request) -> Page:
             @app.post("/results/clear")
             def clear_results() -> list[li]:
                 return []
+
+            button(
+                "Clear",
+                hx_post="/results/clear",
+                hx_target="#results",
+                hx_swap="innerHTML",
+            )
             """,
             language="python",
         ),

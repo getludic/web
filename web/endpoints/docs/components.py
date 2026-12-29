@@ -595,6 +595,12 @@ def components(request: Request) -> Page:
             """,
             language="python",
         ),
+        Paragraph(
+            t"You can also write {Code('data_id=1')}. It renders the same, and the "
+            t"components of the catalog pass it on too. mypy accepts it only with the "
+            t"plugin, and other type checkers can report it, so prefer "
+            t"{Code('dataset')}."
+        ),
         H3("Using t-strings"),
         Paragraph(
             t"In Ludic, t-strings offer a bit more readable way to construct component "

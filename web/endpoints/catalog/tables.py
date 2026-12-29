@@ -20,9 +20,7 @@ class SampleContactAttrs(Attrs):
     id: Annotated[int, ColumnMeta(identifier=True)]
     name: Annotated[str, ColumnMeta(label="Full Name")]
     email: Annotated[str, ColumnMeta(label="Email")]
-    active: Annotated[
-        bool, ColumnMeta(label="Active", kind=FieldMeta(kind="checkbox", label=None))
-    ]
+    active: Annotated[bool, ColumnMeta(label="Active", kind=FieldMeta(kind="checkbox"))]
 
 
 def tables(request: Request) -> Page:
@@ -163,9 +161,7 @@ def tables(request: Request) -> Page:
                 email: Annotated[str, ColumnMeta(label="Email")]
                 active: Annotated[
                     bool,
-                    ColumnMeta(
-                        label="Active", kind=FieldMeta(kind="checkbox", label=None)
-                    )
+                    ColumnMeta(label="Active", kind=FieldMeta(kind="checkbox")),
                 ]
 
             contacts: list[ContactAttrs] = [
@@ -179,8 +175,9 @@ def tables(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"{Code('label=None')} in {Code('FieldMeta')} hides the label, because the "
-            t"column has a header. Screen readers get the text of the header."
+            t"The field has no visible label, because the column has a header. Screen "
+            t"readers get the text of the header. With {Code('label')} in "
+            t"{Code('FieldMeta')}, the label is visible."
         ),
         Paragraph(
             t"The value of the column with {Code('identifier=True')} is a part of the "

@@ -12,16 +12,44 @@ def styles(request: Request) -> Page:
     themes_url = request.url_path_for("docs:themes")
     return Page(
         H1("Styles"),
+        H2("Start Without CSS"),
         Paragraph(
-            t"This page describes how to add CSS to your components. To change the "
-            t"colors, fonts and sizes of your app, including the catalog "
-            t"components, change the theme, see {Link('Themes', to=themes_url)}."
+            t"Most apps need no CSS at first. In an {Code('HtmlPage')}, plain elements "
+            t"such as {Code('table')}, {Code('form')}, {Code('button')} and "
+            t"{Code('nav')} look like the components of the catalog, also on a phone "
+            t"and on paper. {
+                Link(
+                    'Plain Elements',
+                    to=request.url_path_for('catalog:plain_elements'),
+                )
+            } has live examples."
+        ),
+        Paragraph(
+            t"To change the colors, fonts and sizes of everything at once, change the "
+            t"{Link('theme', to=themes_url)}. Write CSS for the rest. Every rule of "
+            t"yours wins over the look of plain elements."
+        ),
+        H3("Turn It Off"),
+        Paragraph(
+            "If you have your own stylesheet for plain elements, turn their look off "
+            "for one page or for the whole app. The components of the catalog keep "
+            "theirs:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.styles.themes import LightTheme, set_default_theme
+
+            # One page
+            Head(title="My App", style_plain_elements=False)
+
+            # All pages
+            set_default_theme(LightTheme(style_plain_elements=False))
+            """,
+            language="python",
         ),
         H2("CSS Styling"),
-        Paragraph(
-            "There are three primary ways to apply CSS properties to components within "
-            "your application:"
-        ),
+        Paragraph("There are three ways to add CSS to elements and components:"),
         NumberedList(
             Item(t"The {Code('style')} HTML Attribute"),
             Item(t"The {Code('styles')} Class Property"),
@@ -129,27 +157,6 @@ def styles(request: Request) -> Page:
             }."
         ),
         Paragraph(
-            t"It is also possible to nest styles similar to how you would nest them in "
-            t"SCSS. The only problem is that you might get typing errors if you are "
-            t"using {Code('mypy')} or {Code('pyright')}:"
-        ),
-        CodeBlock(
-            """
-            class Button(ComponentStrict[str, ButtonAttrs]):
-                classes = ["btn"]
-                styles = {
-                    "button.btn": {
-                        "color": "#eee",  # type: ignore[dict-item]
-                        ".icon": {
-                            "font-size": "16px",
-                        }
-                    }
-                }
-                ...
-            """,
-            language="python",
-        ),
-        Paragraph(
             t"Again, you probably want to take the colors from the "
             t"{Link('theme', to=themes_url)}:"
         ),
@@ -168,6 +175,64 @@ def styles(request: Request) -> Page:
                 ...
             """,
             language="python",
+        ),
+        H4("Nested Rules"),
+        Paragraph(
+            t"Rules can be nested as in CSS and SCSS. {Code('&')} is the selector "
+            t"around, commas separate selectors, and {Code('@media')} can be inside "
+            t"of a selector:"
+        ),
+        CodeBlock(
+            """
+            from ludic.attrs import GlobalAttrs
+            from ludic.components import Component
+            from ludic.types import AnyChildren
+
+
+            class Card(Component[AnyChildren, GlobalAttrs]):
+                classes = ["card"]
+                styles = {
+                    ".card": {
+                        "&": {"padding": "2rem"},
+                        "&:hover": {"background-color": "#eee"},
+                        "h2, h3": {"margin": "0"},
+                        "@media (max-width: 40em)": {
+                            "&": {"padding": "1rem"},
+                        },
+                    }
+                }
+                ...
+            """,
+            language="python",
+        ),
+        CodeBlock(
+            """
+            .card { padding: 2rem; }
+            .card:hover { background-color: #eee; }
+            .card h2, .card h3 { margin: 0; }
+            @media (max-width: 40em) { .card { padding: 1rem; } }
+            """,
+            language="css",
+        ),
+        List(
+            Item(
+                t"The rules have the order of your code. If two of them are equally "
+                t"strong, the later one wins."
+            ),
+            Item(
+                t"{Code('":hover"')} without {Code('&')} is for the elements inside, "
+                t"as in {Code('.card :hover')}. Ludic {
+                    Link(
+                        'warns about it',
+                        to=f'{request.url_path_for("docs:checks")}#stylewarning',
+                    )
+                }."
+            ),
+            Item(
+                t"Properties can also be next to nested rules, without their own "
+                t"{Code('"&"')}. It gives the same CSS, but mypy reports it, because "
+                t"the type of a dictionary cannot describe both."
+            ),
         ),
         H4("Collecting The Styles"),
         List(
@@ -250,7 +315,7 @@ def styles(request: Request) -> Page:
             from typing import override
 
             from ludic.attrs import NoAttrs
-            from ludic.html import html, head, body, style
+            from ludic.html import body, head, html, meta, style, title
             from ludic.components import Component
             from ludic.types import AnyChildren
 
@@ -260,11 +325,16 @@ def styles(request: Request) -> Page:
                 def render(self) -> html:
                     return html(
                         head(
-                            style.load(cache=True)
+                            title("My App"),
+                            meta(charset="utf-8"),
+                            meta(
+                                name="viewport",
+                                content="width=device-width, initial-scale=1",
+                            ),
+                            style.load(cache=True),
                         ),
-                        body(
-                            ...
-                        ),
+                        body(*self.children),
+                        lang="en",
                     )
             """,
             language="python",
@@ -375,6 +445,11 @@ def styles(request: Request) -> Page:
                 }
             )
             """,
+            language="python",
+        ),
+        Paragraph(t"A function gets the default {Link('theme', to=themes_url)}:"),
+        CodeBlock(
+            """style(lambda theme: {"a": {"color": theme.colors.primary}})""",
             language="python",
         ),
         Paragraph("It is also possible to pass raw CSS styles as a string:"),

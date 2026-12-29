@@ -229,8 +229,8 @@ def test_pages_have_light_and_dark_styles() -> None:
         assert html.count("<style") == 1  # fonts
         assert 'media="(prefers-color-scheme: dark)" id="ludic-dark-styles"' in html
         light, dark = get_style_links(html)
-        assert "html { color-scheme: light; }" in client.get(light).text
-        assert "html { color-scheme: dark; }" in client.get(dark).text
+        assert "color-scheme: light;" in client.get(light).text
+        assert "color-scheme: dark;" in client.get(dark).text
         assert 'class="color-scheme-toggle"' in html
 
 

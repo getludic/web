@@ -58,9 +58,14 @@ RULES = (
     "Pass the handler to `request.url_path_for(handler, id=1)` for links and `hx_*` "
     "attributes. `request.url_for` takes the host from the request, which a client "
     "can forge.",
-    "Prefer the catalog (`ludic.catalog.pages`, `layouts`, `forms`, `tables`) to "
-    "raw elements such as `div`, `form` or `table`, and restyle it through the "
-    "theme (`ludic.styles.themes`) rather than with CSS.",
+    "Return an `HtmlPage` from `ludic.catalog.pages`: plain elements such as `table`, "
+    "`form`, `button` and `nav` look finished in it, without a class and without CSS. "
+    "Use the catalog (`layouts`, `messages`, `cards`, `tabs`, `create_fields`) for "
+    "what HTML does not have, and change the look through the theme "
+    "(`ludic.styles.themes`) rather than with CSS.",
+    "In styles, write units (`{'padding': '10px'}`) and names with hyphens "
+    "(`background-color`), and `&` for the parent in nested rules: "
+    "`{'.card': {'&:hover': {...}}}`.",
 )
 
 RESOURCES = (

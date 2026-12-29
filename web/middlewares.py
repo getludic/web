@@ -149,7 +149,10 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
                     "connect-src 'self'"
                 ),
                 "X-Content-Type-Options": "nosniff",
-                "X-Frame-Options": "DENY",
+                # The live examples are pages in a frame of the documentation.
+                "X-Frame-Options": (
+                    "SAMEORIGIN" if request.url.path.startswith("/frames/") else "DENY"
+                ),
                 "X-XSS-Protection": "1; mode=block",
                 "Referrer-Policy": "strict-origin-when-cross-origin",
                 "Permissions-Policy": "geolocation=(), microphone=(), camera=()",

@@ -28,7 +28,6 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
     styles = style.use(
         lambda theme: {
             "figure.bar-chart": {
-                "margin-inline": "0",
                 "padding": theme.sizes.l,
                 "border": (
                     f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"

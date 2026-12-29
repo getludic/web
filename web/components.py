@@ -235,7 +235,7 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                 "padding": "0",
             },
             ".site-header nav.site-nav li + li": {
-                "margin": "0",
+                "margin-block-start": "0",
             },
             ".site-header nav.site-nav a": {
                 "display": "inline-block",
@@ -250,9 +250,6 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
             },
             ".site-header nav.site-nav a[aria-current=page]": {
                 "color": theme.colors.primary.darken(1),
-            },
-            ".site-header .search-bar": {
-                "margin": "0",
             },
             # Keeps the header on one row on tablets.
             "@media (max-width: 56rem)": {
@@ -361,9 +358,6 @@ class Menu(Component[NoChildren, MenuAttrs]):
                 "color": theme.colors.dark.darken(1),
                 "font-weight": "700",
             },
-            ".docs-menu li.section:not(:first-child)": {
-                "margin-block-start": theme.sizes.m,
-            },
             ".docs-menu li.subsection": {
                 "padding-inline-start": "0",
             },
@@ -424,7 +418,6 @@ class MobileMenu(Component[NoChildren, MenuAttrs]):
                 "padding": f"{theme.sizes.xxs} {theme.sizes.s}",
             },
             "details.mobile-menu > summary": {
-                "cursor": "pointer",
                 "font-weight": "600",
             },
             "details.mobile-menu[open] > summary": {
@@ -457,7 +450,7 @@ class PageActions(Component[NoChildren, PageActionsAttrs]):
                 "list-style": "none",
             },
             "ul.page-actions li + li": {
-                "margin": "0",
+                "margin-block-start": "0",
             },
             "ul.page-actions a": {
                 "color": theme.colors.dark.lighten(1),
@@ -535,8 +528,8 @@ class SiteFooter(Component[NoChildren, SiteFooterAttrs]):
                 "color": theme.colors.primary.darken(1),
             },
             "@media (max-width: 40rem)": {
-                ".site-footer .footer-brand": {
-                    "grid-column": "auto",
+                ".site-footer > .footer-content": {
+                    "grid-template-columns": "repeat(2, minmax(0, 1fr))",
                 },
             },
         }

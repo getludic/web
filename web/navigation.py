@@ -153,6 +153,13 @@ SECTIONS: tuple[Section, ...] = (
         description="Ready-made components in the ludic.catalog module.",
         pages=(
             PageInfo(
+                "plain_elements",
+                "Plain Elements",
+                "Styled HTML pages in Python without CSS",
+                "Tables, forms, buttons, menus and texts from plain HTML elements look "
+                "finished without a class and without CSS. With live examples.",
+            ),
+            PageInfo(
                 "index",
                 "Basics",
                 "Ready-made HTML components for Python",

@@ -57,23 +57,19 @@ def integrations(request: Request) -> Page:
         CodeBlock(
             """
             from fastapi import FastAPI
-            from ludic.html import html, head, body, div, h1, p, title, b
+            from ludic.catalog.pages import Body, Head, HtmlPage
             from ludic.contrib.fastapi import LudicRoute
+            from ludic.html import b, h1, main, p
 
             app = FastAPI()
             app.router.route_class = LudicRoute
 
             @app.get("/")
-            def index() -> html:
-                return html(
-                    head(title("My Page")),
-                    body(
-                        div(
-                            h1("My Homepage"),
-                            p(t"Hello {b('World!')}"),
-                            id="container",
-                        )
-                    )
+            def index() -> HtmlPage:
+                return HtmlPage(
+                    Head(title="My Page"),
+                    Body(main(h1("My Homepage"), p(t"Hello {b('World!')}"))),
+                    lang="en",
                 )
             """,
             language="python",
@@ -178,8 +174,37 @@ def integrations(request: Request) -> Page:
             @app.delete("/drafts/{id}", status_code=204)
             def delete_draft(id: int) -> None:
                 ...  # htmx leaves the page as it is
+
+            @app.post("/drafts/{id}/close")
+            def close_draft(id: int) -> tuple[None, int]:
+                return None, 204  # the same
             """,
             language="python",
+        ),
+        Paragraph(
+            t"Without a return type, {Code('None, 204')} is an empty response only for "
+            t"a request from htmx. Other requests get it as JSON."
+        ),
+        H3("Cookies and Headers"),
+        Paragraph(
+            t"Set them in the parameter {Code('response')}, as in the documentation of "
+            t"FastAPI:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import Response
+            from ludic.html import p
+
+            @app.post("/language/{code}")
+            def set_language(code: str, response: Response) -> p:
+                response.set_cookie("language", code)
+                return p("Saved.")
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Handlers can be functions, methods, objects with {Code('__call__')} and "
+            t"{Code('functools.partial')}."
         ),
         H3("Forms"),
         Paragraph(
@@ -298,23 +323,17 @@ def integrations(request: Request) -> Page:
         CodeBlock(
             """
             from django.http import HttpRequest
+            from ludic.catalog.pages import Body, Head, HtmlPage
             from ludic.contrib.django import LudicResponse
-            from ludic.html import html, head, body, div, h1, p, title, b
+            from ludic.html import b, h1, main, p
 
 
             def index(request: HttpRequest) -> LudicResponse:
                 return LudicResponse(
-                    html(
-                        head(
-                            title("My Page"),
-                        ),
-                        body(
-                            div(
-                                h1("My Homepage"),
-                                p(t"Hello {b("World!")}"),
-                                id="container",
-                            )
-                        )
+                    HtmlPage(
+                        Head(title="My Page"),
+                        Body(main(h1("My Homepage"), p(t"Hello {b("World!")}"))),
+                        lang="en",
                     )
                 )
             """,

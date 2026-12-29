@@ -51,7 +51,7 @@ async def bulk_update(request: Request) -> Page:
                 email: Annotated[str, ColumnMeta()]
                 active: Annotated[
                     bool,
-                    ColumnMeta(kind=FieldMeta(kind="checkbox", label=None)),
+                    ColumnMeta(kind=FieldMeta(kind="checkbox")),
                 ]
 
             class PeopleAttrs(Attrs):

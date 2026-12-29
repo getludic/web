@@ -363,7 +363,6 @@ class Hero(Component[AnyChildren, Attrs]):
             },
             ".hero svg": {
                 "display": "block",
-                "inline-size": "100%",
                 "max-inline-size": "36rem",
                 "margin-inline": "auto",
             },
@@ -477,16 +476,11 @@ class FeatureList(Component[NoChildren, FeatureListAttrs]):
             ".feature-list h3": {
                 "font-size": theme.fonts.size * 1.25,
             },
-            ".feature-list .feature > *": {
-                "margin": "0",
-            },
             ".feature-list p": {
                 "color": theme.colors.dark.lighten(1),
             },
             ".feature-list code": {
-                "color": theme.colors.primary.darken(1),
-                "font-family": theme.fonts.monospace,
-                "font-size": theme.fonts.size * 0.875,
+                "justify-self": "start",
                 "overflow-wrap": "anywhere",
             },
             "@media (max-width: 50rem)": {
@@ -683,13 +677,10 @@ class Performance(Component[NoChildren, PerformanceAttrs]):
                 "color": theme.colors.dark.lighten(1),
             },
             ".performance figure.bar-chart": {
-                "margin": "0",
                 "background-color": theme.colors.white,
             },
-            # Ludic joins equal media queries of all components before this one, so
-            # the selector has to be stronger than the one above.
             "@media (max-width: 50rem)": {
-                "div.performance": {
+                ".performance": {
                     "grid-template-columns": "minmax(0, 1fr)",
                 },
             },

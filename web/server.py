@@ -21,6 +21,7 @@ from .endpoints import (
     docs,
     essential,
     examples,
+    frames,
     index,
     llms,
     search,
@@ -86,6 +87,7 @@ app = LudicApp(
     + search.app.routes
     + essential.app.routes
     + llms.app.routes
+    + frames.app.routes
     + [
         Mount("/demos", demos.router),
         Mount("/docs", docs.router, name="docs"),

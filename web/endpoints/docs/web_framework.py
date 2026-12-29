@@ -467,8 +467,7 @@ def web_framework(request: Request) -> Page:
         List(
             Item(
                 Code("<name>: <type>"),
-                " if the endpoint accepts path parameters, they can be specified in ",
-                "the handler's arguments",
+                " a parameter of the path. Write only those that the handler uses",
             ),
             Item(
                 Code("<name>: str | None"),

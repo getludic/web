@@ -18,9 +18,9 @@ def themes(request: Request) -> Page:
         H1("Themes"),
         Paragraph(
             "A theme holds the colors, fonts and sizes of your app and the settings "
-            "of the catalog components. Components read the theme when Ludic "
-            "renders their styles, so a change in the theme restyles every "
-            "component that uses it, without any CSS."
+            "of the catalog components. Components and plain elements get their "
+            "styles from the theme, so a change in the theme restyles all of them, "
+            "without any CSS."
         ),
         Paragraph(
             t"Ludic has two themes in {Code('ludic.styles.themes')}: "
@@ -196,6 +196,19 @@ def themes(request: Request) -> Page:
             TableRow(Code("layouts"), Link("Layouts", to="#layouts")),
             TableRow(Code("code"), Link("Code blocks", to="#code-blocks")),
             TableRow(Code("buttons"), Link("Buttons", to="#buttons")),
+            TableRow(
+                Code("style_plain_elements"),
+                span(
+                    t"Whether {
+                        Link(
+                            'plain elements',
+                            to=request.url_path_for('catalog:plain_elements'),
+                        )
+                    } look like the catalog, {Code('True')}. {
+                        Code('Head(style_plain_elements=False)')
+                    } does the same for one page."
+                ),
+            ),
         ),
         H3("Colors"),
         Paragraph(t"The {Code('Colors')} dataclass:"),

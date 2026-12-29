@@ -161,7 +161,7 @@ def checks(request: Request) -> Page:
         H3("AccessibilityWarning"),
         Paragraph(
             "People who use a screen reader do not learn what to fill in, or they hear "
-            "the page in a wrong language."
+            "the page in a wrong language. Or a phone shows the page in a small size."
         ),
         CodeBlock(
             """
@@ -176,13 +176,78 @@ def checks(request: Request) -> Page:
             HtmlPage(Head(title="Shop"), Body(...))
             # Right
             HtmlPage(Head(title="Shop"), Body(...), lang="en")
+
+            # Wrong, a page of your own without a viewport
+            html(head(title("Shop")), body(...), lang="en")
+            # Right, HtmlPage does this for you
+            html(
+                head(
+                    title("Shop"),
+                    meta(
+                        name="viewport", content="width=device-width, initial-scale=1"
+                    ),
+                ),
+                body(...),
+                lang="en",
+            )
             """,
             language="python",
         ),
         Paragraph(
             t"Ludic checks this when it renders a whole page, not in a part of a page "
-            t"for htmx. In pytest, it reports a missing {Code('lang')} only for a page "
-            t"with its own title."
+            t"for htmx. In pytest, it reports a missing {Code('lang')} or "
+            t"{Code('viewport')} only for a page with its own title. "
+            t"{Code('Head(viewport=None)')} leaves the {Code('viewport')} out without "
+            t"a warning."
+        ),
+        H3("StyleWarning"),
+        Paragraph(
+            "Browsers skip a part of the styles, or the styles are for other elements."
+        ),
+        CodeBlock(
+            """
+            # Wrong, a number without a unit
+            div(style={"padding": 10})
+            # Right
+            div(style={"padding": "10px"})
+
+            # Wrong
+            div(style={"backgroundColor": "red"})
+            # Right
+            div(style={"background-color": "red"})
+
+            # Wrong, an attribute cannot have rules
+            a("Home", style={":hover": {"color": "red"}})
+            # Right, in the styles of a component or in a style element
+            style({"a:hover": {"color": "red"}})
+
+            # Wrong, a declaration without a selector
+            style({"color": "red"})
+            # Right
+            style({"p": {"color": "red"}})
+
+            # Wrong, a text instead of a dictionary
+            style({"p": "color: red"})
+            # Right
+            style({"p": {"color": "red"}})
+
+            # Wrong
+            style({"p": {"font-family": ["Arial", "sans-serif"]}})
+            # Right
+            style({"p": {"font-family": "Arial, sans-serif"}})
+
+            # Wrong, for the elements inside of the link
+            style({"a": {":hover": {"color": "red"}}})
+            # Right, for the link
+            style({"a": {"&:hover": {"color": "red"}}})
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Ludic checks {Code('styles')} of components, {Code('style')} elements "
+            t"and the attribute {Code('style')}. It does not check a function in a "
+            t"{Code('style')} element of a page, such as "
+            t"{Code('style(lambda theme: ...)')}."
         ),
         H3("InputValueWarning"),
         Paragraph(

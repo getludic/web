@@ -4,11 +4,13 @@ import ast
 import importlib
 import re
 import textwrap
+from html import unescape
 from typing import Any
 
 from starlette.testclient import TestClient
 
 from web.navigation import SECTIONS, markdown_path
+from web.plain_elements import EXAMPLES
 from web.server import app
 
 PAGES = [
@@ -97,3 +99,25 @@ def test_forms_page_works() -> None:
     assert "Red" in str(names["create_fields"](spec=names["ShirtAttrs"]))
     form = names["newsletter_form"]("ann", {"email": "Enter an email address."})
     assert "Enter an email address." in form.to_html()
+
+
+def test_plain_elements_have_live_examples() -> None:
+    with TestClient(app) as client:
+        page = client.get("/catalog/plain-elements")
+        assert page.headers["x-frame-options"] == "DENY"
+        frames = re.findall(r'<iframe src="([^"]+)"', page.text)
+        assert len(frames) == len(EXAMPLES)
+
+        for path in frames:
+            frame = client.get(path)
+            assert frame.status_code == 200
+            assert frame.headers["x-frame-options"] == "SAMEORIGIN"
+            assert " class=" not in frame.text.split("<body>")[1]
+            for url in re.findall(r'<link rel="stylesheet" href="([^"]+)"', frame.text):
+                css = client.get(unescape(url)).text
+                assert ":where(table)" in css
+                # Nothing of the styles of this site
+                assert "docs-layout" not in css
+                assert "Nunito" not in css
+        assert "#6d28d9" in client.get("/frames/styles.css?theme=brand").text
+        assert client.get("/frames/unknown").status_code == 404
