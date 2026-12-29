@@ -78,26 +78,51 @@ def styles(request: Request) -> Page:
             language="css",
         ),
         H3("With Tailwind CSS"),
-        Paragraph("Tailwind 4 needs a page without the styles of Ludic:"),
+        Paragraph(
+            t"Tailwind 4 works together with the catalog. Add its script to "
+            t"{Code('Head')}, and its classes win over the styles of Ludic:"
+        ),
         CodeBlock(
             """
-            from ludic.catalog.pages import Head
+            from ludic.catalog.buttons import ButtonPrimary
+            from ludic.catalog.layouts import Box
+            from ludic.catalog.pages import Body, Head, HtmlPage
             from ludic.html import script
 
-            Head(
-                script(src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"),
-                load_styles=False,
+            HtmlPage(
+                Head(script(src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4")),
+                Body(
+                    Box(ButtonPrimary("Save", class_="bg-red-600 px-8"), class_="p-10")
+                ),
             )
             """,
             language="python",
         ),
         Paragraph(
-            "Tailwind 4 puts its rules into cascade layers, and CSS outside of a layer "
-            "always wins over them. With the styles of Ludic on the page, many classes "
-            "for colors, sizes and spaces do nothing. Without them, the components of "
-            "the catalog have no look, so write the page with plain elements and "
-            "classes. Tailwind 3 has no such layers and works together with the styles "
-            "of Ludic."
+            "The script is meant for development. For production, make a file with the "
+            "command line tool of Tailwind and turn it on yourself:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import link
+
+            Head(link(rel="stylesheet", href="/static/tailwind.css"), tailwind=True)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Ludic then puts its styles in the layer {Code('components')} of "
+            t"Tailwind, after its reset and before its classes. CSS outside of a layer "
+            t"is stronger than both, so a reset of your own, such as "
+            t"{Code('* { margin: 0 }')}, takes the space from the components. Put it "
+            t"in {Code('@layer base { ... }')}."
+        ),
+        Paragraph(
+            t"Tailwind 3 has no layers. Most of its classes work, but some lose, such "
+            t"as {Code('bg-red-600')} on a button of the catalog. Its reset takes the "
+            t"size from headings and the bullets from lists, so turn it off with "
+            t"{Code('corePlugins: { preflight: false }')}."
         ),
         H2("CSS Styling"),
         Paragraph("There are three ways to add CSS to elements and components:"),
