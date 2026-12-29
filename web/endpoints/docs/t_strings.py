@@ -273,10 +273,10 @@ def t_strings(request: Request) -> Page:
         ),
         H2("Tags as Text Inside of a t-string", id="tags-as-text"),
         Paragraph(
-            "In these libraries you write HTML as you know it. We read their "
-            "documentation and code on 28 December 2026. We did not run them, so the "
-            "examples are copied from their documentation. All of them need Python "
-            "3.14."
+            "In these libraries you write HTML as you know it. We ran tdom, "
+            "html-tstring and thtml-tstring on 29 December 2026. We did not run htmpl "
+            "and safehtml, only read their documentation and code. All of them need "
+            "Python 3.14."
         ),
         Table(
             TableHead("Library", "What it does", "Components"),
@@ -350,9 +350,16 @@ def t_strings(request: Request) -> Page:
         H3("What Is Better There"),
         List(
             Item(
-                "You write real HTML. You can paste it from another page, and people "
-                "who know HTML can read it without learning names of Python "
-                "functions."
+                "You write real HTML. People who know HTML can read it without "
+                "learning names of Python functions."
+            ),
+            Item(
+                t"tdom takes most HTML that you paste from another page. You have to "
+                t"add the end tags that HTML lets you leave out, such as "
+                t"{Code('</li>')}, and double the braces in scripts and styles. "
+                t"html-tstring and thtml-tstring also need {Code('<br/>')} instead "
+                t"of {Code('<br>')}, and the same for {Code('img')} and "
+                t"{Code('input')}."
             ),
             Item(
                 "A lot of markup with little logic is easier to read, because there "
@@ -385,9 +392,9 @@ def t_strings(request: Request) -> Page:
                 "rename and find elements and components like other Python code."
             ),
             Item(
-                "An element is an object. You can pass it to a function, look at its "
-                "attributes in a test or put it into another element without "
-                "rendering it."
+                "An element is an object, and a test can look at its attributes and "
+                "children. You can pass a t-string around too, but the tags in it "
+                "are only text."
             ),
             Item(
                 t"It comes with a {
