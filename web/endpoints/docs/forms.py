@@ -37,6 +37,7 @@ def forms(request: Request) -> Page:
         ),
         H2("A Complete Form"),
         Paragraph(
+            t"Forms need {Code('ludic[full]')}. "
             t"Save this as {Code('shop.py')}, run {Code('uvicorn shop:app --reload')} "
             t"and open {Code('/orders/new')}. You can also {
                 Link(

@@ -59,7 +59,8 @@ RULES = (
     "`LudicApp` or in FastAPI with `LudicRoute`, and call `.validate()`, which "
     "returns the converted values or raises a `ValidationError`. "
     "Pass its `errors` to `create_fields(data, spec=SomeAttrs, errors=error.errors)` "
-    "to show the form again with the messages.",
+    "to show the form again with the messages. "
+    "Install `ludic[full]`: without it, a missing field is not an error.",
     "Pass the handler to `request.url_path_for(handler, id=1)` for links and `hx_*` "
     "attributes. `request.url_for` takes the host from the request, which a client "
     "can forge.",

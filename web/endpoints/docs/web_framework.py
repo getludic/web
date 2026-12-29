@@ -551,6 +551,7 @@ def web_framework(request: Request) -> Page:
             "future.",
         ),
         Paragraph(
+            t"Parsers need {Code('ludic[full]')}. "
             t"A {Code('Parser')} reads a form, converts every value to the type of its "
             t"attribute and collects the errors:"
         ),
