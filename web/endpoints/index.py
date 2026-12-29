@@ -15,6 +15,7 @@ from web import config
 from web.benchmarks import (
     BENCHMARKS,
     COMPILED,
+    HIGHLIGHTS,
     HOMEPAGE_LIBRARIES,
     LABELS,
     format_times,
@@ -648,7 +649,7 @@ def get_homepage_bars() -> list[Bar]:
             "Ludic with @compiled" if name == COMPILED else LABELS[name],
             times[name],
             text,
-            highlighted=name == COMPILED,
+            highlight=HIGHLIGHTS.get(name),
         )
         for name, text in zip(names, texts, strict=True)
     ]

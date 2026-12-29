@@ -5,7 +5,7 @@ from ludic.html import b
 from ludic.web import Request
 
 from web import config
-from web.benchmarks import BENCHMARKS, COMPILED, LABELS, format_times
+from web.benchmarks import BENCHMARKS, COMPILED, HIGHLIGHTS, LABELS, format_times
 from web.charts import Bar, BarChart, ChartGrid
 from web.pages import Page
 
@@ -72,7 +72,7 @@ def get_bars(case: str, slowest: str | None = None) -> list[Bar]:
     )
     texts = format_times([times[name] for name in names])
     return [
-        Bar(LABELS[name], times[name], text, highlighted=name == COMPILED)
+        Bar(LABELS[name], times[name], text, highlight=HIGHLIGHTS.get(name))
         for name, text in zip(names, texts, strict=True)
     ]
 
@@ -258,6 +258,15 @@ def performance(request: Request) -> Page:
                 t"{f'{BENCHMARKS.largest_difference:.0%}'}, leaving out times under "
                 t"1 µs, which are rounded. The charts show the run with the lowest "
                 t"times."
+            ),
+            Item(
+                t"{b('The average')} on {
+                    Link(
+                        'the comparison page',
+                        to=f'{request.url_path_for("docs:comparison")}#speed',
+                    )
+                } is the geometric mean over all pages of how many times as long as "
+                t"Jinja2 a library takes, so every page counts the same."
             ),
             Item(
                 t"{b('Handwritten f-strings')} put values escaped by MarkupSafe into a "

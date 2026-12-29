@@ -1,11 +1,14 @@
 """Bar charts written as a list, so that the names and values are normal text."""
 
 from dataclasses import dataclass
-from typing import override
+from typing import Literal, NotRequired, override
 
 from ludic import Attrs, Component
 from ludic.html import b, div, figcaption, figure, li, ol, p, span, style
 from ludic.types import AnyChildren
+
+# Two shades of the same color. The names and values of both are bold.
+type Highlight = Literal["first", "second"]
 
 
 @dataclass(frozen=True)
@@ -13,12 +16,14 @@ class Bar:
     label: str
     value: float
     text: str
-    highlighted: bool = False
+    highlight: Highlight | None = None
 
 
 class BarChartAttrs(Attrs):
     title: str
     bars: list[Bar]
+    # The heading of the values in Markdown, where the chart is a table.
+    heading: NotRequired[str]
 
 
 class BarChart(Component[AnyChildren, BarChartAttrs]):
@@ -89,6 +94,11 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
             ".bar-chart .highlighted .bar": {
                 "background-color": theme.colors.primary,
             },
+            ".bar-chart .highlighted-second .bar": {
+                "background-color": (
+                    "#5d9a6c" if theme.color_scheme == "dark" else "#3fa564"
+                ),
+            },
             "@media (max-width: 30rem)": {
                 "figure.bar-chart": {
                     "padding": theme.sizes.m,
@@ -125,7 +135,11 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
                             span(bar.text, classes=["value"]),
                             classes=["track"],
                         ),
-                        classes=["highlighted"] if bar.highlighted else [],
+                        classes=(
+                            ["highlighted", f"highlighted-{bar.highlight}"]
+                            if bar.highlight
+                            else []
+                        ),
                     )
                     for bar in bars
                 ),

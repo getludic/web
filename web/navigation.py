@@ -128,8 +128,8 @@ SECTIONS: tuple[Section, ...] = (
                 "comparison",
                 "Comparison",
                 "Jinja2, Django, htpy, FastHTML and tdom compared",
-                "Compare them with Ludic: the same component, what mypy and ty report, "
-                "escaping, htmx, Python versions, and when to choose which one.",
+                "Compare them with Ludic: speed, the same component, what mypy and ty "
+                "report, escaping, htmx, Python versions, and when to choose which.",
             ),
         ),
     ),
