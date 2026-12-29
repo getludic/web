@@ -99,13 +99,14 @@ def index(request: Request) -> Page:
             button("Save", type="sumbit")
             # error: Argument "type" to "button" has incompatible type
             #        "Literal['sumbit']";
-            #        expected "Literal['submit', 'reset', 'button']"
+            #        expected "Literal['submit', 'reset', 'button'] | None"
 
             Link("here", too="/home")
             # error: Unexpected keyword argument "too" for "Link"; did you mean "to"?
 
             Link(div("here"), to="/home")
-            # error: Argument 1 to "Link" has incompatible type "div"; expected "str"
+            # error: Argument 1 to "Link" has incompatible type "div";
+            #        expected "str | Sequence[str] | Iterator[str]"
 
             Link("here")
             # error: Missing named argument "to" for "Link"

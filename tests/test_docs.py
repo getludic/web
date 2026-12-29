@@ -5,8 +5,10 @@ import importlib
 import re
 import textwrap
 from html import unescape
+from pathlib import Path
 from typing import Any
 
+import mypy.api
 import pytest
 from fastapi import Depends, FastAPI
 from ludic.checks import CodeWarning
@@ -17,6 +19,7 @@ from ludic.web import LudicApp
 from starlette.testclient import TestClient
 
 from web.endpoints.demos.books import INDEX_CODE
+from web.endpoints.index import TYPE_ERRORS
 from web.navigation import SECTIONS, markdown_path
 from web.plain_elements import EXAMPLES
 from web.server import app
@@ -202,6 +205,107 @@ def test_fastapi_forms_work() -> None:
     assert contacts.post("/dependency", data=right).text == "<p>Ann</p>"
     wrong = contacts.post("/contacts", data={"name": "Ann", "age": "x"})
     assert "Enter a whole number." in wrong.text
+
+
+LINK = """\
+from ludic import Attrs, Component
+from ludic.html import a, br, button, div, p
+
+
+class LinkAttrs(Attrs):
+    to: str
+
+
+class Link(Component[str, LinkAttrs]):
+    def render(self) -> a:
+        return a(*self.children, href=self.attrs["to"])
+
+
+"""
+
+# What the blocks with messages of mypy need from their pages.
+DEFINITIONS = {
+    "/": LINK,
+    "/docs/index.md": LINK,
+    "/docs/t-strings.md": 'from ludic.html import a, br, p\n\nname = "Ada"\n',
+    "/docs/components.md": """\
+from ludic.attrs import NoAttrs
+from ludic.components import ComponentStrict
+from ludic.html import table, tbody, thead, tr
+
+
+class TableHead(ComponentStrict[tr, NoAttrs]):
+    def render(self) -> thead:
+        return thead(*self.children)
+
+
+class TableBody(ComponentStrict[*tuple[tr, ...], NoAttrs]):
+    def render(self) -> tbody:
+        return tbody(*self.children)
+
+
+class Table(ComponentStrict[TableHead, TableBody, NoAttrs]):
+    def render(self) -> table:
+        return table(*self.children)
+
+
+""",
+    "/catalog/tables.md": (
+        "from ludic.catalog.tables import Table, TableHead, TableRow\n"
+    ),
+}
+
+
+def get_quoted_errors(source: str) -> list[tuple[int, str]]:
+    """Get the messages in the comments with the number of the line above them."""
+    errors: list[tuple[int, str]] = []
+    code_line = 0
+    for number, line in enumerate(source.splitlines(), 1):
+        if line.startswith("# error: "):
+            errors.append((code_line, line.removeprefix("# error: ")))
+        elif line.startswith("#  ") and errors:
+            _, message = errors[-1]
+            errors[-1] = (code_line, f"{message} {line.removeprefix('#').strip()}")
+        elif line.strip():
+            code_line = number
+    return errors
+
+
+def test_quoted_messages_are_those_of_mypy(tmp_path: Path) -> None:
+    home = "\n".join(f"{code}\n# error: {error}" for code, error in TYPE_ERRORS)
+    blocks = [("/", home)]
+    with TestClient(app) as client:
+        for path in PAGES:
+            for code in code_blocks(client, path):
+                if re.search(r"^# error: ", code, re.MULTILINE):
+                    blocks.append((path, code))
+    assert {path for path, _ in blocks} == DEFINITIONS.keys()
+
+    expected: dict[str, list[tuple[int, str]]] = {}
+    for number, (path, code) in enumerate(blocks):
+        file = tmp_path / f"quoted_{number}.py"
+        # The dots on the page stand for the content of a row.
+        file.write_text(DEFINITIONS[path] + code.replace("(...)", "()"))
+        expected[file.name] = get_quoted_errors(file.read_text())
+
+    # Once for all of them, with the configuration and the cache of the repository.
+    root = Path(__file__).parent.parent
+    output, failure, _ = mypy.api.run(
+        [
+            f"--config-file={root / 'pyproject.toml'}",
+            f"--cache-dir={root / '.mypy_cache'}",
+            "--hide-error-codes",
+            "--no-error-summary",
+            *(str(tmp_path / name) for name in expected),
+        ]
+    )
+    assert not failure
+    reported: dict[str, list[tuple[int, str]]] = {name: [] for name in expected}
+    for name, line, message in re.findall(
+        r"^(?:.*/)?(quoted_\d+\.py):(\d+): error: (.*)$", output, re.MULTILINE
+    ):
+        reported[name].append((int(line), message))
+    assert reported == expected
 
 
 def test_plain_elements_have_live_examples() -> None:

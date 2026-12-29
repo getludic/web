@@ -72,7 +72,7 @@ TYPE_ERRORS: list[tuple[str, str]] = [
     (
         'button("Save", type="sumbit")',
         'Argument "type" to "button" has incompatible type "Literal[\'sumbit\']"; '
-        "expected \"Literal['submit', 'reset', 'button']\"",
+        "expected \"Literal['submit', 'reset', 'button'] | None\"",
     ),
     (
         'Link("here", too="/home")',
@@ -80,7 +80,8 @@ TYPE_ERRORS: list[tuple[str, str]] = [
     ),
     (
         'Link(div("here"), to="/home")',
-        'Argument 1 to "Link" has incompatible type "div"; expected "str"',
+        'Argument 1 to "Link" has incompatible type "div"; '
+        'expected "str | Sequence[str] | Iterator[str]"',
     ),
     (
         'Link("here")',
