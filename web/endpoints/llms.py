@@ -89,7 +89,7 @@ RESOURCES = (
     (
         "Examples on GitHub",
         f"{config.GITHUB_REPO_URL}/tree/main/examples",
-        "Runnable htmx patterns written with Ludic.",
+        "Runnable htmx patterns and Server-Sent Events written with Ludic.",
     ),
 )
 

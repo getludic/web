@@ -85,7 +85,8 @@ def themes(request: Request) -> Page:
         H2("Apply a Theme"),
         Paragraph(
             t"Make your theme the default when the app starts, with "
-            t"{Code('set_default_theme')}. All components then use it:"
+            t"{Code('set_default_theme')}. It is for all pages and for the fragments "
+            t"that htmx loads:"
         ),
         CodeBlock(
             """
@@ -100,12 +101,33 @@ def themes(request: Request) -> Page:
             """,
             language="python",
         ),
+        H3("One Page"),
         Paragraph(
-            t"Set the default theme even when you also pass the theme to "
-            t"{Code('Head(theme=...)')}. {Code('Head')} renders the collected styles "
-            t"with it, but the styles that components compute while they render "
-            t"come from the default theme. For example, {Code('CodeBlock')} picks "
-            t"the colors of highlighted code and of line numbers this way."
+            t"Give a page another theme with {Code('theme.use')} or in {Code('Head')}. "
+            t"Both change the styles of the page and {Code('self.theme')} of every "
+            t"component in it:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Body, Head, HtmlPage
+            from ludic.styles.themes import DarkTheme
+
+            dark = DarkTheme()
+
+            dark.use(HtmlPage(Head(title="Orders"), Body("...")))
+            # or
+            HtmlPage(Head(title="Orders", theme=dark), Body("..."))
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"If you {
+                Link(
+                    'serve the styles yourself',
+                    to=f'{request.url_path_for("docs:styles")}'
+                    '#linked-styles-in-other-frameworks',
+                )
+            }, the view with the styles has to know this theme too."
         ),
         H3("Dark Mode"),
         Paragraph(
@@ -118,30 +140,25 @@ def themes(request: Request) -> Page:
             """
             from ludic.catalog.pages import Body, ColorSchemeToggle, Head, HtmlPage
             from ludic.catalog.typography import Paragraph
-            from ludic.styles.themes import DarkTheme, LightTheme, set_default_theme
-
-            light = LightTheme()
-            dark = DarkTheme()
-            set_default_theme(light)
+            from ludic.styles.themes import DarkTheme
 
             page = HtmlPage(
-                Head(title="My App", theme=light, dark_theme=dark),
+                Head(title="My App", dark_theme=DarkTheme()),
                 Body(ColorSchemeToggle(), Paragraph("Hello!")),
             )
             """,
             language="python",
         ),
         Paragraph(
-            t"The styles that components compute while they render come from the "
-            t"default theme in both schemes. Keep the settings they read the same "
-            t"in both themes, e.g. give both themes the same {Code('code')} "
-            t"settings with a dark background."
+            t"{Code('self.theme')} is the light theme in both schemes. "
+            t"{Code('CodeBlock')} takes the colors of highlighted code from it, so "
+            t"give both themes the same {Code('code')} settings with a dark background."
         ),
         H3("A Part of a Page"),
         Paragraph(
-            t"{Code('theme.use(element)')} sets the theme that {Code('self.theme')} "
-            t"returns in the element and its children. It does not change the "
-            t"collected styles, which the page renders once with its own theme."
+            t"{Code('theme.use(element)')} also works for a part of a page and is "
+            t"stronger than the theme around it. It changes only {Code('self.theme')} "
+            t"there. The styles in the head stay those of the page."
         ),
         H2("Settings"),
         Paragraph(
