@@ -13,9 +13,9 @@ def security(request: Request) -> Page:
     return Page(
         H1("Values in Code"),
         Paragraph(
-            "A value in a t-string is only data, whatever a user types in. Only what "
-            "you wrote in the source, or marked, is code. Three rules are enough for "
-            "most pages:"
+            "A value from a user in a t-string stays a value, also in a script, in CSS "
+            "and in the address of a link. Only what you wrote in the source, or "
+            "marked, is code. Three rules are enough for most pages:"
         ),
         NumberedList(
             Item(

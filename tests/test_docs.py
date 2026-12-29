@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from fastapi import Depends, FastAPI
-from ludic.code_checks import CodeWarning
+from ludic.checks import CodeWarning
 from ludic.contrib.fastapi import LudicRoute
 from ludic.html import p
 from ludic.types import JavaScript
@@ -186,7 +186,7 @@ def test_fastapi_forms_work() -> None:
         blocks = [
             code
             for code in code_blocks(client, "/docs/integrations.md")
-            if "Parser[ContactAttrs]" in code
+            if "Parser[ContactAttrs]" in code and "django" not in code
         ]
     assert len(blocks) == 2
     for code in blocks:

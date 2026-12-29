@@ -838,7 +838,7 @@ def index(request: Request) -> HomePage:
                 t"the end of the table. This page does not store it. {
                     Link(
                         'See the whole app',
-                        to=f'{config.GITHUB_REPO_URL}#try-it',
+                        to=f'{config.GITHUB_REPO_URL}/blob/main/examples/books.py',
                     )
                 }, which is one short file."
             ),

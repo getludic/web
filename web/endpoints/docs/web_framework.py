@@ -359,7 +359,9 @@ def web_framework(request: Request) -> Page:
         Paragraph(
             t"The parameters are quoted, so a value always stays in its part of the "
             t"path. Do not quote it yourself: with {Code('name="Who?"')}, the address "
-            t"is {Code('/users/Who%3F')}."
+            t"is {Code('/users/Who%3F')}. A value with a slash needs a route that "
+            t"allows it, such as {Code('/files/{name:path}')}. For another route, "
+            t"{Code('url_path_for')} raises an error that says so."
         ),
         Paragraph(
             t"For the same reason, a query does not belong in a parameter. Add it "

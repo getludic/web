@@ -77,8 +77,7 @@ RESOURCES = (
     (
         "README",
         f"{config.GITHUB_REPO_URL}/blob/main/README.md",
-        "Overview, type checking errors, framework integrations and a comparison "
-        "with other libraries.",
+        "Overview, a first example, how to install Ludic, and links.",
     ),
     (
         "Agent skill: ludic",

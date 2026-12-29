@@ -5,6 +5,8 @@ from itertools import pairwise
 from pathlib import Path
 from unittest.mock import patch
 
+from ludic.catalog.lists import Item, List, NumberedList
+from ludic.catalog.typography import Link
 from ludic.styles import format_styles, from_loaded
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
@@ -15,6 +17,7 @@ from starlette.testclient import TestClient
 
 from web import config
 from web.endpoints.catalog.index import UTILITIES
+from web.markdown import to_markdown
 from web.middlewares import PerformanceMiddleware
 from web.navigation import SECTIONS
 from web.server import app
@@ -102,6 +105,14 @@ def test_markdown_keeps_code_and_drops_live_demos() -> None:
         full = client.get("/llms-full.txt").text
         assert "# Click To Edit\n" in full
         assert "# Getting Started\n" in full
+
+
+def test_markdown_has_items_without_a_component() -> None:
+    items = (Link("Docs", to="/docs/"), "text", Item("item"))
+    assert to_markdown((List(*items),)) == (
+        "- [Docs](https://getludic.dev/docs/)\n- text\n- item\n"
+    )
+    assert to_markdown((NumberedList("one", "two"),)) == "1. one\n2. two\n"
 
 
 def test_unknown_markdown_page_is_404() -> None:

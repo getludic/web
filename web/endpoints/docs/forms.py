@@ -255,7 +255,8 @@ def forms(request: Request) -> Page:
         Paragraph(
             t"All other types behave like {Code('int')}. Only {Code('str')} and "
             t"{Code('NotRequired[str]')} keep an empty text, because it is a valid "
-            t"text. To ask for a text that is not empty, add a function:"
+            t"text, and {Code('list[str]')} is {Code('[""]')} for one empty field. To "
+            t"ask for a text that is not empty, add a function:"
         ),
         CodeBlock(
             """
@@ -714,6 +715,11 @@ def forms(request: Request) -> Page:
                     Link(
                         'Forms in FastAPI',
                         to=f'{request.url_path_for("docs:integrations")}#forms',
+                    )
+                } and {
+                    Link(
+                        'in Django',
+                        to=f'{request.url_path_for("docs:integrations")}#django-forms',
                     )
                 }."
             ),
