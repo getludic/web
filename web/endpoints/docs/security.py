@@ -323,9 +323,9 @@ def security(request: Request) -> Page:
         ),
         Paragraph(
             t"Always set the type. Without it, or with {Code('text/plain')}, the "
-            t"values are written for HTML, where a quote in a value can end your "
-            t"string. So in Starlette and FastAPI, {Code('LudicResponse')} sends such "
-            t"a t-string with {Code('X-Content-Type-Options: nosniff')}, and the "
+            t"values are not written for JavaScript, so a quote in a value can end "
+            t"your string. So in Starlette and FastAPI, {Code('LudicResponse')} sends "
+            t"such a t-string with {Code('X-Content-Type-Options: nosniff')}, and the "
             t"browser does not run it in {Code('<script src>')} and says why in the "
             t"console. Your own header with this name wins. Two cases are not covered:"
         ),
