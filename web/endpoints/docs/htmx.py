@@ -7,6 +7,7 @@ from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
 from ludic.html import b
 from ludic.web import Request
 
+from web import config
 from web.pages import Page
 
 
@@ -268,6 +269,110 @@ def htmx(request: Request) -> Page:
                 )
             """,
             language="python",
+        ),
+        H2("Server-Sent Events"),
+        Paragraph(
+            t"With {
+                Link(
+                    'Server-Sent Events',
+                    to='https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events',
+                )
+            }, the server can update a page that is already open. The page needs the {
+                Link('SSE extension', to='https://htmx.org/extensions/sse/')
+            } of htmx, and a handler returns a {Code('StreamingResponse')}. This app "
+            t"sends a new number every second:"
+        ),
+        CodeBlock(
+            r"""
+            import asyncio
+            import re
+            from collections.abc import AsyncIterator
+
+            from ludic.base import BaseElement
+            from ludic.catalog.pages import Body, Head, HtmlPage
+            from ludic.html import div, script
+            from ludic.web import LudicApp
+            from ludic.web.responses import StreamingResponse
+
+            app = LudicApp()
+
+
+            @app.get("/")
+            async def index() -> HtmlPage:
+                return HtmlPage(
+                    Head(title="Counter"),
+                    Body(
+                        div(
+                            div("Waiting", sse_swap="message", hx_swap="innerHTML"),
+                            hx_ext="sse",
+                            sse_connect="/events",
+                        ),
+                        script(
+                            src="https://unpkg.com/htmx-ext-sse@2.2.4/sse.js",
+                            defer=True,
+                        ),
+                        htmx_version="2.0.11",
+                    ),
+                    lang="en",
+                )
+
+
+            def to_event(element: BaseElement, name: str = "message") -> str:
+                lines = re.split(r"\r\n?|\n", element.to_html())
+                data = "".join(f"data: {line}\n" for line in lines)
+                return f"event: {name}\n{data}\n"
+
+
+            async def count() -> AsyncIterator[str]:
+                value = 0
+                while True:
+                    yield to_event(div(t"Count: {value}"))
+                    value += 1
+                    await asyncio.sleep(1)
+
+
+            @app.get("/events")
+            async def events() -> StreamingResponse:
+                return StreamingResponse(count(), media_type="text/event-stream")
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Save it as {Code('app.py')} and run {Code('uvicorn app:app')}. It needs "
+            t"only {Code('ludic[full]')}. Three parts are easy to miss:"
+        ),
+        List(
+            Item(
+                t"{b(t'Every line of the HTML needs its own {Code("data:")}')}. The "
+                t"browser ignores a line without it, so a part of the text is lost. "
+                t"An empty line ends the event, so a text from a user could start an "
+                t"event of its own. {Code('to_event')} prevents both."
+            ),
+            Item(
+                t"{b(t'Keep {Code('hx_swap="innerHTML"')}')}. {Code('HtmlPage')} sets "
+                t"the default swap to {Code('outerHTML')}. The first event would then "
+                t"replace the whole element that has {Code('sse_swap')}, and the next "
+                t"events would have no target."
+            ),
+            Item(
+                t"{b(t'Load the extension with {Code("defer")}')}. {Code('Body')} puts "
+                t"htmx at the end of the page, and the extension has to run after it."
+            ),
+        ),
+        Paragraph(
+            t"The package {
+                Link('sse-starlette', to='https://github.com/sysid/sse-starlette')
+            } can write the events for you: {
+                Code('from sse_starlette import EventSourceResponse, ServerSentEvent')
+            }. A handler can return its {Code('EventSourceResponse')} directly."
+        ),
+        Paragraph(
+            t"There is also a {
+                Link(
+                    'similar example on GitHub',
+                    to=f'{config.GITHUB_REPO_URL}/blob/main/examples/server_sent_events.py',
+                )
+            }."
         ),
         request=request,
         active_item="htmx",
