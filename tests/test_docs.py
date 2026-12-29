@@ -112,7 +112,7 @@ def test_fastapi_forms_work() -> None:
         blocks = [
             code
             for code in code_blocks(client, "/docs/integrations.md")
-            if "Parser[ContactAttrs]" in code
+            if "Parser[ContactAttrs]" in code and "django" not in code
         ]
     assert len(blocks) == 2
     for code in blocks:
