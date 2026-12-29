@@ -249,8 +249,8 @@ wheels = [
 
 [[package]]
 name = "ludic"
-version = "1.5.2.dev42+gc5546cd7b"
-source = { git = "https://github.com/getludic/ludic?rev=main#c5546cd7b2bde65f096adfc1d58d6cfea2e5d4b2" }
+version = "1.5.2.dev43+g031b0d1eb"
+source = { git = "https://github.com/getludic/ludic?rev=main#031b0d1ebe338ac143a04cb3c966bc126d4626f4" }
 dependencies = [
     { name = "typing-extensions" },
 ]

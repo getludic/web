@@ -106,6 +106,21 @@ def tables(request: Request) -> Page:
             "The square brackets are only for type checkers. They do not change how "
             "the table renders, and nothing checks the order at runtime."
         ),
+        H2("Wide Tables on Paper"),
+        Paragraph(
+            "On a screen, a wide table scrolls. On paper, the browser makes the page "
+            "smaller, so that the table fits. About 11 short columns fit on A4. For "
+            "more columns, print the page in landscape:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import style
+
+            Head(style({"@page": {"size": "landscape"}}), title="Report")
+            """,
+            language="python",
+        ),
         H2("Generating Table Rows"),
         Paragraph(
             t"The {Code('create_rows')} function can be used to generate rows in the "

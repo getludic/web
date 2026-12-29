@@ -115,6 +115,11 @@ def checks(request: Request) -> Page:
             div("News", class_="card")
 
             # Wrong
+            button("×", aria_labl="Close")
+            # Right
+            button("×", aria_label="Close")
+
+            # Wrong
             textarea(name="note", value="Ring twice")
             # Right
             textarea("Ring twice", name="note")
@@ -122,8 +127,9 @@ def checks(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"On HTML elements, it reports only names that look like a typo or come "
-            t"from another library, because new and custom attributes can be right. If "
+            t"On HTML elements, it reports names that look like a typo or come from "
+            t"another library, and every unknown name with {Code('aria_')}. Other "
+            t"names pass, because new and custom attributes can be right. If "
             t"a name is reported and you want it, pass it in {Code('attrs')}: "
             t"{Code('div(attrs={"hx-pst": "x"})')}."
         ),
