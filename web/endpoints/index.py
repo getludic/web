@@ -908,20 +908,21 @@ def index(request: Request) -> HomePage:
         HomeSection(
             TwoColumns(
                 Card(
-                    h3("Agent skills"),
+                    h3("Agent skill"),
                     p(
-                        "Two skills for coding agents: one on writing components, "
-                        "one on building web apps."
+                        "One skill for coding agents: writing components and "
+                        "building web apps."
                     ),
                     CodeBlock(
-                        "npx skills add https://github.com/getludic/ludic --skill '*'",
+                        "npx skills add https://github.com/getludic/ludic "
+                        "--skill ludic",
                         copy_button=True,
                         classes=["wrap"],
                     ),
                 ),
                 Card(
                     h3("Claude Code plugin"),
-                    p("Install both skills from the Ludic plugin marketplace."),
+                    p("Install the skill from the Ludic plugin marketplace."),
                     CodeBlock(
                         "/plugin marketplace add getludic/ludic\n"
                         "/plugin install ludic@ludic",

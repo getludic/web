@@ -108,7 +108,8 @@ def htmx(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"Text works too, for example {Code('hx_vals="js:{time: Date.now()}"')}."
+            t"Text works too, for example {Code('hx_vals="js:{time: Date.now()}"')}. "
+            t"It is code, so do not put a value of a user into it."
         ),
         H2("Setting up an HTMX-Enabled Page"),
         NumberedList(
@@ -250,25 +251,30 @@ def htmx(request: Request) -> Page:
         ),
         H2("Rendering JavaScript"),
         Paragraph(
-            t"In some cases, HTMX components require some JavaScript code. For that "
-            t"purpose, there is the {Code('ludic.types.JavaScript')} class:"
+            t"If a component needs JavaScript, write it in an event. Values belong in "
+            t"a t-string, which writes them as data:"
         ),
         CodeBlock(
             """
             from ludic.html import button, div, h2, table
-            from ludic.types import JavaScript
 
             from your_app.server import app
 
             @app.get("/data")
             def data() -> div:
+                name = "O'Hara"
                 return div(
                     h2("Data"),
                     table(...),
-                    button("Click Here", on_click=JavaScript("alert('test')")),
+                    button("Click Here", on_click=t"alert({name})"),
                 )
             """,
             language="python",
+        ),
+        Paragraph(
+            t"In an f-string, a value of a user could run as code. {
+                Link('Values in Code', to=request.url_path_for('docs:security'))
+            } has the rules, also for {Code('hx_on_click')} and htmx 4."
         ),
         H2("Server-Sent Events"),
         Paragraph(

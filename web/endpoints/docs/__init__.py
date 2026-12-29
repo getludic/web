@@ -10,6 +10,7 @@ from . import (
     index,
     integrations,
     performance,
+    security,
     styles,
     t_strings,
     themes,
@@ -23,6 +24,7 @@ router.add_route("/counter/{number:int}", index.Counter)
 router.add_route("/components", components.components)
 router.add_route("/getting-started", getting_started.getting_started)
 router.add_route("/t-strings", t_strings.t_strings)
+router.add_route("/security", security.security)
 router.add_route("/forms", forms.forms)
 router.add_route("/htmx", htmx.htmx)
 router.add_route("/htmx/example", htmx.htmx_example)

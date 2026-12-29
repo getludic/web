@@ -401,6 +401,16 @@ def integrations(request: Request) -> Page:
             t"variable as the last, you can directly return Ludic components in your "
             t"views, without wrapping them in the {Code('LudicResponse')} class.",
         ),
+        Paragraph(
+            t"{Code('LudicResponse("text")')} escapes the text like an element does. "
+            t"The values in a t-string are written for the {Code('content_type')} of "
+            t"the response, for example as data in {Code('text/javascript')}. {
+                Link(
+                    'Values in Code',
+                    to=f'{request.url_path_for("docs:security")}#responses',
+                )
+            } has an example."
+        ),
         H2("Jinja2 Templates", id="jinja2"),
         Paragraph(
             "You can try Ludic on one button or table row of an app that renders "

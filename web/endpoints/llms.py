@@ -49,6 +49,10 @@ RULES = (
     '`div(p(error) if error else None)`, `a("Home", href="/", aria_current="page" if '
     "active else None)`.",
     "Text children are escaped. Wrap only trusted HTML in `Safe`, never user input.",
+    "In JavaScript and CSS, put values into t-strings, never into f-strings: "
+    '`on_click=t"greet({name})"`, `script(t"show({data})")`. Pass the value itself, '
+    "without `json.dumps`, and mark only your own code from a variable as "
+    "`JavaScript(...)`.",
     "The HTTP methods of an `Endpoint` (`get`, `post`, `put`, ...) are "
     "classmethods that usually return `Self`; `render()` builds the HTML.",
     "Read form data with a handler parameter typed `Parser[SomeAttrs]` and call "
@@ -76,15 +80,10 @@ RESOURCES = (
         "with other libraries.",
     ),
     (
-        "Agent skill: ludic-components",
-        f"{config.GITHUB_REPO_URL}/blob/main/skills/ludic-components/SKILL.md",
-        "How to write components, use the catalog and check the code with mypy.",
-    ),
-    (
-        "Agent skill: ludic-web",
-        f"{config.GITHUB_REPO_URL}/blob/main/skills/ludic-web/SKILL.md",
-        "How to write endpoints, parse forms, return htmx responses and build safe "
-        "URLs.",
+        "Agent skill: ludic",
+        f"{config.GITHUB_REPO_URL}/blob/main/skills/ludic/SKILL.md",
+        "How to write components, use the catalog, write endpoints, parse forms, "
+        "return htmx responses and build safe URLs.",
     ),
     (
         "Examples on GitHub",

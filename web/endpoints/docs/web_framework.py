@@ -413,11 +413,19 @@ def web_framework(request: Request) -> Page:
             ),
             Item(
                 t"{b('A t-string')}, such as {Code('t"Hello {b(name)}"')}. Its text is "
-                t"escaped, also tags that you write in it, so use elements for them."
+                t"escaped, also tags that you write in it, so use elements for them. "
+                t"With the header {Code('{"Content-Type": "text/javascript"}')}, it is "
+                t"JavaScript and its values are data, see {
+                    Link(
+                        'Values in Code',
+                        to=f'{request.url_path_for("docs:security")}#responses',
+                    )
+                }."
             ),
             Item(
-                t"{b('Safe')} from {Code('ludic.types')}, which is finished HTML. "
-                t"Never put there what a user wrote."
+                t"{b('Safe')} from {Code('ludic.types')} and the result of "
+                t"{Code('to_html()')}, which are finished HTML. Never put in "
+                t"{Code('Safe')} what a user wrote. Any other text is a plain text."
             ),
             Item(
                 t"{b('A response')} of {
@@ -614,7 +622,8 @@ def web_framework(request: Request) -> Page:
         ),
         Paragraph(
             t"It converts the values like {Code('Parser')}, but it stops at the first "
-            t"error and does not read lists and files."
+            t"error and does not read lists and files. An identifier that the class "
+            t"does not have is an error too."
         ),
         H2("Error Handlers"),
         Paragraph(

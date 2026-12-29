@@ -697,7 +697,8 @@ def forms(request: Request) -> Page:
             Item(
                 t"{b('Many rows in one form')}: use {
                     Link('ListParser', to=f'{web_framework_url}#parsing-collections')
-                }. It stops at the first error and does not read lists and files."
+                }. It stops at the first error and does not read lists and files. "
+                t"It refuses an identifier that the class does not have."
             ),
             Item(
                 t"{b('Without types')}: a parameter {Code('data: FormData')} of the "

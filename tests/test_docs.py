@@ -7,6 +7,10 @@ import textwrap
 from html import unescape
 from typing import Any
 
+import pytest
+from ludic.code_checks import CodeWarning
+from ludic.types import JavaScript
+from ludic.web import LudicApp
 from starlette.testclient import TestClient
 
 from web.endpoints.demos.books import INDEX_CODE
@@ -100,6 +104,75 @@ def test_forms_page_works() -> None:
     assert "Red" in str(names["create_fields"](spec=names["ShirtAttrs"]))
     form = names["newsletter_form"]("ann", {"email": "Enter an email address."})
     assert "Enter an email address." in form.to_html()
+
+
+def run_example(code: str, names: dict[str, Any]) -> list[str]:
+    """Run the code and return the HTML of the elements that stand alone in it."""
+    results = []
+    for node in ast.parse(code).body:
+        if isinstance(node, ast.Expr):
+            source = compile(ast.Expression(node.value), "example", "eval")
+            results.append(eval(source, names).to_html())  # noqa: S307
+        else:
+            source = compile(ast.Module([node], []), "example", "exec")
+            exec(source, names)  # noqa: S102
+    return results
+
+
+def test_security_page_works() -> None:
+    names: dict[str, Any] = {"__name__": "security", "app": LudicApp()}
+    exec("from ludic.html import *", names)  # noqa: S102
+    names |= {"id": 1, "color": "red", "image": "/a.png", "url": "/profile"}
+    names |= {"scheme": "https", "host": "example.com", "question": "Delete it?"}
+
+    with TestClient(app) as client:
+        text = client.get("/docs/security.md").text
+        # Django is not installed here.
+        examples = [
+            code
+            for code in code_blocks(client, "/docs/security.md")
+            if "ludic.contrib.django" not in code
+        ]
+
+    # The page shows the result of the first example.
+    [result] = re.findall(r"^```html\n(.*?)^```$", text, re.DOTALL | re.MULTILINE)[:1]
+    assert "\n".join(run_example(examples[0], names)) == result.strip()
+
+    for code in examples[1:]:
+        run_example(code, names)
+
+    script = TestClient(names["app"]).get("/greet.js")
+    assert script.text == 'greet("O\\u0027Hara")'
+    assert script.headers["content-type"].startswith("text/javascript")
+
+    # A value of a user cannot run.
+    names |= {"name": "</script>');alert(1)//", "url": "javascript:alert(1)"}
+    with pytest.warns(CodeWarning, match="would run a script"):
+        link = run_example('a("Profile", href=url)', names)
+    assert link == ['<a href="unsafe:javascript:alert(1)">Profile</a>']
+    [code] = run_example('script(t"greet({name})")', names)
+    assert code.count("</script>") == 1
+
+
+def test_code_warnings_are_reported() -> None:
+    names: dict[str, Any] = {"JavaScript": JavaScript}
+    exec("import json\nfrom ludic.html import *", names)  # noqa: S102
+    names |= {"data": {"id": 1}, "is_open": False, "name": "Ann"}
+    with TestClient(app) as client:
+        [block] = [
+            code
+            for code in code_blocks(client, "/docs/checks.md")
+            if "json.dumps" in code
+        ]
+    parts = re.split(r"^# (Wrong|Right).*$", block, flags=re.MULTILINE)[1:]
+    pairs = list(zip(parts[::2], parts[1::2], strict=True))
+    assert len(pairs) == 10
+    for kind, code in pairs:
+        if kind == "Wrong":
+            with pytest.warns(CodeWarning):
+                run_example(code, names)
+        else:
+            run_example(code, names)
 
 
 def test_plain_elements_have_live_examples() -> None:

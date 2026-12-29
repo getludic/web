@@ -1036,8 +1036,13 @@ def components(request: Request) -> Page:
             Item(t"{Code('Attrs')} – base for attributes"),
             Item(t"{Code('Safe')} – marker for a safe string which is not escaped"),
             Item(
-                t"{Code('JavaScript')} – a marker for javascript, subclasses "
-                t"{Code('Safe')}"
+                t"{Code('JavaScript')} – a marker for {
+                    Link(
+                        'your own JavaScript code',
+                        to=f'{request.url_path_for("docs:security")}'
+                        '#mark-your-own-code',
+                    )
+                }, subclasses {Code('Safe')}"
             ),
         ),
         H3(t"{Code('ludic.styles')}"),

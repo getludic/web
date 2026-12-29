@@ -38,7 +38,7 @@ def comparison(request: Request) -> Page:
         Table(
             TableHead("Library", "How you write HTML", "Web framework", "Python"),
             TableRow(
-                "Ludic 1.5.3",
+                "Ludic 1.6.0",
                 "Python calls and t-strings",
                 "Any, with support for Starlette, FastAPI and Django",
                 "3.14+, or 3.12+ with Ludic 0.5.x",
@@ -264,8 +264,20 @@ def comparison(request: Request) -> Page:
             t"string is escaped. In Ludic too, but an element in an f-string is shown "
             t"as text, so sentences with elements need {
                 Link('a t-string', to=request.url_path_for('docs:t_strings'))
-            }. Escaping does not check addresses: Ludic, htpy and FastHTML all keep "
-            t"{Code('href="javascript:…"')}."
+            }."
+        ),
+        Paragraph(
+            t"Escaping does not check addresses, so htpy and FastHTML keep "
+            t"{Code('href="javascript:…"')}. Ludic writes {Code('unsafe:')} before "
+            t"it. In scripts, events and CSS, Ludic writes {
+                Link(
+                    'the values of a t-string as data',
+                    to=request.url_path_for('docs:security'),
+                )
+            }. Jinja2 and Django have filters for data in scripts, "
+            t"{Code('tojson')} and {Code('json_script')}, which work in any template "
+            t"and need no t-strings. We read about them and did not compare the "
+            t"results."
         ),
         H2("htmx"),
         Paragraph("Ludic, htpy and FastHTML write htmx attributes the same way:"),

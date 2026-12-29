@@ -164,6 +164,48 @@ def checks(request: Request) -> Page:
             t"called, and children of an element such as {Code('img')} that cannot "
             t"have any. {Code('JavaScript')} is in {Code('ludic.types')}."
         ),
+        H3("CodeWarning"),
+        Paragraph(
+            "A value looks like code, but Ludic writes it as data. Or it would run a "
+            "script and does not."
+        ),
+        CodeBlock(
+            """
+            # Wrong, the result of dumps is a text and not the data
+            script(t"show({json.dumps(data)})")
+            # Right
+            script(t"show({data})")
+
+            # Wrong, the text "false" counts as true
+            script(t"let open = {str(is_open).lower()}")
+            # Right
+            script(t"let open = {is_open}")
+
+            # Wrong, a text is a string and not the name of a function
+            handler = "greet"
+            script(t"{handler}({name})")
+            # Right, for a name that you wrote
+            handler = JavaScript("greet")
+            script(t"{handler}({name})")
+
+            # Wrong, the link does nothing
+            a("Back", href="javascript:history.back()")
+            # Right
+            button("Back", on_click="history.back()")
+
+            # Wrong, two properties in one value
+            div(style={"color": "red; margin: 0"})
+            # Right
+            div(style={"color": "red", "margin": "0"})
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Never mark a value of a user as {Code('JavaScript')} or {Code('Safe')} "
+            t"to silence it. {
+                Link('Values in Code', to=request.url_path_for('docs:security'))
+            } explains the rules."
+        ),
         H3("AccessibilityWarning"),
         Paragraph(
             "People who use a screen reader do not learn what to fill in, or they hear "

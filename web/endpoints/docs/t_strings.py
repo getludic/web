@@ -123,11 +123,13 @@ def t_strings(request: Request) -> Page:
             ),
         ),
         MessageInfo(
-            Title("What escaping does not do"),
+            Title("Scripts, styles and addresses"),
             Blank(
-                t"Escaping stops a value from creating tags. It does not check "
-                t"addresses, so a link to {Code('javascript:alert(1)')} stays as "
-                t"it is. Check the addresses that users give you yourself."
+                t"Escaping stops a value from creating tags. In JavaScript and CSS, "
+                t"Ludic writes a value of a t-string as data, and an address with "
+                t"{Code('javascript:')} does not run. {
+                    Link('Values in Code', to=request.url_path_for('docs:security'))
+                } says what is not covered."
             ),
         ),
         H2("t-strings in Attributes"),
@@ -146,7 +148,9 @@ def t_strings(request: Request) -> Page:
         ),
         Paragraph(
             t"Quotes and tags in the values are escaped. An f-string does the same "
-            t"job here, because an attribute cannot contain elements. Type checkers "
+            t"job here, because an attribute cannot contain elements. Only in "
+            t"attributes with code, such as {Code('on_click')}, always write a "
+            t"t-string: an f-string lets a value of a user run as code. Type checkers "
             t"accept only a string in {Code('style')}, in the list "
             t"{Code('classes')} and in attributes with a fixed set of values, such as "
             t"{Code('type')} of a button. "

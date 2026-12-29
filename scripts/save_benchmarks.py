@@ -6,7 +6,7 @@ same ``uv run ... python`` as the benchmarks, because it reads the versions of t
 libraries from there::
 
     uv run ... python path/to/web/scripts/save_benchmarks.py \
-        --ludic 1.5.0 run1.txt run2.txt run3.txt
+        --ludic 1.6.0 run1.txt run2.txt run3.txt
 
 It keeps the run with the lowest times and the largest difference between the runs.
 """

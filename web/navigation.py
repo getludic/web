@@ -83,6 +83,14 @@ SECTIONS: tuple[Section, ...] = (
                 "libraries.",
             ),
             PageInfo(
+                "security",
+                "Values in Code",
+                "Prevent XSS in HTML, JavaScript and CSS from Python",
+                "How to put user input into scripts, events, CSS, addresses and JSON "
+                "with t-strings, so that it cannot run as code, and what is not "
+                "covered.",
+            ),
+            PageInfo(
                 "styles",
                 "Styles",
                 "CSS for HTML components in Python",

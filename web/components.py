@@ -572,7 +572,7 @@ class SiteFooter(Component[NoChildren, SiteFooterAttrs]):
                     "For coding agents",
                     ("llms.txt", request.url_for("llms_txt").path),
                     ("llms-full.txt", request.url_for("llms_full_txt").path),
-                    ("Agent skills", f"{config.GITHUB_REPO_URL}/tree/main/skills"),
+                    ("Agent skill", f"{config.GITHUB_REPO_URL}/tree/main/skills/ludic"),
                     ("Context7", "https://context7.com/getludic/ludic"),
                 ),
                 classes=["footer-content"],
