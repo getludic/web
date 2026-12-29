@@ -287,9 +287,9 @@ def index(request: Request) -> Page:
         ),
         CodeBlock('uvx --python 3.14 --with "ludic[full]" mypy app.py'),
         Paragraph(
-            "This runs without the plugin. It reports a wrong value of an attribute "
-            "in an HTML element, but not an unknown or missing attribute of your own "
-            "component."
+            "This runs without the plugin. It checks the attributes of HTML elements "
+            "and the children, but not the attributes of your own components, so it "
+            "does not report an unknown or missing one there."
         ),
         Paragraph(
             t"{Link('pyright', to='https://microsoft.github.io/pyright/')}, which "
