@@ -301,7 +301,8 @@ def t_strings(request: Request) -> Page:
                     } 0.3.0"
                 ),
                 "Parses the HTML with a parser written in Rust, then inserts the "
-                "escaped values.",
+                "escaped values. A t-string inside of another one needs its "
+                "function html.",
                 "No",
             ),
             TableRow(
@@ -371,26 +372,38 @@ def t_strings(request: Request) -> Page:
                 "are no parentheses and commas."
             ),
             Item(
-                "In tdom, a list or an optional part can be directly inside of the "
-                "t-string. In Ludic, a list cannot."
+                t"An optional part is shorter in tdom: "
+                t"{Code('{is_admin and t"<b>Admin</b>"}')} shows nothing if it is "
+                t"false. In Ludic, that shows {Code('False')}, so you write "
+                t"{Code('{b("Admin") if is_admin else None}')}."
             ),
             Item(
-                "tdom and html-tstring report tags that do not match when the "
-                "template renders."
+                t"Attributes have the names from HTML, such as {Code('class')}, "
+                t"{Code('for')} and, in tdom, {Code('@click')}. Ludic needs "
+                t"{Code('class_')}, {Code('for_')} and {Code('attrs')}. tdom also "
+                t"turns classes on and off with a dictionary, "
+                t"{Code('{"active": is_active}')}, which Ludic cannot."
+            ),
+            Item(
+                "All three raise an error when the template renders and its tags do "
+                "not match."
             ),
             Item(
                 t"There is a tool for the tags too: {
                     Link('t-linter', to='https://github.com/koxudaxi/t-linter')
                 } finds mistakes such as a tag that is not closed, before you run "
                 t"the code. In an editor it can also check the arguments of tdom "
-                t"components, if you turn that on."
+                t"components, if you turn that on. We did not run it."
             ),
         ),
         H3("What Is Better in Ludic"),
         List(
             Item(
-                "Tags, attributes and components are Python, so the type checker sees "
-                "them. For mypy or ty, tags inside of a t-string are only text."
+                t"Tags, attributes and components are Python, so the type checker sees "
+                t"them. Tags inside of a t-string are only text for it. With tdom, "
+                t"mypy checks the arguments of a component if you call it, as in "
+                t"{Code('{Card(title="Ada")}')}, but not in a tag, as in "
+                t"{Code('<{Card} title="Ada" />')}."
             ),
             Item(
                 "You cannot forget to close a tag, and your editor can complete, "
@@ -406,6 +419,15 @@ def t_strings(request: Request) -> Page:
                     Link('catalog', to=request.url_path_for('catalog:index'))
                 } of components, typed htmx attributes and support for Starlette, "
                 t"FastAPI and Django."
+            ),
+            Item(
+                t"A value in an attribute with code, such as {Code('onclick')}, is "
+                t"only escaped by all three, so it can run as code. In a "
+                t"{Code('<script>')}, tdom does the same, and the other two do not "
+                t"accept a value. Ludic writes it as {
+                    Link('data', to=request.url_path_for('docs:security'))
+                }. In {Code('href')}, tdom keeps {Code('javascript:')}, and the "
+                t"other two raise an error."
             ),
         ),
         Paragraph(

@@ -66,13 +66,14 @@ def test_every_compared_library_is_in_the_charts_or_named() -> None:
     text = get_text(get_speed_section())
     shown = {bar.label for bar in get_table_bars()}
     for library in libraries:
-        assert library in shown or f"We have not measured {library}." in text
+        assert (library in shown) != (f"We have not measured {library}." in text)
 
 
 def test_text_names_every_faster_library_outside_of_the_charts() -> None:
     text = get_text(get_speed_section())
     [sentence] = re.findall(r"Not in the charts, but faster[^.]*\.", text)
-    for name in LABELS.keys() - {*COMPARED_LIBRARIES, "handwritten"}:
+    measured = BENCHMARKS.times_us["table"].keys()
+    for name in measured - {*COMPARED_LIBRARIES, "handwritten"}:
         faster = any(
             times[name] < times[COMPILED] for times in BENCHMARKS.times_us.values()
         )

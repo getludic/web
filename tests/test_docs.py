@@ -308,6 +308,20 @@ def test_quoted_messages_are_those_of_mypy(tmp_path: Path) -> None:
     assert reported == expected
 
 
+def test_ludic_differs_from_tdom_as_the_pages_say() -> None:
+    """The pages about t-strings and the comparison name these differences."""
+    names: dict[str, Any] = {"value": "');alert(1)//", "url": "javascript:x()"}
+    exec("from ludic.html import *", names)  # noqa: S102
+    assert run_example('p(t"{False and b("Admin")}")', names) == ["<p>False</p>"]
+    assert run_example('p(t"{b("Admin") if False else None}")', names) == ["<p></p>"]
+    [event] = run_example('b("x", on_click=t"greet({value})")', names)
+    [code] = run_example('script(t"greet({value})")', names)
+    assert "alert(1)" not in event + code
+    with pytest.warns(CodeWarning):
+        [link] = run_example('a("x", href=url)', names)
+    assert 'href="unsafe:javascript:x()"' in link
+
+
 def test_plain_elements_have_live_examples() -> None:
     with TestClient(app) as client:
         page = client.get("/catalog/plain-elements")

@@ -33,6 +33,25 @@ TEMPLATE = """
 """
 
 
+TDOM_COMPONENT = '''
+from string.templatelib import Template
+
+from tdom import html
+
+
+def Team(names: list[str], on_call: str | None = None) -> Template:
+    return t"""
+        <section>
+          <h2>Team</h2>
+          <ul>{[t"<li>{name}</li>" for name in names]}</ul>
+          {on_call and t"<p>On call: {on_call}</p>"}
+        </section>
+    """
+
+
+html(Team(["Ada", "Bob"], on_call="Ada"))
+'''
+
 NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 
 # The measured libraries that are not in the charts.
@@ -89,6 +108,7 @@ def comparison(request: Request) -> Page:
         BENCHMARKS.ratio(case, "jinja2", COMPILED) for case in BENCHMARKS.times_us
     ]
     fragment = max(BENCHMARKS.times_us["fragment"][name] for name in COMPARED_LIBRARIES)
+    not_measured = "" if "tdom" in COMPARED_LIBRARIES else "We have not measured tdom. "
     # The next hundredth of a millisecond.
     fragment_limit = f"{(fragment // 10 + 1) / 100:g} ms"
 
@@ -151,8 +171,7 @@ def comparison(request: Request) -> Page:
         ),
         Paragraph(
             "These are the newest versions on 28 December 2026. We ran the examples "
-            "with them, except for htpy 26.12.0 and FastHTML 0.15.13. We did not run "
-            "tdom."
+            "with them, except for htpy 26.12.0 and FastHTML 0.15.13."
         ),
         H2("Speed"),
         Paragraph(
@@ -184,16 +203,16 @@ def comparison(request: Request) -> Page:
         ),
         Paragraph(
             t"Not in the charts, but faster than Ludic with {Code('compiled')}: "
-            t"{get_faster_libraries()} of the {pages} pages. We have not measured "
-            t"tdom. See {Link('all results', to=performance_url)} and {
+            t"{get_faster_libraries()} of the {pages} pages. {not_measured}See "
+            t"{Link('all results', to=performance_url)} and {
                 Link('how we measured', to=f'{performance_url}#how-we-measured')
             }."
         ),
         H2("The Same Component"),
         Paragraph(
             "A list of names, and a line that is there only if somebody is on call. "
-            "All of the versions that we ran escape the names and leave out the last "
-            "line when it is empty. For tdom, there are examples from its README."
+            "All of the versions escape the names and leave out the last line when it "
+            "is empty."
         ),
         H3("Ludic"),
         CodeBlock(
@@ -244,28 +263,10 @@ def comparison(request: Request) -> Page:
         Paragraph("The same file works in both:"),
         CodeBlock(TEMPLATE, language="html"),
         H3("tdom"),
+        CodeBlock(TDOM_COMPONENT, language="python"),
         Paragraph(
-            t"We did not run tdom. These two examples, a loop and an optional part, "
-            t"are from {
-                Link('its README', to='https://github.com/t-strings/tdom#readme')
-            }, word for word:"
-        ),
-        CodeBlock(
-            """
-            fruits = ["Apple", "Banana", "Cherry"]
-            fruit_list = html(t"<ul>{[t'<li>{fruit}</li>' for fruit in fruits]}</ul>")
-            assert fruit_list == "<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>"
-            """,
-            language="python",
-        ),
-        CodeBlock(
-            """
-            show_warning = False
-            warning = t'<div class="alert">Warning message</div>'
-            page = html(t"<main>{show_warning and warning}</main>")
-            assert page == "<main></main>"
-            """,
-            language="python",
+            t"In another template, the component can also be a tag: "
+            t"{Code('<{Team} names={names} />')}."
         ),
         H2("What a Type Checker Reports"),
         Paragraph(
@@ -331,12 +332,14 @@ def comparison(request: Request) -> Page:
             ),
             Item(
                 t"{b('tdom')} gets one t-string, in which the tags are only text for a "
-                t"type checker. tdom itself raises an error for tags that do not "
-                t"match and for missing arguments of a component, when the template "
+                t"type checker. mypy checks the arguments of a component if you call "
+                t"it, as in {Code('{Team(names)}')}, but not in a tag. tdom itself "
+                t"raises an error for tags that do not match and for missing and "
+                t"unknown arguments, but not for wrong types, when the template "
                 t"renders. {
                     Link('t-linter', to='https://github.com/koxudaxi/t-linter')
                 } finds broken tags before that. In an editor it can also check the "
-                t"arguments of tdom components, if you turn that on."
+                t"arguments of tdom components, if you turn that on. We did not run it."
             ),
         ),
         H2("Escaping"),
@@ -358,7 +361,11 @@ def comparison(request: Request) -> Page:
                 "By default",
                 Blank(t"{Code('NotStr(…)')}, {Code('Safe(…)')}"),
             ),
-            TableRow("tdom", "By default", Code("Markup(…)")),
+            TableRow(
+                "tdom",
+                "By default",
+                Blank(t"{Code('Markup(…)')}, {Code('{value:safe}')}"),
+            ),
         ),
         Paragraph(
             t"In htpy and FastHTML, an f-string with text is safe, because the whole "
@@ -368,17 +375,17 @@ def comparison(request: Request) -> Page:
             }."
         ),
         Paragraph(
-            t"Escaping does not check addresses, so htpy and FastHTML keep "
+            t"Escaping does not check addresses, so htpy, FastHTML and tdom keep "
             t"{Code('href="javascript:…"')}. Ludic writes {Code('unsafe:')} before "
             t"it. In scripts, events and CSS, Ludic writes {
                 Link(
                     'the values of a t-string as data',
                     to=request.url_path_for('docs:security'),
                 )
-            }. Jinja2 and Django have filters for data in scripts, "
-            t"{Code('tojson')} and {Code('json_script')}, which work in any template "
-            t"and need no t-strings. We read about them and did not compare the "
-            t"results."
+            }. In tdom, a value can run as code there. Jinja2 and Django have "
+            t"filters for data in scripts, {Code('tojson')} and "
+            t"{Code('json_script')}, which work in any template and need no "
+            t"t-strings. We read about them and did not compare the results."
         ),
         H2("htmx"),
         Paragraph("Ludic, htpy and FastHTML write htmx attributes the same way:"),
@@ -430,9 +437,9 @@ def comparison(request: Request) -> Page:
                 t"routes, HTML and htmx, with little code."
             ),
             Item(
-                t"{b('tdom')}: you want to write real HTML with t-strings, and it is "
-                t"fine for you that its authors call it pre-alpha and may change it "
-                t"without a warning."
+                t"{b('tdom')}: you want to write real HTML with t-strings, or paste "
+                t"HTML that you already have, and it is fine for you that its authors "
+                t"call it pre-alpha and may change it without a warning."
             ),
             Item(
                 t"{b('Ludic')}: you use mypy and want it to check attributes and "

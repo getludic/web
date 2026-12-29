@@ -33,6 +33,7 @@ PACKAGES = {
     "simple_html": "simple-html",
     "htpy": "htpy",
     "fasthtml": "python-fasthtml",
+    "tdom": "tdom",
 }
 
 type Times = dict[str, dict[str, float]]

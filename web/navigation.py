@@ -144,7 +144,7 @@ SECTIONS: tuple[Section, ...] = (
                 "Performance",
                 "Benchmark of HTML rendering in Python",
                 "Measured times of Ludic, Jinja2, MiniJinja, Django templates, htpy, "
-                "FastHTML and simple-html, also where Ludic is slower than Jinja2.",
+                "FastHTML and others, also where Ludic is slower than Jinja2.",
             ),
             PageInfo(
                 "comparison",

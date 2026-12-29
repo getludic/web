@@ -20,7 +20,9 @@ from web.server import app
 def test_data_has_every_library_in_every_case() -> None:
     assert BENCHMARKS.times_us.keys() == {"table", *CASES}
     for case, times in BENCHMARKS.times_us.items():
-        assert times.keys() == LABELS.keys(), case
+        # The benchmarks have tdom only since Ludic 1.6.
+        assert times.keys() | {"tdom"} == LABELS.keys(), case
+        assert ("tdom" in times) == ("tdom" in BENCHMARKS.versions), case
         assert min(times.values()) > 0
 
 
