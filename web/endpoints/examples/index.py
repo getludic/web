@@ -212,11 +212,6 @@ async def index(request: Request) -> Page:
                 Link("This website", to=config.GITHUB_REPO_WEB_URL),
                 ", a whole project with pages, a theme, a search and tests.",
             ),
-            Item(
-                Link("Ludic Slides", to="https://github.com/getludic/ludic-slides"),
-                ", a small project that makes an HTML file with slides. It was "
-                "written for Ludic 0.5, so it has f-strings instead of t-strings.",
-            ),
         ),
         request=request,
         active_item="examples:index",

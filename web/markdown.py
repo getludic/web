@@ -79,7 +79,9 @@ def list_items(node: BaseElement, ordered: bool) -> str:
     number = 1
     for child in node.children:
         if not isinstance(child, Item | li):
-            continue
+            if not isinstance(node, List | NumberedList):
+                continue
+            child = Item(child)  # The components do the same
         marker = f"{number}. " if ordered else "- "
         number += 1
         inline_parts = []
