@@ -6,11 +6,13 @@ from ludic.catalog.buttons import ButtonLink
 from ludic.catalog.forms import InputField
 from ludic.catalog.headers import H1, H2
 from ludic.catalog.layouts import Box, Cluster
+from ludic.catalog.lists import Item, List
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
 from ludic.html import style
 from ludic.types import NoChildren
 from ludic.web import Request
 
+from web import config
 from web.pages import Page
 
 
@@ -196,6 +198,25 @@ async def index(request: Request) -> Page:
                     )
             """,
             language="python",
+        ),
+        H2("Source Code"),
+        List(
+            Item(
+                Link(
+                    "All examples",
+                    to=f"{config.GITHUB_REPO_URL}/tree/main/examples/",
+                ),
+                ", with a guide on how to run them.",
+            ),
+            Item(
+                Link("This website", to=config.GITHUB_REPO_WEB_URL),
+                ", a whole project with pages, a theme, a search and tests.",
+            ),
+            Item(
+                Link("Ludic Slides", to="https://github.com/getludic/ludic-slides"),
+                ", a small project that makes an HTML file with slides. It was "
+                "written for Ludic 0.5, so it has f-strings instead of t-strings.",
+            ),
         ),
         request=request,
         active_item="examples:index",
