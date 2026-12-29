@@ -7,6 +7,9 @@ import textwrap
 from html import unescape
 from typing import Any
 
+from fastapi import Depends, FastAPI
+from ludic.contrib.fastapi import LudicRoute
+from ludic.html import p
 from starlette.testclient import TestClient
 
 from web.navigation import SECTIONS, markdown_path
@@ -99,6 +102,32 @@ def test_forms_page_works() -> None:
     assert "Red" in str(names["create_fields"](spec=names["ShirtAttrs"]))
     form = names["newsletter_form"]("ann", {"email": "Enter an email address."})
     assert "Enter an email address." in form.to_html()
+
+
+def test_fastapi_forms_work() -> None:
+    api = FastAPI()
+    api.router.route_class = LudicRoute
+    names: dict[str, Any] = {"__name__": "api", "app": api}
+    with TestClient(app) as client:
+        blocks = [
+            code
+            for code in code_blocks(client, "/docs/integrations.md")
+            if "Parser[ContactAttrs]" in code
+        ]
+    assert len(blocks) == 2
+    for code in blocks:
+        exec(code, names)  # noqa: S102
+
+    def show(contact: Any = Depends(names["get_contact"])) -> p:
+        return p(contact["name"])
+
+    api.post("/dependency")(show)
+    contacts = TestClient(api, follow_redirects=False)
+    right = {"name": "Ann", "age": "30"}
+    assert contacts.post("/contacts", data=right).status_code == 303
+    assert contacts.post("/dependency", data=right).text == "<p>Ann</p>"
+    wrong = contacts.post("/contacts", data={"name": "Ann", "age": "x"})
+    assert "Enter a whole number." in wrong.text
 
 
 def test_plain_elements_have_live_examples() -> None:

@@ -87,6 +87,17 @@ def checks(request: Request) -> Page:
             """,
             language="toml",
         ),
+        Paragraph("All of them are in the same module, so you can turn off only one:"),
+        CodeBlock(
+            """
+            [tool.pytest.ini_options]
+            filterwarnings = [
+                "error::ludic.checks.LudicWarning",
+                "ignore::ludic.checks.ChildWarning",
+            ]
+            """,
+            language="toml",
+        ),
         Paragraph(
             t"To turn off the checks themselves, which also saves their time, add this "
             t"to {Code('conftest.py')}:"
