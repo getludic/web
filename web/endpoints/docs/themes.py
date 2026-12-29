@@ -169,7 +169,10 @@ def themes(request: Request) -> Page:
             TableHead("Field", "What it changes"),
             TableRow(
                 Code("measure"),
-                span(t"The maximum width of text, {Code('70ch')} by default."),
+                span(
+                    t"The maximum width of text, fields and forms, {Code('70ch')} by "
+                    t"default."
+                ),
             ),
             TableRow(
                 Code("line_height"),

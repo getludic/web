@@ -59,8 +59,10 @@ def plain_elements(request: Request) -> Page:
         Paragraph(
             "The colors, fonts and sizes come from the theme, so plain elements look "
             "like the components of the catalog and fit next to them. There is a space "
-            "between the elements and around the page. On a phone, a wide table "
-            "scrolls and the page does not."
+            "between the elements and around the page. In a large window, texts, "
+            "fields and forms stay easy to read, a table is as wide as its content "
+            "needs, and a section fills its parent. On a phone, a wide table scrolls "
+            "and the page does not."
         ),
         H2("Forms"),
         Paragraph(

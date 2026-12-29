@@ -360,6 +360,12 @@ def htmx(request: Request) -> Page:
             ),
         ),
         Paragraph(
+            t"This stream never ends. If yours does, the browser connects again and "
+            t"starts it from the beginning. To prevent it, add "
+            t"{Code('sse_close="done"')} next to {Code('sse_connect')} and send a last "
+            t"event with this name: {Code('to_event(div(), "done")')}."
+        ),
+        Paragraph(
             t"The package {
                 Link('sse-starlette', to='https://github.com/sysid/sse-starlette')
             } can write the events for you: {
