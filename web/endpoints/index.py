@@ -21,8 +21,10 @@ from web.benchmarks import (
 )
 from web.charts import Bar, BarChart
 from web.components import Quote
+from web.endpoints.demos.books import INDEX_CODE
 from web.endpoints.docs.index import Counter
 from web.pages import HomePage
+from web.plain_elements import ExampleFrame
 from web.themes import INK, LEAF, field_color
 
 app = LudicApp(debug=config.DEBUG)
@@ -605,6 +607,56 @@ class TwoColumns(Component[AnyChildren, Attrs]):
         return div(*self.children)
 
 
+class AppPreview(Component[AnyChildren, Attrs]):
+    """The code of an app next to its page, which looks like a window."""
+
+    classes = ["app-preview"]
+    styles = style.use(
+        lambda theme: {
+            ".app-preview": {
+                "display": "grid",
+                "grid-template-columns": "minmax(0, 1.35fr) minmax(0, 1fr)",
+                "gap": theme.sizes.m,
+            },
+            ".app-preview .window": {
+                "display": "grid",
+                "grid-template-rows": "auto 1fr",
+                "overflow": "hidden",
+                "border": f"{theme.borders.thin} solid {theme.colors.light.darken(1)}",
+                "border-radius": theme.rounding.normal,
+            },
+            ".app-preview .address": {
+                "padding": f"{theme.sizes.xs} {theme.sizes.m}",
+                "background-color": theme.colors.light,
+                "color": theme.colors.dark,
+                "font-family": theme.fonts.monospace,
+                "font-size": theme.fonts.size * 0.8,
+            },
+            ".app-preview .example-frame": {
+                "border": "0",
+                "border-radius": "0",
+            },
+            ".app-preview iframe": {
+                # The height of the page, so that nothing moves when it loads.
+                "block-size": "34rem",
+                "min-block-size": "100%",
+            },
+            ".app-preview + p": {
+                "margin-block-start": theme.sizes.l,
+            },
+            "@media (max-width: 60rem)": {
+                ".app-preview": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
+            },
+        }
+    )
+
+    @override
+    def render(self) -> div:
+        return div(*self.children)
+
+
 class DemoPanel(Component[AnyChildren, Attrs]):
     classes = ["demo-panel"]
     styles = style.use(
@@ -767,6 +819,35 @@ def index(request: Request) -> HomePage:
                     classes=["hero-output"],
                 ),
                 classes=["hero-demo"],
+            ),
+        ),
+        HomeSection(
+            AppPreview(
+                CodeBlock(
+                    INDEX_CODE, language="python", label="app.py", copy_button=True
+                ),
+                div(
+                    div("127.0.0.1:8000", classes=["address"]),
+                    ExampleFrame(
+                        src=request.url_path_for("books_frame"),
+                        title="The page that the code returns",
+                    ),
+                    classes=["window"],
+                ),
+            ),
+            p(
+                t"Add a book. htmx sends the form, and the row from the server goes to "
+                t"the end of the table. This page does not store it. {
+                    Link(
+                        'See the whole app',
+                        to=f'{config.GITHUB_REPO_URL}#try-it',
+                    )
+                }, which is one short file."
+            ),
+            title="A finished page in plain Python",
+            lead=(
+                "There is no template, and no CSS or JavaScript of your own. Plain "
+                "HTML elements look like this as soon as they are in a page."
             ),
         ),
         HomeSection(

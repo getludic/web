@@ -9,6 +9,7 @@ from typing import Any
 
 from starlette.testclient import TestClient
 
+from web.endpoints.demos.books import INDEX_CODE
 from web.navigation import SECTIONS, markdown_path
 from web.plain_elements import EXAMPLES
 from web.server import app
@@ -121,3 +122,26 @@ def test_plain_elements_have_live_examples() -> None:
                 assert "Nunito" not in css
         assert "#6d28d9" in client.get("/frames/styles.css?theme=brand").text
         assert client.get("/frames/unknown").status_code == 404
+
+
+def test_homepage_shows_an_app_with_its_page() -> None:
+    with TestClient(app) as client:
+        home = client.get("/")
+        [src] = re.findall(r'<iframe src="([^"]+)"', home.text)
+        frame = client.get(src)
+        assert frame.headers["x-frame-options"] == "SAMEORIGIN"
+        assert "<td>Dracula</td>" in frame.text
+        # The policy of the site allows scripts only from the site.
+        assert 'src="/static/htmx/' in frame.text
+        assert "unpkg.com" not in frame.text
+
+        [url] = re.findall(r'hx-post="([^"]+)"', frame.text)
+        # The CDN passes on POST only to some paths.
+        assert url.startswith("/demos/")
+        row = client.post(url, data={"title": "<Ulysses>", "year": "1922"})
+        assert row.text == "<tr><td>&lt;Ulysses&gt;</td><td>1922</td></tr>"
+        assert client.post(url, data={"title": "Emma", "year": "x"}).status_code == 400
+
+        # Nothing is stored.
+        assert client.get(src).text == frame.text
+        assert 'hx_post="/books"' in INDEX_CODE

@@ -1,5 +1,6 @@
 from ludic.web.routing import Mount, Router
 
+from . import books
 from . import bulk_update as bu
 from . import cascading_selects as cs
 from . import click_to_edit as ce
@@ -15,6 +16,7 @@ from . import progress_bar as pb
 
 router = Router(
     routes=[
+        Mount("/books/", books.app, name="books"),
         Mount("/bulk-update/", bu.app, name="bulk_update"),
         Mount("/cascading-selects/", cs.app, name="cascading_selects"),
         Mount("/click-to-edit/", ce.app, name="click_to_edit"),
