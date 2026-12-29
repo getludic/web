@@ -109,8 +109,8 @@ def tables(request: Request) -> Page:
         H2("Wide Tables on Paper"),
         Paragraph(
             "On a screen, a wide table scrolls. On paper, the browser makes the page "
-            "smaller, so that the table fits. About 11 short columns fit on A4. For "
-            "more columns, print the page in landscape:"
+            "smaller, so that all columns are printed. For more than about 11 "
+            "columns, print the page in landscape:"
         ),
         CodeBlock(
             """
