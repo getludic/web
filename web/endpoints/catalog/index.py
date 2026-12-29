@@ -10,6 +10,7 @@ from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
 from ludic.html import b, i
 from ludic.web import Request
 
+from web import config
 from web.pages import Page
 
 UTILITIES = (
@@ -34,7 +35,12 @@ def index(request: Request) -> Page:
             t"The {Code('ludic.catalog')} module is a collection of components "
             t"designed to help build applications using the Ludic framework. It "
             t"serves as both a resource for building new web applications and also "
-            t"as a showcase of ways to implement components."
+            t"as a showcase of ways to implement components. You can read {
+                Link(
+                    'the source of all of them',
+                    to=f'{config.GITHUB_REPO_URL}/tree/main/ludic/catalog',
+                )
+            }."
         ),
         Paragraph(
             t"Each item in the catalog is a reusable component that generates HTML "

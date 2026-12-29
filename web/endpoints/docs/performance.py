@@ -223,7 +223,8 @@ def performance(request: Request) -> Page:
         Paragraph(
             t"You get a warning with the reasons if nothing in the function could be "
             t"compiled. {Code('PersonRow.__skipped__')} lists the elements that were "
-            t"left out."
+            t"left out. These are elements with {Code('**attrs')}, for example. "
+            t"Nothing is compiled if the source of the function is not available."
         ),
         H2("How We Measured"),
         List(

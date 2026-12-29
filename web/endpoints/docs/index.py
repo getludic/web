@@ -282,6 +282,16 @@ def index(request: Request) -> Page:
             "every t-string as an error."
         ),
         Paragraph(
+            t"To check one file without a project, use "
+            t"{Link('uv', to='https://docs.astral.sh/uv/')}:"
+        ),
+        CodeBlock('uvx --python 3.14 --with "ludic[full]" mypy app.py'),
+        Paragraph(
+            "This runs without the plugin. It checks the attributes of HTML elements "
+            "and the children, but not the attributes of your own components, so it "
+            "does not report an unknown or missing one there."
+        ),
+        Paragraph(
             t"{Link('pyright', to='https://microsoft.github.io/pyright/')}, which "
             t"also powers Pylance in VS Code, and "
             t"{Link('ty', to='https://docs.astral.sh/ty/')} work without "
