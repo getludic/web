@@ -207,6 +207,8 @@ def integrations(request: Request) -> Page:
             t"{Code('functools.partial')}."
         ),
         H3("Forms"),
+        Paragraph("Forms need one more package:"),
+        CodeBlock("pip install python-multipart", language="sh"),
         Paragraph(
             t"A handler takes a {Code('Parser')} or a {Code('ListParser')}, as in a "
             t"{Code('LudicApp')}. {
@@ -426,6 +428,10 @@ def integrations(request: Request) -> Page:
             } has an example."
         ),
         H3("Forms", id="django-forms"),
+        Paragraph(
+            t"The parser is a part of {Code('ludic.web')}, which needs Starlette:"
+        ),
+        CodeBlock('pip install "ludic[django,starlette]"', language="sh"),
         Paragraph(
             t"Give {Code('request.POST')} to a {Code('Parser')}. {
                 Link('Forms', to=request.url_path_for('docs:forms'))
