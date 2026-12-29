@@ -287,6 +287,23 @@ def checks(request: Request) -> Page:
             """,
             language="python",
         ),
+        Paragraph(
+            "A wrong text from a user is not a mistake in your code. You can pass it "
+            "to the field again together with its error, and there is no warning:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.forms import InputField
+
+            input(type="number", name="size", value="1,5", aria_invalid="true")
+            InputField(type="number", name="size", value="1,5", error="Enter a number.")
+            """,
+            language="python",
+        ),
+        Paragraph(
+            "The browser still shows an empty field, so the error should say what to "
+            "enter."
+        ),
         H3("MissingFieldWarning"),
         Paragraph(
             t"{Code('create_fields')} made no field, because the value of the object "

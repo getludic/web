@@ -415,6 +415,71 @@ def integrations(request: Request) -> Page:
             t"variable as the last, you can directly return Ludic components in your "
             t"views, without wrapping them in the {Code('LudicResponse')} class.",
         ),
+        H3("Forms", id="django-forms"),
+        Paragraph(
+            t"Give {Code('request.POST')} to a {Code('Parser')}. {
+                Link('Forms', to=request.url_path_for('docs:forms'))
+            } describes the types, the messages and the fields. The view shows the "
+            t"empty form, and shows it again with the messages if something is wrong:"
+        ),
+        CodeBlock(
+            """
+            from typing import Annotated
+
+            from django.http import HttpRequest, HttpResponse
+            from django.middleware.csrf import get_token
+            from django.shortcuts import redirect
+            from ludic.attrs import Attrs
+            from ludic.catalog.buttons import ButtonPrimary
+            from ludic.catalog.forms import FieldMeta, Form, create_fields
+            from ludic.catalog.pages import Body, Head, HtmlPage
+            from ludic.contrib.django import LudicResponse
+            from ludic.html import input
+            from ludic.web.parsers import Parser, ValidationError
+
+
+            class ContactAttrs(Attrs):
+                name: Annotated[str, FieldMeta()]
+                age: Annotated[int, FieldMeta(type="number")]
+
+
+            def create_contact(request: HttpRequest) -> HttpResponse:
+                data = Parser[ContactAttrs](request.POST)
+                errors: dict[str, str] = {}
+
+                if request.method == "POST":
+                    try:
+                        contact = data.validate()
+                    except ValidationError as error:
+                        errors = error.errors
+                    else:
+                        ...  # save the contact
+                        return redirect("/")
+
+                token = input(
+                    type="hidden", name="csrfmiddlewaretoken", value=get_token(request)
+                )
+                fields = create_fields(data.form_data, spec=ContactAttrs, errors=errors)
+                return LudicResponse(
+                    HtmlPage(
+                        Head(title="New Contact"),
+                        Body(Form(token, *fields, ButtonPrimary("Save"), method="post")),
+                        lang="en",
+                    )
+                )
+            """,  # noqa: E501
+            language="python",
+        ),
+        List(
+            Item(
+                t"The form needs the hidden field with the token. Without it, Django "
+                t"answers with the status 403."
+            ),
+            Item(
+                t"Files are only in {Code('request.FILES')}, which {Code('Parser')} "
+                t"does not read."
+            ),
+        ),
         H2("Jinja2 Templates", id="jinja2"),
         Paragraph(
             "You can try Ludic on one button or table row of an app that renders "
