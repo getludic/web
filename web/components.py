@@ -234,9 +234,6 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                 "list-style": "none",
                 "padding": "0",
             },
-            ".site-header nav.site-nav li + li": {
-                "margin-block-start": "0",
-            },
             ".site-header nav.site-nav a": {
                 "display": "inline-block",
                 "padding": f"{theme.sizes.xxxxs} {theme.sizes.xs}",
@@ -448,9 +445,6 @@ class PageActions(Component[NoChildren, PageActionsAttrs]):
                 "gap": f"{theme.sizes.xxxs} {theme.sizes.m}",
                 "padding": "0",
                 "list-style": "none",
-            },
-            "ul.page-actions li + li": {
-                "margin-block-start": "0",
             },
             "ul.page-actions a": {
                 "color": theme.colors.dark.lighten(1),

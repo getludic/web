@@ -16,6 +16,7 @@ from web.plain_elements import (
     form_example,
     get_source,
     menu_example,
+    search_example,
     text_example,
     whole_page,
 )
@@ -69,6 +70,12 @@ def plain_elements(request: Request) -> Page:
         ),
         CodeBlock(get_source(form_example), language="python"),
         example("form"),
+        Paragraph(
+            t"One {Code('input')} or {Code('select')} without a label and a button "
+            t"after it are a row. Give the field a name for screen readers:"
+        ),
+        CodeBlock(get_source(search_example), language="python"),
+        example("search"),
         H2("Menus"),
         Paragraph(
             t"A {Code('nav')} with a list is a row of links. The items wrap when the "
@@ -107,9 +114,12 @@ def plain_elements(request: Request) -> Page:
         example("theme"),
         H2("Your Own CSS"),
         Paragraph(
-            t"Every rule of yours wins over the look of plain elements, also a short "
-            t"one such as {Code('table')}. See {Link('Styles', to=styles_url)} for the "
-            t"ways to write CSS, and {
+            t"Your rules win over the look of plain elements, also a short one such as "
+            t"{Code('table')}. Only rules in a cascade layer ({Code('@layer')}) do "
+            t"not. Where you use {Code('display: flex')} or {Code('grid')}, there is "
+            t"only your {Code('gap')} between the elements. See {
+                Link('Styles', to=styles_url)
+            } for the ways to write CSS, and {
                 Link('how to turn the look off', to=f'{styles_url}#turn-it-off')
             }."
         ),
@@ -117,9 +127,10 @@ def plain_elements(request: Request) -> Page:
             Title("Elements with your own class"),
             Blank(
                 t"An element with a class of your own is a component for Ludic. The "
-                t"elements inside keep their look, but only paragraphs get a space "
-                t"between them. Set the other spaces in the styles of your component, "
-                t"or put a {Code('Stack')} in it."
+                t"elements inside keep their look, but only paragraphs and the fields "
+                t"of a plain {Code('form')} or {Code('fieldset')} get a space between "
+                t"them. Set the other spaces in the styles of your component, or put a "
+                t"{Code('Stack')} in it."
             ),
         ),
         H2("Plain Element or Component?"),

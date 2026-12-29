@@ -308,7 +308,6 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
                 },
             },
             ".home-section .section-header .lead": {
-                "margin": "0",
                 "color": theme.colors.dark.lighten(1),
                 "font-size": theme.fonts.size * 1.1,
             },
@@ -533,7 +532,6 @@ class TypeErrors(Component[NoChildren, TypeErrorsAttrs]):
             },
             ".type-errors p": {
                 "font-family": theme.fonts.monospace,
-                "margin": "0",
                 "max-inline-size": "none",
             },
             ".type-errors .error": {

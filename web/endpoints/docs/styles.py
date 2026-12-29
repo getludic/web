@@ -26,8 +26,9 @@ def styles(request: Request) -> Page:
         ),
         Paragraph(
             t"To change the colors, fonts and sizes of everything at once, change the "
-            t"{Link('theme', to=themes_url)}. Write CSS for the rest. Every rule of "
-            t"yours wins over the look of plain elements."
+            t"{Link('theme', to=themes_url)}. Write CSS for the rest. Your rules win "
+            t"over the look of plain elements, except for rules in a cascade layer "
+            t"({Code('@layer')})."
         ),
         H3("Turn It Off"),
         Paragraph(
@@ -47,6 +48,56 @@ def styles(request: Request) -> Page:
             set_default_theme(LightTheme(style_plain_elements=False))
             """,
             language="python",
+        ),
+        H3("Flex and Grid"),
+        Paragraph(
+            t"Plain elements have a space between them. Where you use "
+            t"{Code('display: flex')} or {Code('grid')}, there is only your "
+            t"{Code('gap')}:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import style
+
+            Head(style({".toolbar": {"display": "flex", "gap": "1rem"}}))
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"This works for the styles of components, for {Code('style(...)')} in "
+            t"{Code('Head')}, for the attribute {Code('style')}, and for classes with "
+            t"{Code('flex')} or {Code('grid')} in the name. Ludic cannot see into a "
+            t"CSS file, so take the space away there yourself:"
+        ),
+        CodeBlock(
+            """
+            .toolbar { display: flex; gap: 1rem; }
+            .toolbar > * { margin: 0; }
+            """,
+            language="css",
+        ),
+        H3("With Tailwind CSS"),
+        Paragraph("Tailwind 4 needs a page without the styles of Ludic:"),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import script
+
+            Head(
+                script(src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"),
+                load_styles=False,
+            )
+            """,
+            language="python",
+        ),
+        Paragraph(
+            "Tailwind 4 puts its rules into cascade layers, and CSS outside of a layer "
+            "always wins over them. With the styles of Ludic on the page, many classes "
+            "for colors, sizes and spaces do nothing. Without them, the components of "
+            "the catalog have no look, so write the page with plain elements and "
+            "classes. Tailwind 3 has no such layers and works together with the styles "
+            "of Ludic."
         ),
         H2("CSS Styling"),
         Paragraph("There are three ways to add CSS to elements and components:"),
@@ -447,7 +498,7 @@ def styles(request: Request) -> Page:
             """,
             language="python",
         ),
-        Paragraph(t"A function gets the default {Link('theme', to=themes_url)}:"),
+        Paragraph(t"A function gets the {Link('theme', to=themes_url)} of the page:"),
         CodeBlock(
             """style(lambda theme: {"a": {"color": theme.colors.primary}})""",
             language="python",

@@ -124,6 +124,13 @@ def form_example() -> form:
     )
 
 
+def search_example() -> form:
+    return form(
+        input(type="search", name="q", aria_label="Search the orders"),
+        button("Search"),
+    )
+
+
 def menu_example() -> nav:
     return nav(
         ul(
@@ -162,6 +169,7 @@ def get_source(example: Callable[[], object]) -> str:
 EXAMPLES: dict[str, tuple[Callable[[], AnyChildren], str, themes.Theme]] = {
     "page": (whole_page, "Orders", LIGHT),
     "form": (form_example, "Order", LIGHT),
+    "search": (search_example, "Search", LIGHT),
     "menu": (menu_example, "Menu", LIGHT),
     "text": (text_example, "Returns", LIGHT),
     "theme": (whole_page, "Orders", BRAND),
