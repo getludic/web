@@ -55,8 +55,9 @@ RULES = (
     "`JavaScript(...)`.",
     "The HTTP methods of an `Endpoint` (`get`, `post`, `put`, ...) are "
     "classmethods that usually return `Self`; `render()` builds the HTML.",
-    "Read form data with a handler parameter typed `Parser[SomeAttrs]` and call "
-    "`.validate()`, which returns the converted values or raises a `ValidationError`. "
+    "Read form data with a handler parameter typed `Parser[SomeAttrs]`, in a "
+    "`LudicApp` or in FastAPI with `LudicRoute`, and call `.validate()`, which "
+    "returns the converted values or raises a `ValidationError`. "
     "Pass its `errors` to `create_fields(data, spec=SomeAttrs, errors=error.errors)` "
     "to show the form again with the messages.",
     "Pass the handler to `request.url_path_for(handler, id=1)` for links and `hx_*` "

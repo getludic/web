@@ -228,10 +228,10 @@ def forms(request: Request) -> Page:
             ),
         ),
         Paragraph(
-            t"{Code('UploadFile')} comes from {Code('starlette.datastructures')}. A "
-            t"text that does not fit the type is an error, for example "
-            t"{Code('1,5')} for a {Code('float')}. For another type, or to accept "
-            t"such a text, {Link('write a function', to='#check-one-field')}."
+            t"{Code('UploadFile')} comes from {Code('starlette.datastructures')}, or "
+            t"from {Code('fastapi')}. A text that does not fit the type is an error, "
+            t"for example {Code('1,5')} for a {Code('float')}. For another type, or to "
+            t"accept such a text, {Link('write a function', to='#check-one-field')}."
         ),
         H3("Missing and Empty"),
         Paragraph(
@@ -706,10 +706,11 @@ def forms(request: Request) -> Page:
             ),
         ),
         Message(
-            Title("In FastAPI"),
+            Title("In FastAPI and Django"),
             Blank(
-                t"{Code('Parser[...]')} as a parameter works only in "
-                t"{Code('LudicApp')}. In FastAPI, create it in the handler, see {
+                t"{Code('Parser[...]')} as a parameter works in {Code('LudicApp')} and "
+                t"in the handlers of FastAPI with {Code('LudicRoute')}. Views of "
+                t"Django and functions for {Code('Depends')} do not take it. See {
                     Link(
                         'Forms in FastAPI',
                         to=f'{request.url_path_for("docs:integrations")}#forms',

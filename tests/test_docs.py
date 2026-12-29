@@ -8,7 +8,10 @@ from html import unescape
 from typing import Any
 
 import pytest
+from fastapi import Depends, FastAPI
 from ludic.code_checks import CodeWarning
+from ludic.contrib.fastapi import LudicRoute
+from ludic.html import p
 from ludic.types import JavaScript
 from ludic.web import LudicApp
 from starlette.testclient import TestClient
@@ -173,6 +176,32 @@ def test_code_warnings_are_reported() -> None:
                 run_example(code, names)
         else:
             run_example(code, names)
+
+
+def test_fastapi_forms_work() -> None:
+    api = FastAPI()
+    api.router.route_class = LudicRoute
+    names: dict[str, Any] = {"__name__": "api", "app": api}
+    with TestClient(app) as client:
+        blocks = [
+            code
+            for code in code_blocks(client, "/docs/integrations.md")
+            if "Parser[ContactAttrs]" in code
+        ]
+    assert len(blocks) == 2
+    for code in blocks:
+        exec(code, names)  # noqa: S102
+
+    def show(contact: Any = Depends(names["get_contact"])) -> p:
+        return p(contact["name"])
+
+    api.post("/dependency")(show)
+    contacts = TestClient(api, follow_redirects=False)
+    right = {"name": "Ann", "age": "30"}
+    assert contacts.post("/contacts", data=right).status_code == 303
+    assert contacts.post("/dependency", data=right).text == "<p>Ann</p>"
+    wrong = contacts.post("/contacts", data={"name": "Ann", "age": "x"})
+    assert "Enter a whole number." in wrong.text
 
 
 def test_plain_elements_have_live_examples() -> None:

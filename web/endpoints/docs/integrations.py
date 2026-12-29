@@ -208,7 +208,8 @@ def integrations(request: Request) -> Page:
         ),
         H3("Forms"),
         Paragraph(
-            t"Create the {Code('Parser')} from the form of the request. {
+            t"A handler takes a {Code('Parser')} or a {Code('ListParser')}, as in a "
+            t"{Code('LudicApp')}. {
                 Link('Forms', to=request.url_path_for('docs:forms'))
             } describes the types, the messages and the fields. The return type "
             t"can be a union, for example of a form and a redirect:"
@@ -217,7 +218,6 @@ def integrations(request: Request) -> Page:
             """
             from typing import Annotated
 
-            from fastapi import Request
             from fastapi.responses import RedirectResponse
             from ludic.attrs import Attrs
             from ludic.catalog.buttons import ButtonPrimary
@@ -229,8 +229,9 @@ def integrations(request: Request) -> Page:
                 age: Annotated[int, FieldMeta(type="number")]
 
             @app.post("/contacts")
-            async def create_contact(request: Request) -> Form | RedirectResponse:
-                data = Parser[ContactAttrs](await request.form())
+            def create_contact(
+                data: Parser[ContactAttrs],
+            ) -> Form | RedirectResponse:
                 try:
                     contact = data.validate()
                 except ValidationError as error:
@@ -245,6 +246,19 @@ def integrations(request: Request) -> Page:
                     )
                 ...  # save the contact
                 return RedirectResponse("/", status_code=303)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"A function for {Code('Depends')} cannot take a {Code('Parser')}. Create "
+            t"it there from the form of the request:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import Request
+
+            async def get_contact(request: Request) -> ContactAttrs:
+                return Parser[ContactAttrs](await request.form()).validate()
             """,
             language="python",
         ),
