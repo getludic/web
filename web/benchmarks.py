@@ -8,6 +8,9 @@ import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from statistics import geometric_mean
+
+from web.charts import Highlight
 
 DATA_FILE = Path(__file__).parent / "data" / "benchmarks.json"
 
@@ -23,9 +26,13 @@ LABELS = {
     "htpy": "htpy",
     "fasthtml": "FastHTML",
 }
+# Both are Ludic, so both stand out in the charts.
+HIGHLIGHTS: dict[str, Highlight] = {COMPILED: "first", "ludic": "second"}
 # The chart on the homepage shows only these. A test fails if one of them is faster
 # than Ludic with compiled, because the selection would then hide it.
 HOMEPAGE_LIBRARIES = (COMPILED, "jinja2", "django", "htpy", "fasthtml")
+# The charts on the comparison page show these, and its text names the others.
+COMPARED_LIBRARIES = (COMPILED, "jinja2", "ludic", "django", "htpy", "fasthtml")
 # Smaller differences than this are not worth a claim.
 SIMILAR = 0.15
 
@@ -50,6 +57,10 @@ class Benchmarks:
         """Get how many times longer the other one takes."""
         times = self.times_us[case]
         return times[other] / times[name]
+
+    def average(self, name: str, other: str) -> float:
+        """Get how many times as long as the other one it takes, over all pages."""
+        return geometric_mean(self.ratio(case, other, name) for case in self.times_us)
 
     def compare(self, case: str, name: str, other: str) -> str:
         """Describe the time of one library next to another one in words."""

@@ -42,7 +42,10 @@ def test_bars_are_sorted_and_start_at_zero() -> None:
     bars = get_bars("table")
     values = [bar.value for bar in bars]
     assert values == sorted(values)
-    assert [bar.label for bar in bars if bar.highlighted] == ["Ludic with compiled"]
+    assert {bar.label: bar.highlight for bar in bars if bar.highlight} == {
+        "Ludic with compiled": "first",
+        "Ludic": "second",
+    }
 
     with TestClient(app) as client:
         html = client.get("/docs/performance").text
@@ -108,7 +111,9 @@ def test_homepage_chart_says_what_it_shows() -> None:
     assert min(BENCHMARKS.times_us["table"].values()) < get_homepage_bars()[0].value
 
     bars = get_homepage_bars()
-    assert [bar.label for bar in bars if bar.highlighted] == ["Ludic with @compiled"]
+    assert {bar.label: bar.highlight for bar in bars if bar.highlight} == {
+        "Ludic with @compiled": "first"
+    }
     for bar in bars:
         assert f">{bar.label}</span>" in section
         assert f">{bar.text}</span>" in section

@@ -7,6 +7,15 @@ from ludic.html import b
 from ludic.web import Request
 
 from web import config
+from web.benchmarks import (
+    BENCHMARKS,
+    COMPARED_LIBRARIES,
+    COMPILED,
+    HIGHLIGHTS,
+    LABELS,
+    format_times,
+)
+from web.charts import Bar, BarChart, ChartGrid
 from web.pages import Page
 
 TEMPLATE = """
@@ -24,8 +33,65 @@ TEMPLATE = """
 """
 
 
+NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+
+# The measured libraries that are not in the charts.
+OTHER_LIBRARIES = {
+    "minijinja": "MiniJinja (written in Rust)",
+    "simple_html": "simple-html (compiled to C)",
+}
+
+
+def get_compared_bars(values: dict[str, float], texts: list[str]) -> list[Bar]:
+    return [
+        Bar(LABELS[name], value, text, highlight=HIGHLIGHTS.get(name))
+        for (name, value), text in zip(values.items(), texts, strict=True)
+    ]
+
+
+def get_table_bars() -> list[Bar]:
+    times = BENCHMARKS.times_us["table"]
+    names = sorted(COMPARED_LIBRARIES, key=times.__getitem__)
+    values = {name: times[name] for name in names}
+    return get_compared_bars(values, format_times([*values.values()]))
+
+
+def get_average_bars() -> list[Bar]:
+    averages = {name: BENCHMARKS.average(name, "jinja2") for name in COMPARED_LIBRARIES}
+    values = dict(sorted(averages.items(), key=lambda item: item[1]))
+    return get_compared_bars(values, [f"{value:.1f}×" for value in values.values()])
+
+
+def get_number(count: int) -> str:
+    return NUMBERS[count] if count < len(NUMBERS) else str(count)
+
+
+def get_faster_libraries() -> str:
+    """Say on how many pages the libraries outside of the charts are faster."""
+    cases = BENCHMARKS.times_us
+    counts = {
+        label: sum(BENCHMARKS.ratio(case, name, COMPILED) > 1 for case in cases)
+        for name, label in OTHER_LIBRARIES.items()
+    }
+    parts = [
+        f"{label} on {'all ' if count == len(cases) else ''}{get_number(count)}"
+        for label, count in counts.items()
+        if count
+    ]
+    return " and ".join(parts) or "none"
+
+
 def comparison(request: Request) -> Page:
     checks_url = request.url_path_for("docs:checks")
+    performance_url = request.url_path_for("docs:performance")
+    pages = get_number(len(BENCHMARKS.times_us))
+    ratios = [
+        BENCHMARKS.ratio(case, "jinja2", COMPILED) for case in BENCHMARKS.times_us
+    ]
+    fragment = max(BENCHMARKS.times_us["fragment"][name] for name in COMPARED_LIBRARIES)
+    # The next hundredth of a millisecond.
+    fragment_limit = f"{(fragment // 10 + 1) / 100:g} ms"
+
     return Page(
         H1("Comparison"),
         Paragraph(
@@ -87,6 +153,41 @@ def comparison(request: Request) -> Page:
             "These are the newest versions on 28 December 2026. We ran the examples "
             "with them, except for htpy 26.12.0 and FastHTML 0.15.13. We did not run "
             "tdom."
+        ),
+        H2("Speed"),
+        Paragraph(
+            t"The charts show how long it takes to render the same content. Ludic "
+            t"with {Code('compiled')} is the same code with {
+                Link('one decorator', to=f'{performance_url}#how-to-use-it')
+            }."
+        ),
+        ChartGrid(
+            BarChart(
+                "Time to create and render it, shorter is better.",
+                title="Table with 1,000 rows",
+                bars=get_table_bars(),
+            ),
+            BarChart(
+                "How many times as long as Jinja2, shorter is better.",
+                title=f"Average of all {pages} pages",
+                bars=get_average_bars(),
+                heading="Compared to Jinja2",
+            ),
+        ),
+        Paragraph(
+            t"It depends on the page: Ludic with {Code('compiled')} takes between "
+            t"{f'{min(ratios):.1f}'} and {f'{max(ratios):.1f}'} times as long as "
+            t"Jinja2, the most on pages made of the components of its catalog, "
+            t"because the decorator does not change them. A small fragment takes less "
+            t"than {fragment_limit} in every library in the charts, so the difference "
+            t"matters for long pages and for many requests."
+        ),
+        Paragraph(
+            t"Not in the charts, but faster than Ludic with {Code('compiled')}: "
+            t"{get_faster_libraries()} of the {pages} pages. We have not measured "
+            t"tdom. See {Link('all results', to=performance_url)} and {
+                Link('how we measured', to=f'{performance_url}#how-we-measured')
+            }."
         ),
         H2("The Same Component"),
         Paragraph(
@@ -306,13 +407,6 @@ def comparison(request: Request) -> Page:
                 t"Django 6.0 and newer can render a part of a template, which you "
                 t"mark with {Code('{% partialdef %}')}."
             ),
-        ),
-        H2("Speed"),
-        Paragraph(
-            t"See {
-                Link('our benchmark', to=request.url_path_for('docs:performance'))
-            } with the times of most of these libraries and the code to run it "
-            t"yourself."
         ),
         H2("When to Choose Which"),
         List(

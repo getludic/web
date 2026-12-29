@@ -161,7 +161,8 @@ def charts(node: BarChart | ChartGrid) -> str:
         return "\n\n".join(charts(chart) for chart in node.children)
     rows = [f"| {bar.label} | {bar.text} |" for bar in node.attrs["bars"]]
     description = "".join(inline(child) for child in node.children)
-    table = "\n".join(["| | Time |", "|---|--:|", *rows])
+    heading = node.attrs.get("heading", "Time")
+    table = "\n".join([f"| | {heading} |", "|---|--:|", *rows])
     return f"**{node.attrs['title']}**\n\n{description}\n\n{table}"
 
 
