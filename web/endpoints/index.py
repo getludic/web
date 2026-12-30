@@ -905,8 +905,8 @@ def index(request: Request) -> HomePage:
                 DemoPanel(
                     CounterPanel(),
                     p(
-                        "This counter is the same code, running on our server. Each "
-                        "click asks it for the new HTML and htmx swaps it in.",
+                        "This is the counter from the code, running on our server. "
+                        "Each click asks it for the new HTML and htmx swaps it in.",
                         classes=["demo-note"],
                     ),
                 ),
