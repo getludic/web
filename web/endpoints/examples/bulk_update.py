@@ -157,7 +157,7 @@ async def bulk_update(request: Request) -> Page:
         ),
         Paragraph(
             t"Here is the implementation of the {Code('Toast')} component displaying "
-            t"the small message next to the {Code('Bulk Update')} button:"
+            t"the small message after a click on the {Code('Bulk Update')} button:"
         ),
         CodeBlock(
             """

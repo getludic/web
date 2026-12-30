@@ -60,8 +60,8 @@ async def index(request: Request) -> BasePage:
                             Box("Switcher Item 3"),
                         ),
                         Paragraph(
-                            "On the right side, you have the menu containing a bunch "
-                            "of buttons and a header. Bellow, you can see "
+                            "The sidebar has the menu containing a bunch "
+                            "of buttons and a header. Below, you can see "
                             "a box having a cluster of buttons and a paragraph inside."
                         ),
                         H3("Cluster In a Box", anchor=False),

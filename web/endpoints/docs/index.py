@@ -1,6 +1,6 @@
 from typing import Self, override
 
-from ludic.attrs import Attrs
+from ludic.attrs import Attrs, NoAttrs
 from ludic.catalog.buttons import ButtonDanger, ButtonSuccess
 from ludic.catalog.headers import H1, H2, H3
 from ludic.catalog.layouts import Box, Cluster
@@ -8,7 +8,9 @@ from ludic.catalog.lists import Item, List
 from ludic.catalog.messages import MessageInfo
 from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
-from ludic.html import b
+from ludic.components import Component
+from ludic.html import b, div, style
+from ludic.types import NoChildren
 from ludic.web import Endpoint, Request
 
 from web import config
@@ -178,7 +180,7 @@ def index(request: Request) -> Page:
                 )
             } (although only for natural numbers):"
         ),
-        Box(Counter(number=0)),
+        CounterPanel(),
         Paragraph("The counter can be included on any page like here:"),
         CodeBlock(
             """
@@ -427,3 +429,32 @@ class Counter(Endpoint[CounterAttrs]):
             id="counter",
             classes=["centered"],
         )
+
+
+class CounterPanel(Component[NoChildren, NoAttrs]):
+    """The counter in one row, or in one column if the panel is narrow.
+
+    The panel decides by its own width. A click replaces only the counter inside.
+    """
+
+    classes = ["counter-panel"]
+    styles = style.use(
+        {
+            ".counter-panel": {
+                "container-type": "inline-size",
+                "inline-size": "100%",
+            },
+            ".counter-panel .cluster": {
+                "flex-wrap": "nowrap",
+            },
+            "@container (max-width: 23rem)": {
+                ".counter-panel .cluster": {
+                    "flex-direction": "column",
+                },
+            },
+        }
+    )
+
+    @override
+    def render(self) -> div:
+        return div(Box(Counter(number=0)))

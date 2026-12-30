@@ -3,7 +3,7 @@ from typing import NotRequired, override
 from ludic import Attrs, Component
 from ludic.catalog.buttons import ButtonLink
 from ludic.catalog.cards import Card
-from ludic.catalog.layouts import Box, Cluster
+from ludic.catalog.layouts import Cluster
 from ludic.catalog.tabs import Tab, Tabs
 from ludic.catalog.typography import Code, CodeBlock, Link
 from ludic.html import a, b, code, div, h1, h2, h3, p, section, style
@@ -23,7 +23,7 @@ from web.benchmarks import (
 from web.charts import Bar, BarChart
 from web.components import Quote
 from web.endpoints.demos.books import INDEX_CODE
-from web.endpoints.docs.index import Counter
+from web.endpoints.docs.index import CounterPanel
 from web.pages import HomePage
 from web.plain_elements import ExampleFrame
 from web.themes import INK, LEAF, field_color
@@ -289,6 +289,13 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
             ".home-section.field .btn:not(.primary)": {
                 "background-color": theme.colors.white,
                 "color": theme.colors.dark,
+            },
+            # The three buttons fit in one row, or they are all in one column.
+            "@media (max-width: 36rem)": {
+                ".home-section.field .cluster": {
+                    "flex-direction": "column",
+                    "align-items": "flex-start",
+                },
             },
             ".home-section > .section-content": {
                 "max-inline-size": "72rem",
@@ -672,6 +679,10 @@ class DemoPanel(Component[AnyChildren, Attrs]):
                 "background-color": field_color(theme),
                 "text-align": "center",
             },
+            ".demo-panel .box": {
+                "inline-size": "fit-content",
+                "margin-inline": "auto",
+            },
             ".demo-panel .demo-note": {
                 "max-inline-size": "32ch",
                 "color": theme.colors.dark,
@@ -892,10 +903,10 @@ def index(request: Request) -> HomePage:
             TwoColumns(
                 CodeBlock(COUNTER_CODE, language="python", label="counter.py"),
                 DemoPanel(
-                    Box(Counter(number=0)),
+                    CounterPanel(),
                     p(
-                        "This counter is the endpoint on the left. Each click asks "
-                        "the server for the new HTML and htmx swaps it in.",
+                        "This counter is the same code, running on our server. Each "
+                        "click asks it for the new HTML and htmx swaps it in.",
                         classes=["demo-note"],
                     ),
                 ),

@@ -259,6 +259,15 @@ def test_homepage_sections() -> None:
         assert client.get("/code-samples/0").status_code == 404
 
 
+def test_click_replaces_only_the_counter_in_its_panel() -> None:
+    with TestClient(app) as client:
+        for path in ("/", "/docs/"):
+            assert client.get(path).text.count('class="counter-panel"') == 1, path
+        html = client.get("/docs/counter/1").text
+        assert 'id="counter"' in html
+        assert "counter-panel" not in html
+
+
 def test_table_rows_have_as_many_cells_as_the_header() -> None:
     with TestClient(app) as client:
         for section in SECTIONS:

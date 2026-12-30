@@ -273,7 +273,10 @@ def layouts(request: Request) -> Page:
             Item("A list of actions next to a form"),
         ),
         H3("Right Sidebar"),
-        Paragraph("You can also have the sidebar on the right side instead of left."),
+        Paragraph(
+            "You can also have the sidebar on the right side instead of left. In a "
+            "narrow place, it is below the content."
+        ),
         H4("Example", anchor=False),
         WithSidebar(
             div(
