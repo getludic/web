@@ -48,7 +48,7 @@ async def index(request: Request) -> BasePage:
                         H2("Stack", anchor=False),
                         Paragraph(
                             "This is an example paragraph wrapped in a stack. The "
-                            "bellow boxes are part of a switcher so they change from "
+                            "below boxes are part of a switcher so they change from "
                             "horizontal layout to a vertical one depending on the "
                             "width of the page. The switcher is part of the content "
                             "of the sidebar layout."
@@ -60,8 +60,8 @@ async def index(request: Request) -> BasePage:
                             Box("Switcher Item 3"),
                         ),
                         Paragraph(
-                            "On the right side, you have the menu containing a bunch "
-                            "of buttons and a header. Bellow, you can see "
+                            "The sidebar has the menu containing a bunch "
+                            "of buttons and a header. Below, you can see "
                             "a box having a cluster of buttons and a paragraph inside."
                         ),
                         H3("Cluster In a Box", anchor=False),

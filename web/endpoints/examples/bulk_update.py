@@ -63,7 +63,7 @@ async def bulk_update(request: Request) -> Page:
             t"Each field in the {Code('PersonAttrs')} definition is marked by the"
             t"{Code('Annotated')} class containing the {Code('ColumnMeta')} "
             t"marker. This marker helps generating the table using the "
-            t"{Code('create_rows')} function as we'll see bellow."
+            t"{Code('create_rows')} function as we'll see below."
         ),
         Paragraph(
             t"Now we know what kind of data we need to store and what columns to "
@@ -136,7 +136,7 @@ async def bulk_update(request: Request) -> Page:
                 t"In fact, we are handling a list of people, so we use the "
                 t"{Code('ListParser')}. Next, we update our database and return "
                 t"the number of activated and deactivated people as a {Code('Toast')} "
-                t"component that we cover bellow.",
+                t"component that we cover below.",
             ),
             Item(
                 Code("get"),
@@ -157,7 +157,7 @@ async def bulk_update(request: Request) -> Page:
         ),
         Paragraph(
             t"Here is the implementation of the {Code('Toast')} component displaying "
-            t"the small message next to the {Code('Bulk Update')} button:"
+            t"the small message after a click on the {Code('Bulk Update')} button:"
         ),
         CodeBlock(
             """

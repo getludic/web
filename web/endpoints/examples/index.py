@@ -105,7 +105,8 @@ async def index(request: Request) -> Page:
         H2("Navigation"),
         Paragraph(
             "A simple component which renders a navigation bar with a logo and "
-            "a couple of links aligned to the right. This is what it looks like:"
+            "a couple of links, which are on the right if there is enough space. "
+            "This is what it looks like:"
         ),
         SampleHeader(),
         Paragraph("And here is the code for this example:"),
