@@ -5,7 +5,6 @@ from ludic.catalog.buttons import ButtonDanger
 from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.web import Endpoint, LudicApp, Request
 from ludic.web.exceptions import NotFoundError
-from starlette.responses import Response
 
 from web.database import DB, PersonData
 
@@ -40,14 +39,12 @@ def index(request: Request) -> PeopleTable:
 @app.endpoint("/people/{id}")
 class PersonRow(Endpoint[PersonAttrs]):
     @classmethod
-    def delete(cls, request: Request, id: str) -> Response:
+    def delete(cls, request: Request, id: str) -> None:
         db: DB = request.scope["db"]
         try:
             db.people.pop(id)
         except KeyError:
             raise NotFoundError("Person not found")
-        # An empty 200 replaces the row; htmx does not swap 204 responses.
-        return Response()
 
     @override
     def render(self) -> TableRow:

@@ -12,16 +12,120 @@ def styles(request: Request) -> Page:
     themes_url = request.url_path_for("docs:themes")
     return Page(
         H1("Styles"),
+        H2("Start Without CSS"),
         Paragraph(
-            t"This page describes how to add CSS to your components. To change the "
-            t"colors, fonts and sizes of your app, including the catalog "
-            t"components, change the theme, see {Link('Themes', to=themes_url)}."
+            t"Most apps need no CSS at first. In an {Code('HtmlPage')}, plain elements "
+            t"such as {Code('table')}, {Code('form')}, {Code('button')} and "
+            t"{Code('nav')} look like the components of the catalog, also on a phone "
+            t"and on paper. {
+                Link(
+                    'Plain Elements',
+                    to=request.url_path_for('catalog:plain_elements'),
+                )
+            } has live examples."
+        ),
+        Paragraph(
+            t"To change the colors, fonts and sizes of everything at once, change the "
+            t"{Link('theme', to=themes_url)}. Write CSS for the rest. Your rules win "
+            t"over the look of plain elements, except for rules in a cascade layer "
+            t"({Code('@layer')})."
+        ),
+        H3("Turn It Off"),
+        Paragraph(
+            "If you have your own stylesheet for plain elements, turn their look off "
+            "for one page or for the whole app. The components of the catalog keep "
+            "theirs:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.styles.themes import LightTheme, set_default_theme
+
+            # One page
+            Head(title="My App", style_plain_elements=False)
+
+            # All pages
+            set_default_theme(LightTheme(style_plain_elements=False))
+            """,
+            language="python",
+        ),
+        H3("Flex and Grid"),
+        Paragraph(
+            t"Plain elements have a space between them. Where you use "
+            t"{Code('display: flex')} or {Code('grid')}, there is only your "
+            t"{Code('gap')}:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import style
+
+            Head(style({".toolbar": {"display": "flex", "gap": "1rem"}}))
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"This works for the styles of components, for {Code('style(...)')} in "
+            t"{Code('Head')}, for the attribute {Code('style')}, and for classes with "
+            t"{Code('flex')} or {Code('grid')} in the name. Ludic cannot see into a "
+            t"CSS file, so take the space away there yourself:"
+        ),
+        CodeBlock(
+            """
+            .toolbar { display: flex; gap: 1rem; }
+            .toolbar > * { margin: 0; }
+            """,
+            language="css",
+        ),
+        H3("With Tailwind CSS"),
+        Paragraph(
+            t"Tailwind 4 works together with the catalog. Add its script to "
+            t"{Code('Head')}, and its classes win over the styles of Ludic:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.buttons import ButtonPrimary
+            from ludic.catalog.layouts import Box
+            from ludic.catalog.pages import Body, Head, HtmlPage
+            from ludic.html import script
+
+            HtmlPage(
+                Head(script(src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4")),
+                Body(
+                    Box(ButtonPrimary("Save", class_="bg-red-600 px-8"), class_="p-10")
+                ),
+            )
+            """,
+            language="python",
+        ),
+        Paragraph(
+            "The script is meant for development. For production, make a file with the "
+            "command line tool of Tailwind and turn it on yourself:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import link
+
+            Head(link(rel="stylesheet", href="/static/tailwind.css"), tailwind=True)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Ludic then puts its styles in the layer {Code('components')} of "
+            t"Tailwind, after its reset and before its classes. CSS outside of a layer "
+            t"is stronger than both, so a reset of your own, such as "
+            t"{Code('* { margin: 0 }')}, takes the space from the components. Put it "
+            t"in {Code('@layer base { ... }')}."
+        ),
+        Paragraph(
+            t"Tailwind 3 has no layers. Most of its classes work, but some lose, such "
+            t"as {Code('bg-red-600')} on a button of the catalog. Its reset takes the "
+            t"size from headings and the bullets from lists, so turn it off with "
+            t"{Code('corePlugins: { preflight: false }')}."
         ),
         H2("CSS Styling"),
-        Paragraph(
-            "There are three primary ways to apply CSS properties to components within "
-            "your application:"
-        ),
+        Paragraph("There are three ways to add CSS to elements and components:"),
         NumberedList(
             Item(t"The {Code('style')} HTML Attribute"),
             Item(t"The {Code('styles')} Class Property"),
@@ -129,27 +233,6 @@ def styles(request: Request) -> Page:
             }."
         ),
         Paragraph(
-            t"It is also possible to nest styles similar to how you would nest them in "
-            t"SCSS. The only problem is that you might get typing errors if you are "
-            t"using {Code('mypy')} or {Code('pyright')}:"
-        ),
-        CodeBlock(
-            """
-            class Button(ComponentStrict[str, ButtonAttrs]):
-                classes = ["btn"]
-                styles = {
-                    "button.btn": {
-                        "color": "#eee",  # type: ignore[dict-item]
-                        ".icon": {
-                            "font-size": "16px",
-                        }
-                    }
-                }
-                ...
-            """,
-            language="python",
-        ),
-        Paragraph(
             t"Again, you probably want to take the colors from the "
             t"{Link('theme', to=themes_url)}:"
         ),
@@ -168,6 +251,64 @@ def styles(request: Request) -> Page:
                 ...
             """,
             language="python",
+        ),
+        H4("Nested Rules"),
+        Paragraph(
+            t"Rules can be nested as in CSS and SCSS. {Code('&')} is the selector "
+            t"around, commas separate selectors, and {Code('@media')} can be inside "
+            t"of a selector:"
+        ),
+        CodeBlock(
+            """
+            from ludic.attrs import GlobalAttrs
+            from ludic.components import Component
+            from ludic.types import AnyChildren
+
+
+            class Card(Component[AnyChildren, GlobalAttrs]):
+                classes = ["card"]
+                styles = {
+                    ".card": {
+                        "&": {"padding": "2rem"},
+                        "&:hover": {"background-color": "#eee"},
+                        "h2, h3": {"margin": "0"},
+                        "@media (max-width: 40em)": {
+                            "&": {"padding": "1rem"},
+                        },
+                    }
+                }
+                ...
+            """,
+            language="python",
+        ),
+        CodeBlock(
+            """
+            .card { padding: 2rem; }
+            .card:hover { background-color: #eee; }
+            .card h2, .card h3 { margin: 0; }
+            @media (max-width: 40em) { .card { padding: 1rem; } }
+            """,
+            language="css",
+        ),
+        List(
+            Item(
+                t"The rules have the order of your code. If two of them are equally "
+                t"strong, the later one wins."
+            ),
+            Item(
+                t"{Code('":hover"')} without {Code('&')} is for the elements inside, "
+                t"as in {Code('.card :hover')}. Ludic {
+                    Link(
+                        'warns about it',
+                        to=f'{request.url_path_for("docs:checks")}#stylewarning',
+                    )
+                }."
+            ),
+            Item(
+                t"Properties can also be next to nested rules, without their own "
+                t"{Code('"&"')}. It gives the same CSS, but mypy reports it, because "
+                t"the type of a dictionary cannot describe both."
+            ),
         ),
         H4("Collecting The Styles"),
         List(
@@ -250,7 +391,7 @@ def styles(request: Request) -> Page:
             from typing import override
 
             from ludic.attrs import NoAttrs
-            from ludic.html import html, head, body, style
+            from ludic.html import body, head, html, meta, style, title
             from ludic.components import Component
             from ludic.types import AnyChildren
 
@@ -260,11 +401,16 @@ def styles(request: Request) -> Page:
                 def render(self) -> html:
                     return html(
                         head(
-                            style.load(cache=True)
+                            title("My App"),
+                            meta(charset="utf-8"),
+                            meta(
+                                name="viewport",
+                                content="width=device-width, initial-scale=1",
+                            ),
+                            style.load(cache=True),
                         ),
-                        body(
-                            ...
-                        ),
+                        body(*self.children),
+                        lang="en",
                     )
             """,
             language="python",
@@ -375,6 +521,11 @@ def styles(request: Request) -> Page:
                 }
             )
             """,
+            language="python",
+        ),
+        Paragraph(t"A function gets the {Link('theme', to=themes_url)} of the page:"),
+        CodeBlock(
+            """style(lambda theme: {"a": {"color": theme.colors.primary}})""",
             language="python",
         ),
         Paragraph("It is also possible to pass raw CSS styles as a string:"),

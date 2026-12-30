@@ -92,13 +92,14 @@ def t_strings(request: Request) -> Page:
         Paragraph("These cases can surprise you:"),
         List(
             Item(
-                t"{b('A list')} is an other value, so its elements would be shown as "
-                t"text. Pass them as arguments instead: "
-                t"{Code('ul(*(li(name) for name in names))')}."
+                t"{b('Lists')} and generators show their items: "
+                t"{Code('ul(t"{(li(name) for name in names)}")')}. A dictionary and a "
+                t"set are shown as text."
             ),
             Item(
-                t"{b('None')} becomes the text {Code('None')}. Use "
-                t"{Code('{value or ""}')} to show nothing."
+                t"{b('None')} shows nothing between tags. In an attribute, as in "
+                t"{Code('title=t"{value}"')}, it becomes the text {Code('None')}. Use "
+                t"{Code('{value or ""}')} there."
             ),
             Item(
                 t"{b('Formatting')} works for values, as in {Code('{price:.2f}')}, but "
@@ -122,11 +123,13 @@ def t_strings(request: Request) -> Page:
             ),
         ),
         MessageInfo(
-            Title("What escaping does not do"),
+            Title("Scripts, styles and addresses"),
             Blank(
-                t"Escaping stops a value from creating tags. It does not check "
-                t"addresses, so a link to {Code('javascript:alert(1)')} stays as "
-                t"it is. Check the addresses that users give you yourself."
+                t"Escaping stops a value from creating tags. In JavaScript and CSS, "
+                t"Ludic writes a value of a t-string as data, and an address with "
+                t"{Code('javascript:')} does not run. {
+                    Link('Values in Code', to=request.url_path_for('docs:security'))
+                } says what is not covered."
             ),
         ),
         H2("t-strings in Attributes"),
@@ -145,7 +148,9 @@ def t_strings(request: Request) -> Page:
         ),
         Paragraph(
             t"Quotes and tags in the values are escaped. An f-string does the same "
-            t"job here, because an attribute cannot contain elements. Type checkers "
+            t"job here, because an attribute cannot contain elements. Only in "
+            t"attributes with code, such as {Code('on_click')}, always write a "
+            t"t-string: an f-string lets a value of a user run as code. Type checkers "
             t"accept only a string in {Code('style')}, in the list "
             t"{Code('classes')} and in attributes with a fixed set of values, such as "
             t"{Code('type')} of a button. "
@@ -296,7 +301,8 @@ def t_strings(request: Request) -> Page:
                     } 0.3.0"
                 ),
                 "Parses the HTML with a parser written in Rust, then inserts the "
-                "escaped values.",
+                "escaped values. A t-string inside of another one needs its "
+                "function html.",
                 "No",
             ),
             TableRow(
@@ -342,7 +348,7 @@ def t_strings(request: Request) -> Page:
         CodeBlock(
             """
             fruits = ["Apple", "Banana", "Cherry"]
-            fruit_list = ul(*(li(fruit) for fruit in fruits)).to_html()
+            fruit_list = ul(li(fruit) for fruit in fruits).to_html()
             assert fruit_list == "<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>"
             """,
             language="python",
@@ -366,26 +372,38 @@ def t_strings(request: Request) -> Page:
                 "are no parentheses and commas."
             ),
             Item(
-                "In tdom, a list or an optional part can be directly inside of the "
-                "t-string. In Ludic, a list cannot."
+                t"An optional part is shorter in tdom: "
+                t"{Code('{is_admin and t"<b>Admin</b>"}')} shows nothing if it is "
+                t"false. In Ludic, that shows {Code('False')}, so you write "
+                t"{Code('{b("Admin") if is_admin else None}')}."
             ),
             Item(
-                "tdom and html-tstring report tags that do not match when the "
-                "template renders."
+                t"Attributes have the names from HTML, such as {Code('class')}, "
+                t"{Code('for')} and, in tdom, {Code('@click')}. Ludic needs "
+                t"{Code('class_')}, {Code('for_')} and {Code('attrs')}. tdom also "
+                t"turns classes on and off with a dictionary, "
+                t"{Code('{"active": is_active}')}, which Ludic cannot."
+            ),
+            Item(
+                "All three raise an error when the template renders and its tags do "
+                "not match."
             ),
             Item(
                 t"There is a tool for the tags too: {
                     Link('t-linter', to='https://github.com/koxudaxi/t-linter')
                 } finds mistakes such as a tag that is not closed, before you run "
                 t"the code. In an editor it can also check the arguments of tdom "
-                t"components, if you turn that on."
+                t"components, if you turn that on. We did not run it."
             ),
         ),
         H3("What Is Better in Ludic"),
         List(
             Item(
-                "Tags, attributes and components are Python, so the type checker sees "
-                "them. For mypy or ty, tags inside of a t-string are only text."
+                t"Tags, attributes and components are Python, so the type checker sees "
+                t"them. Tags inside of a t-string are only text for it. With tdom, "
+                t"mypy checks the arguments of a component if you call it, as in "
+                t"{Code('{Card(title="Ada")}')}, but not in a tag, as in "
+                t"{Code('<{Card} title="Ada" />')}."
             ),
             Item(
                 "You cannot forget to close a tag, and your editor can complete, "
@@ -401,6 +419,15 @@ def t_strings(request: Request) -> Page:
                     Link('catalog', to=request.url_path_for('catalog:index'))
                 } of components, typed htmx attributes and support for Starlette, "
                 t"FastAPI and Django."
+            ),
+            Item(
+                t"A value in an attribute with code, such as {Code('onclick')}, is "
+                t"only escaped by all three, so it can run as code. In a "
+                t"{Code('<script>')}, tdom does the same, and the other two do not "
+                t"accept a value. Ludic writes it as {
+                    Link('data', to=request.url_path_for('docs:security'))
+                }. In {Code('href')}, tdom keeps {Code('javascript:')}, and the "
+                t"other two raise an error."
             ),
         ),
         Paragraph(

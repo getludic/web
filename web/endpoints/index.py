@@ -22,8 +22,10 @@ from web.benchmarks import (
 )
 from web.charts import Bar, BarChart
 from web.components import Quote
+from web.endpoints.demos.books import INDEX_CODE
 from web.endpoints.docs.index import Counter
 from web.pages import HomePage
+from web.plain_elements import ExampleFrame
 from web.themes import INK, LEAF, field_color
 
 app = LudicApp(debug=config.DEBUG)
@@ -71,7 +73,7 @@ TYPE_ERRORS: list[tuple[str, str]] = [
     (
         'button("Save", type="sumbit")',
         'Argument "type" to "button" has incompatible type "Literal[\'sumbit\']"; '
-        "expected \"Literal['submit', 'reset', 'button']\"",
+        "expected \"Literal['submit', 'reset', 'button'] | None\"",
     ),
     (
         'Link("here", too="/home")',
@@ -79,7 +81,8 @@ TYPE_ERRORS: list[tuple[str, str]] = [
     ),
     (
         'Link(div("here"), to="/home")',
-        'Argument 1 to "Link" has incompatible type "div"; expected "str"',
+        'Argument 1 to "Link" has incompatible type "div"; '
+        'expected "str | Sequence[str] | Iterator[str]"',
     ),
     (
         'Link("here")',
@@ -309,7 +312,6 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
                 },
             },
             ".home-section .section-header .lead": {
-                "margin": "0",
                 "color": theme.colors.dark.lighten(1),
                 "font-size": theme.fonts.size * 1.1,
             },
@@ -364,7 +366,6 @@ class Hero(Component[AnyChildren, Attrs]):
             },
             ".hero svg": {
                 "display": "block",
-                "inline-size": "100%",
                 "max-inline-size": "36rem",
                 "margin-inline": "auto",
             },
@@ -478,16 +479,11 @@ class FeatureList(Component[NoChildren, FeatureListAttrs]):
             ".feature-list h3": {
                 "font-size": theme.fonts.size * 1.25,
             },
-            ".feature-list .feature > *": {
-                "margin": "0",
-            },
             ".feature-list p": {
                 "color": theme.colors.dark.lighten(1),
             },
             ".feature-list code": {
-                "color": theme.colors.primary.darken(1),
-                "font-family": theme.fonts.monospace,
-                "font-size": theme.fonts.size * 0.875,
+                "justify-self": "start",
                 "overflow-wrap": "anywhere",
             },
             "@media (max-width: 50rem)": {
@@ -540,7 +536,6 @@ class TypeErrors(Component[NoChildren, TypeErrorsAttrs]):
             },
             ".type-errors p": {
                 "font-family": theme.fonts.monospace,
-                "margin": "0",
                 "max-inline-size": "none",
             },
             ".type-errors .error": {
@@ -603,6 +598,56 @@ class TwoColumns(Component[AnyChildren, Attrs]):
                 ),
                 "gap": theme.sizes.xl,
                 "align-items": "stretch",
+            },
+        }
+    )
+
+    @override
+    def render(self) -> div:
+        return div(*self.children)
+
+
+class AppPreview(Component[AnyChildren, Attrs]):
+    """The code of an app next to its page, which looks like a window."""
+
+    classes = ["app-preview"]
+    styles = style.use(
+        lambda theme: {
+            ".app-preview": {
+                "display": "grid",
+                "grid-template-columns": "minmax(0, 1.35fr) minmax(0, 1fr)",
+                "gap": theme.sizes.m,
+            },
+            ".app-preview .window": {
+                "display": "grid",
+                "grid-template-rows": "auto 1fr",
+                "overflow": "hidden",
+                "border": f"{theme.borders.thin} solid {theme.colors.light.darken(1)}",
+                "border-radius": theme.rounding.normal,
+            },
+            ".app-preview .address": {
+                "padding": f"{theme.sizes.xs} {theme.sizes.m}",
+                "background-color": theme.colors.light,
+                "color": theme.colors.dark,
+                "font-family": theme.fonts.monospace,
+                "font-size": theme.fonts.size * 0.8,
+            },
+            ".app-preview .example-frame": {
+                "border": "0",
+                "border-radius": "0",
+            },
+            ".app-preview iframe": {
+                # The height of the page, so that nothing moves when it loads.
+                "block-size": "34rem",
+                "min-block-size": "100%",
+            },
+            ".app-preview + p": {
+                "margin-block-start": theme.sizes.l,
+            },
+            "@media (max-width: 60rem)": {
+                ".app-preview": {
+                    "grid-template-columns": "minmax(0, 1fr)",
+                },
             },
         }
     )
@@ -684,13 +729,10 @@ class Performance(Component[NoChildren, PerformanceAttrs]):
                 "color": theme.colors.dark.lighten(1),
             },
             ".performance figure.bar-chart": {
-                "margin": "0",
                 "background-color": theme.colors.white,
             },
-            # Ludic joins equal media queries of all components before this one, so
-            # the selector has to be stronger than the one above.
             "@media (max-width: 50rem)": {
-                "div.performance": {
+                ".performance": {
                     "grid-template-columns": "minmax(0, 1fr)",
                 },
             },
@@ -780,6 +822,35 @@ def index(request: Request) -> HomePage:
             ),
         ),
         HomeSection(
+            AppPreview(
+                CodeBlock(
+                    INDEX_CODE, language="python", label="app.py", copy_button=True
+                ),
+                div(
+                    div("127.0.0.1:8000", classes=["address"]),
+                    ExampleFrame(
+                        src=request.url_path_for("books_frame"),
+                        title="The page that the code returns",
+                    ),
+                    classes=["window"],
+                ),
+            ),
+            p(
+                t"Add a book. htmx sends the form, and the row from the server goes to "
+                t"the end of the table. This page does not store it. {
+                    Link(
+                        'See the whole app',
+                        to=f'{config.GITHUB_REPO_URL}/blob/main/examples/books.py',
+                    )
+                }, which is one short file."
+            ),
+            title="A finished page in plain Python",
+            lead=(
+                "There is no template, and no CSS or JavaScript of your own. Plain "
+                "HTML elements look like this as soon as they are in a page."
+            ),
+        ),
+        HomeSection(
             TypeErrors(errors=TYPE_ERRORS),
             title="Many markup mistakes are type errors",
             lead=(
@@ -839,20 +910,21 @@ def index(request: Request) -> HomePage:
         HomeSection(
             TwoColumns(
                 Card(
-                    h3("Agent skills"),
+                    h3("Agent skill"),
                     p(
-                        "Two skills for coding agents: one on writing components, "
-                        "one on building web apps."
+                        "One skill for coding agents: writing components and "
+                        "building web apps."
                     ),
                     CodeBlock(
-                        "npx skills add https://github.com/getludic/ludic --skill '*'",
+                        "npx skills add https://github.com/getludic/ludic "
+                        "--skill ludic",
                         copy_button=True,
                         classes=["wrap"],
                     ),
                 ),
                 Card(
                     h3("Claude Code plugin"),
-                    p("Install both skills from the Ludic plugin marketplace."),
+                    p("Install the skill from the Ludic plugin marketplace."),
                     CodeBlock(
                         "/plugin marketplace add getludic/ludic\n"
                         "/plugin install ludic@ludic",

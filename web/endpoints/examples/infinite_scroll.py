@@ -12,8 +12,8 @@ async def infinite_scroll(request: Request) -> Page:
     return Page(
         H1("Infinite Scroll"),
         Paragraph(
-            t"The infinite scroll pattern provides a way to load content dynamically"
-            t"on user scrolling action. This example is almost identical the the "
+            t"The infinite scroll pattern provides a way to load content dynamically "
+            t"on user scrolling action. This example is almost identical to the "
             t"{
                 Link('Click To Load', to=request.url_for('examples:click_to_load').path)
             }. "
@@ -45,6 +45,16 @@ async def infinite_scroll(request: Request) -> Page:
         ),
         CodeBlock(
             """
+            from typing import override
+
+            from ludic.catalog.tables import TableRow
+            from ludic.components import Blank
+            from ludic.web import Endpoint, LudicApp
+
+            from your_app.attrs import ContactsSliceAttrs
+
+            app = LudicApp()
+
             @app.endpoint("/contacts/")
             class ContactsSlice(Endpoint[ContactsSliceAttrs]):
                 ...
@@ -56,7 +66,7 @@ async def infinite_scroll(request: Request) -> Page:
                         for contact in self.attrs["contacts"]
                     )
                     return Blank(
-                        *(TableRow(*rows) for rows in init),
+                        (TableRow(*rows) for rows in init),
                         TableRow(
                             *last,
                             hx_get=(

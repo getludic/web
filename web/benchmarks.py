@@ -25,14 +25,13 @@ LABELS = {
     "simple_html": "simple-html (mypyc)",
     "htpy": "htpy",
     "fasthtml": "FastHTML",
+    "tdom": "tdom",
 }
 # Both are Ludic, so both stand out in the charts.
 HIGHLIGHTS: dict[str, Highlight] = {COMPILED: "first", "ludic": "second"}
 # The chart on the homepage shows only these. A test fails if one of them is faster
 # than Ludic with compiled, because the selection would then hide it.
 HOMEPAGE_LIBRARIES = (COMPILED, "jinja2", "django", "htpy", "fasthtml")
-# The charts on the comparison page show these, and its text names the others.
-COMPARED_LIBRARIES = (COMPILED, "jinja2", "ludic", "django", "htpy", "fasthtml")
 # Smaller differences than this are not worth a claim.
 SIMILAR = 0.15
 
@@ -82,3 +81,10 @@ def format_times(times_us: list[float]) -> list[str]:
 
 
 BENCHMARKS = Benchmarks(**json.loads(DATA_FILE.read_text()))
+# The charts on the comparison page show these, and its text names the others. The
+# benchmarks have tdom only since Ludic 1.6, so older data do not contain it.
+COMPARED_LIBRARIES = tuple(
+    name
+    for name in (COMPILED, "jinja2", "ludic", "django", "htpy", "fasthtml", "tdom")
+    if name in BENCHMARKS.times_us["table"]
+)

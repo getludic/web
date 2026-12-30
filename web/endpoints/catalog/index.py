@@ -43,6 +43,16 @@ def index(request: Request) -> Page:
             }."
         ),
         Paragraph(
+            t"You do not need it for the look of tables, forms, buttons and texts. {
+                Link(
+                    'Plain elements',
+                    to=request.url_path_for('catalog:plain_elements'),
+                )
+            } have the same one in an {Code('HtmlPage')}. The catalog adds what HTML "
+            t"does not have, such as layouts, messages, cards, tabs and fields from a "
+            t"class with types."
+        ),
+        Paragraph(
             t"Each item in the catalog is a reusable component that generates HTML "
             t"code and registers its own CSS styles. {Code('HtmlPage')} adds the "
             t"styles to your pages, as detailed in the "
@@ -130,7 +140,7 @@ def index(request: Request) -> Page:
             from typing import override
 
             from ludic.attrs import NoAttrs
-            from ludic.html import link, meta
+            from ludic.html import link
             from ludic.catalog.pages import HtmlPage, Head, Body
             from ludic.catalog.layouts import Stack
             from ludic.components import Component
@@ -142,13 +152,14 @@ def index(request: Request) -> Page:
                     return HtmlPage(
                         Head(
                             # add custom head elements
-                            meta(charset="utf-8"),
                             link(rel="icon", type="image/png", href="..."),
 
                             # here is a list of the Head's (optional) attributes
                             title="My Page",        # add custom title
                             favicon="favicon.ico",  # add favicon path
                             load_styles=True,       # load registered styles
+                            style_plain_elements=True,  # style table, form, ...
+                            viewport="width=device-width, initial-scale=1",
                             styles_url="/my.css",   # link to styles you serve
                             htmx_config=...,        # configure HTMX
                         ),
@@ -163,6 +174,7 @@ def index(request: Request) -> Page:
                             htmx_path="htmx.js",    # loads HTMX script from a path
                             htmx_enabled=True,      # enable HTMX
                         ),
+                        lang="en",                  # language of the page
                     )
             """,
             language="python",
@@ -170,9 +182,14 @@ def index(request: Request) -> Page:
         Paragraph("Here are the default values:"),
         List(
             Item(Code("load_styles=True")),
+            Item(Code("style_plain_elements=True")),
+            Item(Code('charset="utf-8"')),
+            Item(Code('viewport="width=device-width, initial-scale=1"')),
             Item(Code('htmx_config={"defaultSwapStyle": "outerHTML"}')),
-            Item(Code("htmx_enabled=True")),
-            Item(Code('htmx_version="latest"')),
+        ),
+        Paragraph(
+            t"Without {Code('htmx_version')}, {Code('htmx_path')} or "
+            t"{Code('htmx_enabled=True')}, the page does not load htmx."
         ),
         Paragraph(
             t"Now that you prepared your {Code('Page')} component, you can use it in "

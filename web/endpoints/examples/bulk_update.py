@@ -51,7 +51,7 @@ async def bulk_update(request: Request) -> Page:
                 email: Annotated[str, ColumnMeta()]
                 active: Annotated[
                     bool,
-                    ColumnMeta(kind=FieldMeta(kind="checkbox", label=None)),
+                    ColumnMeta(kind=FieldMeta(kind="checkbox")),
                 ]
 
             class PeopleAttrs(Attrs):
@@ -75,6 +75,7 @@ async def bulk_update(request: Request) -> Page:
             """
             from typing import Self, override
 
+            from ludic.catalog.buttons import ButtonPrimary
             from ludic.catalog.layouts import Cluster
             from ludic.catalog.tables import Table, create_rows
             from ludic.catalog.forms import Form
@@ -148,7 +149,7 @@ async def bulk_update(request: Request) -> Page:
                 t" – handles rendering of the table. The table is wrapped in a form "
                 t"so that it is possible to issue a POST request updating the list of "
                 t"active or inactive people. The form is wrapping the table having the "
-                t"columns created according the the {Code('PersonAttrs')} "
+                t"columns created according to the {Code('PersonAttrs')} "
                 t"specification. We also need a button to submit the form and a "
                 t"{Code('Toast')} component which displays a message about activated "
                 t"and deactivated people. The form is submitted via HTMX.",

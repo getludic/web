@@ -1,10 +1,21 @@
 from ludic.web.routing import Router
 
-from . import buttons, forms, index, layouts, loaders, messages, tables, typography
+from . import (
+    buttons,
+    forms,
+    index,
+    layouts,
+    loaders,
+    messages,
+    plain_elements,
+    tables,
+    typography,
+)
 
 router = Router()
 
 router.add_route("/", index.index)
+router.add_route("/plain-elements", plain_elements.plain_elements)
 router.add_route("/buttons", buttons.buttons)
 router.add_route("/forms", forms.forms)
 router.add_route("/tables", tables.tables)

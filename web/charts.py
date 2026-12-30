@@ -33,7 +33,6 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
     styles = style.use(
         lambda theme: {
             "figure.bar-chart": {
-                "margin-inline": "0",
                 "padding": theme.sizes.l,
                 "border": (
                     f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
@@ -55,7 +54,6 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
             "#main-content .bar-chart ol": {
                 "display": "grid",
                 "gap": theme.sizes.xs,
-                "margin": "0",
                 "padding": "0",
                 "list-style": "none",
             },
@@ -64,12 +62,10 @@ class BarChart(Component[AnyChildren, BarChartAttrs]):
                 "grid-template-columns": "10.5rem minmax(0, 1fr)",
                 "gap": f"0 {theme.sizes.xs}",
                 "align-items": "center",
-                "margin": "0",
                 "line-height": 1.3,
             },
             "#main-content .bar-chart .track": {
                 "display": "flex",
-                "margin": "0",
                 "gap": theme.sizes.xxs,
                 "align-items": "center",
             },
@@ -167,7 +163,6 @@ class ChartGrid(Component[BarChart, Attrs]):
                 "display": "flex",
                 "flex-direction": "column",
                 "justify-content": "space-between",
-                "margin-block": "0",
             },
             # The names are above the bars, which would be too short next to them.
             "#main-content .chart-grid .bar-chart li": {

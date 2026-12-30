@@ -58,7 +58,7 @@ async def cascading_selects(request: Request) -> Page:
         ),
         CodeBlock(
             """
-            def get_session(request: Request) -> Database:
+            def get_db(request: Request) -> Database:
                 return request.scope["db"]  # this is a fake database
             """,
             language="python",
@@ -86,10 +86,10 @@ async def cascading_selects(request: Request) -> Page:
                         "name": "manufacturer",
                     }
                     return SelectField(
-                        *[
+                        (
                             Option(child, value=child.lower())
                             for child in self.children
-                        ],
+                        ),
                         **attrs,
                     )
 
@@ -105,10 +105,10 @@ async def cascading_selects(request: Request) -> Page:
                         "id": "models",
                     }
                     return SelectField(
-                        *[
+                        (
                             Option(child, value=child.lower())
                             for child in self.children
-                        ],
+                        ),
                         **attrs,
                     )
             """,
@@ -121,8 +121,8 @@ async def cascading_selects(request: Request) -> Page:
         CodeBlock(
             """
             from fastapi import Depends
-            from ludic.web import Request  # FastAPI is configured to use our custom
-                                           # Request object
+            from ludic.catalog.layouts import Stack
+            from ludic.web import Request  # not the one from FastAPI
 
             from my_app import Database, get_db
             from my_app.components import CarSelect, CarModelsSelect
@@ -132,13 +132,19 @@ async def cascading_selects(request: Request) -> Page:
                 return Stack(
                     CarSelect(
                         *db.find_all_cars_names(),
-                        hx_get=request.url_for(models).path,
+                        hx_get=request.url_path_for(models),
                         hx_target="#models",
+                        hx_select="#models",
                     ),
                     CarModelsSelect(*db.find_first_car().models),
                 )
             """,
             language="python",
+        ),
+        Paragraph(
+            t"The label stays on the page. {Code('hx_select')} takes only the element "
+            t"with the id {Code('models')} from the response, and it replaces the old "
+            t"one."
         ),
         Paragraph(
             "We also need to implement the view that returns the car models options:"
@@ -153,7 +159,7 @@ async def cascading_selects(request: Request) -> Page:
                 manufacturer: str | None = None, db: Database = Depends(get_db)
             ) -> CarModelsSelect:
                 if car := db.find_car_by_name(manufacturer):
-                    return CarModelsSelect(*car.models, label="")
+                    return CarModelsSelect(*car.models)
                 else:
                     raise NotFoundError("Car could not be found")
             """,

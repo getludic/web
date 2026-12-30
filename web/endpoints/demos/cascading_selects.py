@@ -29,7 +29,7 @@ class CarSelect(Component[str, SelectFieldAttrs]):
             "name": "manufacturer",
         }
         return SelectField(
-            *[Option(child, value=child.lower()) for child in self.children],
+            (Option(child, value=child.lower()) for child in self.children),
             **attrs,
         )
 
@@ -45,7 +45,7 @@ class CarModelsSelect(Component[str, SelectFieldAttrs]):
             "id": "models",
         }
         return SelectField(
-            *[Option(child, value=child.lower()) for child in self.children],
+            (Option(child, value=child.lower()) for child in self.children),
             **attrs,
         )
 
@@ -55,8 +55,9 @@ def index(request: Request, db: Database = Depends(get_db)) -> Stack:
     return Stack(
         CarSelect(
             *db.find_all_cars_names(),
-            hx_get=request.url_for(models).path,
+            hx_get=request.url_path_for(models),
             hx_target="#models",
+            hx_select="#models",
         ),
         CarModelsSelect(*db.find_first_car().models),
     )
@@ -67,6 +68,6 @@ def models(
     manufacturer: str | None = None, db: Database = Depends(get_db)
 ) -> CarModelsSelect:
     if car := db.find_car_by_name(manufacturer):
-        return CarModelsSelect(*car.models, label="")
+        return CarModelsSelect(*car.models)
     else:
         raise NotFoundError("Car could not be found")

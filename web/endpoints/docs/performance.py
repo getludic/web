@@ -60,6 +60,11 @@ PACKAGES = {
     "simple_html": ("simple-html", "simple-html"),
     "htpy": ("htpy", "htpy"),
     "fasthtml": ("FastHTML", "python-fasthtml"),
+    "tdom": ("tdom", "tdom"),
+}
+# Older data do not contain all of them.
+PACKAGES = {
+    name: package for name, package in PACKAGES.items() if name in BENCHMARKS.versions
 }
 
 

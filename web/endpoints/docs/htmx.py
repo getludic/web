@@ -26,11 +26,11 @@ def htmx(request: Request) -> Page:
             t"The most typical example is when you want to fetch content from a server "
             t"on a button click event and append or replace content on your page with "
             t"the response. You can examine a similar example {
-                Link('bellow', to='#sample-swap-operation')
+                Link('below', to='#sample-swap-operation')
             }."
         ),
         Paragraph(
-            "Here is a couple of HTMX attributes that allow you to add dynamic ",
+            "These HTMX attributes allow you to add dynamic ",
             "functionality to your pages:",
         ),
         List(
@@ -42,7 +42,7 @@ def htmx(request: Request) -> Page:
             ),
             Item(
                 Code("hx-select"),
-                " – specifies which element from the response is replaces",
+                " – specifies which element from the response is used",
             ),
             Item(Code("hx-swap"), " – controls how content is swapped"),
             Item(Code("hx-trigger"), " – specifies which event triggers the request"),
@@ -77,23 +77,41 @@ def htmx(request: Request) -> Page:
             language="html",
         ),
         Paragraph(
-            t"Please note that HTMX uses a special attribute, {Code('hx-on*')}, which "
-            t"cannot currently be type-checked. However, it can still be used in the "
-            t"following way:"
+            t"The attributes {Code('hx-on*')} run JavaScript when an event happens. "
+            t"{Code('hx_on_click')} is for an event of the browser, and "
+            t"{Code('hx_on__before_request')} with two underscores is for an event "
+            t"of htmx:"
         ),
         CodeBlock(
             """
             button(
                 "Get Info!",
                 hx_get="/info",
-                hx_on__before_request="alert('Alert!')",  # type: ignore[call-arg]
+                hx_on_click="console.log('Clicked')",
+                hx_on__before_request="alert('Alert!')",
             )
             """,
             language="python",
         ),
         Paragraph(
-            t"This would render the attribute as {Code('hx-on--before-request')}"
+            t"The second one renders as {Code('hx-on--before-request')}, "
             t"which is {Link('fine with htmx', to='https://htmx.org/attributes/hx-on/')}."
+        ),
+        H3("Values and Headers"),
+        Paragraph(
+            t"{Code('hx_vals')} and {Code('hx_headers')} take a dictionary. Ludic "
+            t"writes it as JSON and escapes the quotes:"
+        ),
+        CodeBlock(
+            """
+            button("Like", hx_post="/likes", hx_vals={"post": 5})
+            button("Delete", hx_delete="/posts/5", hx_headers={"X-CSRF-Token": token})
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Text works too, for example {Code('hx_vals="js:{time: Date.now()}"')}. "
+            t"It is code, so do not put a value of a user into it."
         ),
         H2("Setting up an HTMX-Enabled Page"),
         NumberedList(
@@ -151,7 +169,7 @@ def htmx(request: Request) -> Page:
                         "This is a simple example with one button performing the "
                         "hx-swap operation."
                     ),
-                    button("Show Hidden Content", hx_get=request.url_for(content).path),
+                    button("Show Hidden Content", hx_get=request.url_path_for(content)),
                 )
 
             @app.get("/content")
@@ -203,27 +221,62 @@ def htmx(request: Request) -> Page:
             } which allows arbitrary headers, not just "
             t"HTMX-specific ones."
         ),
+        H2("Empty Responses"),
+        Paragraph(
+            t"A handler for {Code('DELETE')} that returns nothing removes the target, "
+            t"because htmx gets an empty page. For other methods, {Code('None')} "
+            t"answers with the status 204, and htmx leaves the page as it is. To send "
+            t"an empty page there, return an empty list. With the swap "
+            t"{Code('outerHTML')}, the default of {Code('HtmlPage')}, it removes the "
+            t"target. {Code('hx_swap="innerHTML"')} keeps the target and empties it:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import button, li
+
+            @app.delete("/people/{id}")
+            def delete_person(id: str) -> None:
+                people.pop(id)
+
+            @app.post("/results/clear")
+            def clear_results() -> list[li]:
+                return []
+
+            button(
+                "Clear",
+                hx_post="/results/clear",
+                hx_target="#results",
+                hx_swap="innerHTML",
+            )
+            """,
+            language="python",
+        ),
         H2("Rendering JavaScript"),
         Paragraph(
-            t"In some cases, HTMX components require some JavaScript code. For that "
-            t"purpose, there is the {Code('ludic.types.JavaScript')} class:"
+            t"If a component needs JavaScript, write it in an event. Values belong in "
+            t"a t-string, which writes them as data:"
         ),
         CodeBlock(
             """
             from ludic.html import button, div, h2, table
-            from ludic.types import JavaScript
 
             from your_app.server import app
 
             @app.get("/data")
             def data() -> div:
+                name = "O'Hara"
                 return div(
                     h2("Data"),
                     table(...),
-                    button("Click Here", on_click=JavaScript("alert('test')")),
+                    button("Click Here", on_click=t"alert({name})"),
                 )
             """,
             language="python",
+        ),
+        Paragraph(
+            t"In an f-string, a value of a user could run as code. {
+                Link('Values in Code', to=request.url_path_for('docs:security'))
+            } has the rules, also for {Code('hx_on_click')} and htmx 4."
         ),
         H2("Server-Sent Events"),
         Paragraph(
@@ -313,6 +366,12 @@ def htmx(request: Request) -> Page:
                 t"{b(t'Load the extension with {Code("defer")}')}. {Code('Body')} puts "
                 t"htmx at the end of the page, and the extension has to run after it."
             ),
+        ),
+        Paragraph(
+            t"This stream never ends. If yours does, the browser connects again and "
+            t"starts it from the beginning. To prevent it, add "
+            t"{Code('sse_close="done"')} next to {Code('sse_connect')} and send a last "
+            t"event with this name: {Code('to_event(div(), "done")')}."
         ),
         Paragraph(
             t"The package {

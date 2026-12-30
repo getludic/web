@@ -42,17 +42,36 @@ RULES = (
     "children, so `p(div())` and `ul(div())` pass, and Ludic does not check types "
     "at runtime. Follow the nesting rules of HTML yourself.",
     "Run the app with `LudicApp(debug=True)` or `python -X dev` during development: "
-    "Ludic 1.5 then warns about typos in the names of attributes.",
+    "Ludic then warns about typos in the names of attributes, fields without a label "
+    "and other common mistakes. In pytest, these warnings are on.",
+    "Pass lists and generators as children without `*`: `ul(li(x) for x in items)`. "
+    "`None` renders nothing and leaves an attribute out: "
+    '`div(p(error) if error else None)`, `a("Home", href="/", aria_current="page" if '
+    "active else None)`.",
     "Text children are escaped. Wrap only trusted HTML in `Safe`, never user input.",
+    "In JavaScript and CSS, put values into t-strings, never into f-strings: "
+    '`on_click=t"greet({name})"`, `script(t"show({data})")`. Pass the value itself, '
+    "without `json.dumps`, and mark only your own code from a variable as "
+    "`JavaScript(...)`.",
     "The HTTP methods of an `Endpoint` (`get`, `post`, `put`, ...) are "
     "classmethods that usually return `Self`; `render()` builds the HTML.",
-    "Read form data with a handler parameter typed `Parser[SomeAttrs]` and call "
-    "`.validate()`, which returns the TypedDict or raises a 400 `ValidationError`.",
-    "Use `request.url_path_for(...)` or the `.path` of `url_for(...)` in links and "
-    "`hx_*` attributes, so a forged Host header cannot change them.",
-    "Prefer the catalog (`ludic.catalog.pages`, `layouts`, `forms`, `tables`) to "
-    "raw elements such as `div`, `form` or `table`, and restyle it through the "
-    "theme (`ludic.styles.themes`) rather than with CSS.",
+    "Read form data with a handler parameter typed `Parser[SomeAttrs]`, in a "
+    "`LudicApp` or in FastAPI with `LudicRoute`, and call `.validate()`, which "
+    "returns the converted values or raises a `ValidationError`. "
+    "Pass its `errors` to `create_fields(data, spec=SomeAttrs, errors=error.errors)` "
+    "to show the form again with the messages. "
+    "Install `ludic[full]`: without it, a missing field is not an error.",
+    "Pass the handler to `request.url_path_for(handler, id=1)` for links and `hx_*` "
+    "attributes. `request.url_for` takes the host from the request, which a client "
+    "can forge.",
+    "Return an `HtmlPage` from `ludic.catalog.pages`: plain elements such as `table`, "
+    "`form`, `button` and `nav` look finished in it, without a class and without CSS. "
+    "Use the catalog (`layouts`, `messages`, `cards`, `tabs`, `create_fields`) for "
+    "what HTML does not have, and change the look through the theme "
+    "(`ludic.styles.themes`) rather than with CSS.",
+    "In styles, write units (`{'padding': '10px'}`) and names with hyphens "
+    "(`background-color`), and `&` for the parent in nested rules: "
+    "`{'.card': {'&:hover': {...}}}`.",
 )
 
 RESOURCES = (
@@ -62,20 +81,15 @@ RESOURCES = (
         "Overview, a first example, how to install Ludic, and links.",
     ),
     (
-        "Agent skill: ludic-components",
-        f"{config.GITHUB_REPO_URL}/blob/main/skills/ludic-components/SKILL.md",
-        "How to write components, use the catalog and check the code with mypy.",
-    ),
-    (
-        "Agent skill: ludic-web",
-        f"{config.GITHUB_REPO_URL}/blob/main/skills/ludic-web/SKILL.md",
-        "How to write endpoints, parse forms, return htmx responses and build safe "
-        "URLs.",
+        "Agent skill: ludic",
+        f"{config.GITHUB_REPO_URL}/blob/main/skills/ludic/SKILL.md",
+        "How to write components, use the catalog, write endpoints, parse forms, "
+        "return htmx responses and build safe URLs.",
     ),
     (
         "Examples on GitHub",
         f"{config.GITHUB_REPO_URL}/tree/main/examples",
-        "Runnable htmx patterns written with Ludic.",
+        "Runnable htmx patterns and Server-Sent Events written with Ludic.",
     ),
 )
 

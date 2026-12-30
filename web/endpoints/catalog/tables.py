@@ -20,9 +20,7 @@ class SampleContactAttrs(Attrs):
     id: Annotated[int, ColumnMeta(identifier=True)]
     name: Annotated[str, ColumnMeta(label="Full Name")]
     email: Annotated[str, ColumnMeta(label="Email")]
-    active: Annotated[
-        bool, ColumnMeta(label="Active", kind=FieldMeta(kind="checkbox", label=None))
-    ]
+    active: Annotated[bool, ColumnMeta(label="Active", kind=FieldMeta(kind="checkbox"))]
 
 
 def tables(request: Request) -> Page:
@@ -38,10 +36,9 @@ def tables(request: Request) -> Page:
     return Page(
         H1("Tables"),
         Paragraph(
-            t"These components located in {Code('ludic.catalog.tables')} are in an "
-            t"experimental mode. There is the possibility to automatically create "
-            t"tables even containing form fields and actions from annotations, but "
-            t"it is far from production-ready."
+            t"The components in {Code('ludic.catalog.tables')} create a table by hand "
+            t"or from a class with types, also with form fields in the cells. This "
+            t"module is experimental, so its API may change."
         ),
         H2("Creating a Table"),
         Paragraph(
@@ -61,7 +58,7 @@ def tables(request: Request) -> Page:
             from ludic.catalog.tables import Table, TableHead, TableRow
 
             Table(
-                TableHead("First Name", "Last Name","Age"),
+                TableHead("First Name", "Last Name", "Age"),
                 TableRow("John", "Doe", 42),
                 TableRow("Jane", "Smith", 23),
                 classes=["text-align-center"],
@@ -109,6 +106,21 @@ def tables(request: Request) -> Page:
             "The square brackets are only for type checkers. They do not change how "
             "the table renders, and nothing checks the order at runtime."
         ),
+        H2("Wide Tables on Paper"),
+        Paragraph(
+            "On a screen, a wide table scrolls. On paper, the browser makes the page "
+            "smaller, so that all columns are printed. For more than about 11 "
+            "columns, print the page in landscape:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.pages import Head
+            from ludic.html import style
+
+            Head(style({"@page": {"size": "landscape"}}), title="Report")
+            """,
+            language="python",
+        ),
         H2("Generating Table Rows"),
         Paragraph(
             t"The {Code('create_rows')} function can be used to generate rows in the "
@@ -143,9 +155,8 @@ def tables(request: Request) -> Page:
         ),
         H3("Table With Form Fields"),
         Paragraph(
-            t"There is also an experimental support for tables containing form fields."
-            t"The way it works is that you wrap your table in a form and use the "
-            t"{Code('create_rows')} function to generate the rows. Here is an example:"
+            t"Cells can have form fields. Put the table in a form and give "
+            t"{Code('ColumnMeta')} a {Code('FieldMeta')} as {Code('kind')}:"
         ),
         Form(
             Table(*create_rows(contacts_attrs_list, spec=SampleContactAttrs)),
@@ -156,6 +167,7 @@ def tables(request: Request) -> Page:
             from typing import Annotated
 
             from ludic.attrs import Attrs
+            from ludic.catalog.forms import FieldMeta, Form
             from ludic.catalog.tables import ColumnMeta, Table, create_rows
 
             class ContactAttrs(Attrs):
@@ -164,9 +176,7 @@ def tables(request: Request) -> Page:
                 email: Annotated[str, ColumnMeta(label="Email")]
                 active: Annotated[
                     bool,
-                    ColumnMeta(
-                        label="Active", kind=FieldMeta(kind="checkbox", label=None)
-                    )
+                    ColumnMeta(label="Active", kind=FieldMeta(kind="checkbox")),
                 ]
 
             contacts: list[ContactAttrs] = [
@@ -175,13 +185,19 @@ def tables(request: Request) -> Page:
             ]
 
             rows = create_rows(contacts, spec=ContactAttrs)
-            table = Table(*rows)
+            form = Form(Table(*rows))
             """,
             language="python",
         ),
         Paragraph(
-            t"The role of the identifier column is to be able to parse the form data "
-            t"using the {Code('ListParser')} function as documented in the {
+            t"The field has no visible label, because the column has a header. Screen "
+            t"readers get the text of the header. With {Code('label')} in "
+            t"{Code('FieldMeta')}, the label is visible."
+        ),
+        Paragraph(
+            t"The value of the column with {Code('identifier=True')} is a part of the "
+            t"name of each field, so that {Code('ListParser')} can tell the rows "
+            t"apart, see the {
                 Link(
                     'Parsers section',
                     to=f'{request.url_for("docs:web_framework").path}#parsing-collections',

@@ -80,7 +80,7 @@ def typography(request: Request) -> Page:
         H2("Pairs"),
         CodeBlock(
             """
-            from ludic.catalog.items import Pair, Key, Value
+            from ludic.catalog.items import Key, Pairs, Value
 
             Pairs(
                 Key("First Name:"),

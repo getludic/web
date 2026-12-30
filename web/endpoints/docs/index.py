@@ -99,13 +99,14 @@ def index(request: Request) -> Page:
             button("Save", type="sumbit")
             # error: Argument "type" to "button" has incompatible type
             #        "Literal['sumbit']";
-            #        expected "Literal['submit', 'reset', 'button']"
+            #        expected "Literal['submit', 'reset', 'button'] | None"
 
             Link("here", too="/home")
             # error: Unexpected keyword argument "too" for "Link"; did you mean "to"?
 
             Link(div("here"), to="/home")
-            # error: Argument 1 to "Link" has incompatible type "div"; expected "str"
+            # error: Argument 1 to "Link" has incompatible type "div";
+            #        expected "str | Sequence[str] | Iterator[str]"
 
             Link("here")
             # error: Missing named argument "to" for "Link"
@@ -212,13 +213,13 @@ def index(request: Request) -> Page:
                     ButtonDanger(
                         "Decrement",
                         disabled=number <= 0,
-                        hx_get=app.url_path_for("Counter", number=max(0, number - 1)),
+                        hx_get=app.url_path_for(Counter, number=max(0, number - 1)),
                         hx_target="#counter",
                     ),
                     b(number, style={"font-size": "2em"}),
                     ButtonSuccess(
                         "Increment",
-                        hx_get=app.url_path_for("Counter", number=number + 1),
+                        hx_get=app.url_path_for(Counter, number=number + 1),
                         hx_target="#counter",
                     ),
                     id="counter",
@@ -377,6 +378,13 @@ def index(request: Request) -> Page:
                 " – Join our Discord server for support, sharing ideas, and receiving "
                 "assistance.",
             ),
+        ),
+        H2("How Ludic Is Developed"),
+        Paragraph(
+            "Since December 2026, an AI agent (Claude) writes and merges most of the "
+            "changes. The author decides on the direction, large features and breaking "
+            "changes. Every change is a pull request that has to pass the tests and "
+            "type checks, and commits written with AI say so."
         ),
         request=request,
         active_item="docs:index",

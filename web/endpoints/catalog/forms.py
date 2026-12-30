@@ -12,9 +12,12 @@ from ludic.catalog.forms import (
     TextAreaField,
     create_fields,
 )
-from ludic.catalog.headers import H1, H2
+from ludic.catalog.headers import H1, H2, H3
 from ludic.catalog.layouts import Cluster
+from ludic.catalog.lists import Item, List
+from ludic.catalog.tables import Table, TableHead, TableRow
 from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
+from ludic.elements import Blank
 from ludic.web import Request
 
 from web.pages import Page
@@ -26,13 +29,14 @@ class PersonAttrs(Attrs):
 
 
 def forms(request: Request) -> Page:
+    forms_url = request.url_path_for("docs:forms")
     return Page(
         H1("Forms"),
         Paragraph(
-            t"These components located in {Code('ludic.catalog.forms')} are in an "
-            t"experimental mode. There is the possibility to automatically create form "
-            t"{Link('fields from annotations', to='#generating-form-fields')}, but it "
-            t"is far from production-ready."
+            t"The components in {Code('ludic.catalog.forms')} create fields with a "
+            t"label and a message. To create a whole form from a class with types, "
+            t"read it and show the errors, see {Link('Forms', to=forms_url)} in the "
+            t"documentation. This module is experimental, so its API may change."
         ),
         H2("Input Field"),
         Paragraph(
@@ -58,17 +62,15 @@ def forms(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"You can also create the input field without the label by not passing "
-            t"the {Code('label')} attribute:"
+            t"Without {Code('label')}, the field has no visible label. Give it a name "
+            t"for screen readers with {Code('aria_label')}:"
         ),
-        InputField(name="sample-input-field"),
+        InputField(name="sample-search-field", type="search", aria_label="Search"),
         CodeBlock(
             """
             from ludic.catalog.forms import InputField
 
-            InputField(
-                name="sample-input-field",
-            )
+            InputField(name="sample-search-field", type="search", aria_label="Search")
             """,
             language="python",
         ),
@@ -87,6 +89,35 @@ def forms(request: Request) -> Page:
             t"This works for {Code('SelectField')} and {Code('TextAreaField')} too. "
             t"In a {Code('ChoiceField')}, the whole field gets the {Code('id')} and "
             t"its inputs get {Code('{id}-{value}')}."
+        ),
+        H3("Errors"),
+        Paragraph(
+            t"{Code('error')} shows a message under the field. Screen readers read it "
+            t"together with the field:"
+        ),
+        InputField(
+            label="Email",
+            name="sample-error-field",
+            type="email",
+            value="joe",
+            error="Enter an email address.",
+        ),
+        CodeBlock(
+            """
+            InputField(
+                label="Email",
+                name="sample-error-field",
+                type="email",
+                value="joe",
+                error="Enter an email address.",
+            )
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"{Code('error=None')} shows nothing, so you can write "
+            t"{Code('error=errors.get("email")')}. It works for {Code('SelectField')}, "
+            t"{Code('TextAreaField')} and {Code('ChoiceField')} too."
         ),
         H2("Select Field"),
         Paragraph(
@@ -172,12 +203,12 @@ def forms(request: Request) -> Page:
         ),
         Form(
             InputField(
-                name="sample-input-field",
+                name="sample-form-name",
                 label="First Name",
                 placeholder="Your First Name",
             ),
             TextAreaField(
-                name="sample-text-area",
+                name="sample-form-description",
                 label="Description",
             ),
             Cluster(ButtonSuccess("Submit")),
@@ -190,12 +221,12 @@ def forms(request: Request) -> Page:
 
             Form(
                 InputField(
-                    name="sample-input-field",
+                    name="sample-form-name",
                     label="First Name",
                     placeholder="Your First Name",
                 ),
                 TextAreaField(
-                    name="sample-text-area",
+                    name="sample-form-description",
                     label="Description",
                 ),
                 Cluster(ButtonSuccess("Submit")),
@@ -205,7 +236,7 @@ def forms(request: Request) -> Page:
         ),
         Paragraph(
             t"We use the {Code('Cluster')} component to create a form with multiple "
-            t"input fields and buttons. this component is described in the {
+            t"input fields and buttons. This component is described in the {
                 Link('Layouts section', to=request.url_for('catalog:layouts').path)
             }. "
             t"You can also have the input field and the button aligned horizontally "
@@ -213,11 +244,12 @@ def forms(request: Request) -> Page:
         ),
         Form(
             Cluster(
-                InputField(placeholder="First Name"),
+                InputField(placeholder="First Name", aria_label="First Name"),
                 SelectField(
                     Option("Age", disabled=True, selected=True),
                     Option("0-18"),
                     Option("18+"),
+                    aria_label="Age",
                 ),
                 ButtonSuccess("Submit"),
             )
@@ -230,11 +262,12 @@ def forms(request: Request) -> Page:
 
             Form(
                 Cluster(
-                    InputField(placeholder="First Name"),
+                    InputField(placeholder="First Name", aria_label="First Name"),
                     SelectField(
                         Option("Age", disabled=True, selected=True),
                         Option("0-18"),
                         Option("18+"),
+                        aria_label="Age",
                     ),
                     ButtonSuccess("Submit"),
                 )
@@ -244,9 +277,8 @@ def forms(request: Request) -> Page:
         ),
         H2("Generating Form Fields"),
         Paragraph(
-            t"In some cases, the attributes of a component or class-based endpoint "
-            t"can be used to create form fields automatically using the "
-            t"{Code('create_fields')} function. Here is an example:"
+            t"{Code('create_fields')} creates the fields from the types of a class. It "
+            t"makes a field for every key with {Code('FieldMeta')}:"
         ),
         Form(
             *create_fields(
@@ -269,32 +301,67 @@ def forms(request: Request) -> Page:
             """,
             language="python",
         ),
-        Paragraph(
-            t"The {Code('create_fields')} function generates form fields from "
-            t"annotations. It generates only fields that are annotated with the "
-            t"{Code('FieldMeta')} dataclass, which looks like this:"
+        List(
+            Item(
+                t"{Code('create_fields(spec=PersonAttrs)')} creates an empty form for "
+                t"a new record."
+            ),
+            Item(
+                t"For an object or a dictionary, a value that is missing or "
+                t"{Code('None')} has no field. {Code('all_fields=True')} shows it as "
+                t"an empty field."
+            ),
+            Item(
+                t"{Code('errors={"first_name": "Enter a name."}')} shows messages at "
+                t"the fields."
+            ),
         ),
-        CodeBlock(
-            """
-            @dataclass
-            class FieldMeta:
-                label: str | Literal["auto"] | None = "auto"
-                kind: Literal["input", "textarea", "checkbox", "select"] = "input"
-                type: Literal["text", "email", "password", "hidden"] = "text"
-                attrs: InputAttrs | TextAreaAttrs | SelectMetaAttrs | None = None
-                parser: Callable[[Any], PrimitiveChildren] | None = None
-            """,
-            language="python",
+        H3("FieldMeta"),
+        Table(
+            TableHead("Argument", "What it does"),
+            TableRow(
+                Code("label"),
+                Blank(
+                    t"The text of the label. By default, it is the name of the key. "
+                    t"With {Code('None')}, only screen readers get the name."
+                ),
+            ),
+            TableRow(
+                Code("kind"),
+                Blank(
+                    t"{Code('input')}, {Code('textarea')}, {Code('checkbox')} or "
+                    t"{Code('select')}."
+                ),
+            ),
+            TableRow(
+                Code("type"),
+                Blank(
+                    t"The type of the input, such as {Code('text')}, {Code('email')}, "
+                    t"{Code('number')}, {Code('date')}, {Code('password')} or "
+                    t"{Code('file')}."
+                ),
+            ),
+            TableRow(
+                Code("attrs"),
+                Blank(
+                    t"Other attributes of the element, for example "
+                    t"{Code('{"maxlength": 80}')}, and the options of a select."
+                ),
+            ),
+            TableRow(
+                Code("parser"),
+                "A function that checks the submitted value and returns it.",
+            ),
+            TableRow(
+                Code("error_message"),
+                "The message if the value is missing or wrong.",
+            ),
         ),
         Paragraph(
-            t"A value that is missing or {Code('None')} has no field. All the others "
-            t"have one, even when they are empty: {Code('""')}, {Code('0')} and "
-            t"{Code('False')}. Pass {Code('""')} for a field that the user should "
-            t"fill in, e.g. in a form for a new record."
-        ),
-        Paragraph(
-            t"A field with {Code('kind="select"')} takes its options from "
-            t"{Code('attrs')} and selects the one with the current value:"
+            t"A field with {Code('kind="select"')} takes its options "
+            t"from {Code('attrs')} and selects the one with the current value. If the "
+            t"current value is not among them, the field adds it, so saving the form "
+            t"does not change it:"
         ),
         CodeBlock(
             """
@@ -317,40 +384,29 @@ def forms(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"The {Code('parser')} attribute validates and parses the field. Here is "
-            t"how you would use it:"
+            t"{Code('parser')} checks the value when {
+                Link('Parser', to=forms_url)
+            } reads the form. Its message appears at the field:"
         ),
         CodeBlock(
             """
             from typing import Annotated
 
             from ludic.attrs import Attrs
-            from ludic.web.parsers import ValidationError
             from ludic.catalog.forms import FieldMeta
+            from ludic.web.parsers import ValidationError
 
             def parse_email(email: str) -> str:
                 if len(email.split("@")) != 2:
-                    raise ValidationError("Invalid email")
+                    raise ValidationError("Enter an email address.")
                 return email
 
             class CustomerAttrs(Attrs):
-                id: str
-                name: Annotated[
-                    str,
-                    FieldMeta(label="Email", parser=parse_email),
-                ]
+                name: Annotated[str, FieldMeta(label="Full Name")]
+                email: Annotated[str, FieldMeta(type="email", parser=parse_email)]
             """,
             language="python",
         ),
-        Paragraph(
-            t"Fields created with the {Code('create_fields')} function can be than "
-            t"extracted from submitted form data using the {
-                Link(
-                    'Parser class',
-                    to=f'{request.url_for("docs:web_framework").path}#parsers',
-                )
-            }."
-        ),
         request=request,
-        active_item="forms",
+        active_item="catalog:forms",
     )

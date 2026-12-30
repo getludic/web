@@ -221,6 +221,85 @@ def components(request: Request) -> Page:
                 t"square brackets."
             ),
         ),
+        H2("Children"),
+        H3("Lists and Loops"),
+        Paragraph(
+            "A child can be a list, a tuple, a generator or another iterator. Ludic "
+            "renders its items:"
+        ),
+        CodeBlock(
+            """
+            names = ["Ann", "Bob"]
+
+            ul(li(name) for name in names)
+            ul([li("Ann"), li("Bob")])
+            ul(map(li, names))
+            # <ul><li>Ann</li><li>Bob</li></ul>
+
+            ul(li("Everybody"), (li(name) for name in names))
+            # <ul><li>Everybody</li><li>Ann</li><li>Bob</li></ul>
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"You do not have to unpack a list with {Code('*')}, but it still works. "
+            t"The items replace the list, so {Code('self.children')} of a component "
+            t"has the items and not the list. {Code('TableRow("Ann", ["a", "b"])')} "
+            t"has three cells."
+        ),
+        Paragraph(
+            t"A dictionary, a set and a string stay one child. To show the source of a "
+            t"list, write {Code('str(names)')}."
+        ),
+        H3("Nothing"),
+        Paragraph(
+            t"{Code('None')} renders nothing, so you can write a condition right among "
+            t"the children:"
+        ),
+        CodeBlock(
+            """
+            div(name, p(error) if error else None)
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                t"{Code('False')} is shown as a word, because "
+                t"{Code('td(user.is_active)')} can be right."
+            ),
+            Item(
+                t"In a table, {Code('None')} is an empty cell: "
+                t"{Code('TableRow("Ann", None, 5)')} has three cells. For type "
+                t"checkers, write {Code('""')} there."
+            ),
+            Item(
+                t"{Code('None')} stays in {Code('self.children')}, so type checkers do "
+                t"not accept it among the children of your own components."
+            ),
+        ),
+        H3("Components That Take Pairs"),
+        Paragraph(
+            t"If a tuple or a list is one child of your component, inherit from "
+            t"{Code('ComponentStrict')}. It does not replace the tuple with its items, "
+            t"because the position of each child has a meaning there:"
+        ),
+        CodeBlock(
+            """
+            from typing import override
+
+            from ludic.attrs import NoAttrs
+            from ludic.components import ComponentStrict
+            from ludic.html import a, li, ul
+
+            class Menu(ComponentStrict[*tuple[tuple[str, str], ...], NoAttrs]):
+                @override
+                def render(self) -> ul:
+                    return ul(li(a(text, href=url)) for text, url in self.children)
+
+            Menu(("Home", "/"), ("Docs", "/docs"))
+            """,
+            language="python",
+        ),
         H2("Attributes"),
         Paragraph(
             t"To let type checkers verify the attributes of your component, define "
@@ -244,13 +323,13 @@ def components(request: Request) -> Page:
                 t"The {Code('Attrs')} class is built upon Python's {Code('TypedDict')} "
                 t"concept (see {
                     Link('PEP-589', to='https://peps.python.org/pep-0589/')
-                }) for details). This provides type hints for dictionary-like data "
+                } for details). This provides type hints for dictionary-like data "
                 t"structures."
             ),
         ),
         H3("Controlling Required Attributes"),
         Paragraph(
-            t"In the above case, all attributes except for {{Code('is_active')}} are "
+            t"In the above case, all attributes except for {Code('is_active')} are "
             t"required. If you want to make all attributes NOT required by default, "
             t"you can pass the {Code('total=False')} keyword argument to the class "
             t"definition:"
@@ -288,8 +367,7 @@ def components(request: Request) -> Page:
         ),
         CodeBlock(
             """
-            from ludic.html import TdAttrs
-            from ludic.attrs import Attrs
+            from ludic.attrs import TdAttrs
 
             class TableCellAttrs(TdAttrs):
                 is_numeric: bool
@@ -323,20 +401,14 @@ def components(request: Request) -> Page:
             app.py:23: UnknownAttributeWarning: Badge got an unknown attribute 'sicne'. Did you mean 'since'?
             """,  # noqa: E501
         ),
-        Paragraph("There are three ways to turn the warnings on:"),
-        List(
-            Item(t"create the app with {Code('LudicApp(debug=True)')},"),
-            Item(t"run Python in development mode, {Code('python -X dev')},"),
-            Item(
-                t"call {Code('check_attributes()')} from {Code('ludic.checks')}, for "
-                t"example in the settings of Django if {Code('DEBUG')} is on."
-            ),
-        ),
         Paragraph(
-            t"They find less than mypy. On HTML elements, they report only names that "
-            t"look like a typo of a known one, such as {Code('hreff')} on "
-            t"{Code('a')}, and they never check values. If your tests turn warnings "
-            t"into errors, a typo makes them fail."
+            t"Turn it on with {Code('LudicApp(debug=True)')} or "
+            t"{Code('python -X dev')}. In pytest, it is on. {
+                Link(
+                    'Checks During Development',
+                    to=request.url_path_for('docs:checks'),
+                )
+            } has all warnings, and how to make your tests fail on them."
         ),
         H3("Pre-defined Attributes"),
         Paragraph(
@@ -405,6 +477,68 @@ def components(request: Request) -> Page:
             """,
             language="python",
         ),
+        H3("Values of Attributes"),
+        Paragraph("Ludic writes the values as browsers and htmx expect them:"),
+        CodeBlock(
+            """
+            from ludic.html import button, img, input
+
+            input(required=True, disabled=False)
+            # <input required="required">
+
+            img(src="cat.png", draggable=False)
+            # <img src="cat.png" draggable="false">
+
+            button("Menu", aria_expanded=False)
+            # <button aria-expanded="false">Menu</button>
+
+            button("Like", hx_post="/like", hx_vals={"id": 5})
+            # <button hx-post="/like" hx-vals="{&quot;id&quot;: 5}">Like</button>
+            """,
+            language="python",
+        ),
+        List(
+            Item(
+                t"{Code('False')} leaves an attribute out. For {Code('draggable')}, "
+                t"{Code('spellcheck')}, {Code('contenteditable')}, "
+                t"{Code('aria_expanded')}, {Code('aria_pressed')}, "
+                t"{Code('aria_checked')} and {Code('aria_selected')}, it is the text "
+                t"{Code('false')}, because there a missing attribute means something "
+                t"else."
+            ),
+            Item(
+                t"{Code('False')} also leaves out attributes of htmx. Only "
+                t"{Code('hx_boost')}, {Code('hx_history')}, {Code('hx_push_url')}, "
+                t"{Code('hx_replace_url')} and {Code('hx_validate')} are written as "
+                t"{Code('false')}, because htmx knows it there."
+            ),
+            Item(
+                t"{Code('hx_vals')} and {Code('hx_headers')} take a dictionary and "
+                t"write it as JSON."
+            ),
+            Item(
+                t"{Code('aria_current="page"')} marks the link to the current page in "
+                t"a navigation. {Code('Link')} accepts it, and {Code('NavItem')} adds "
+                t"it with {Code('active=True')}."
+            ),
+        ),
+        Paragraph(
+            t"{Code('None')} leaves any attribute out. Use it for an attribute that is "
+            t"there only sometimes:"
+        ),
+        CodeBlock(
+            """
+            a("Home", href="/", aria_current="page" if active else None)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"You do not need {Code('**({"aria_current": "page"} if active else {})')} "
+            t"for this. Type checkers accept {Code('None')} for every optional "
+            t"attribute of the elements in {Code('ludic.html')} and of the catalog. "
+            t"Your own components accept only what you declare, for example "
+            t"{Code('note: NotRequired[str | None]')}."
+        ),
         H3("Dataset Attributes"),
         Paragraph(
             t"Ludic supports HTML {Code('data-*')} attributes through the special "
@@ -460,6 +594,12 @@ def components(request: Request) -> Page:
             #   data-confirm="Are you sure?">Delete Item</button>
             """,
             language="python",
+        ),
+        Paragraph(
+            t"You can also write {Code('data_id=1')}. It renders the same, and the "
+            t"components of the catalog pass it on too. mypy accepts it only with the "
+            t"plugin, and other type checkers can report it, so prefer "
+            t"{Code('dataset')}."
         ),
         H3("Using t-strings"),
         Paragraph(
@@ -896,8 +1036,13 @@ def components(request: Request) -> Page:
             Item(t"{Code('Attrs')} – base for attributes"),
             Item(t"{Code('Safe')} – marker for a safe string which is not escaped"),
             Item(
-                t"{Code('JavaScript')} – a marker for javascript, subclasses "
-                t"{Code('Safe')}"
+                t"{Code('JavaScript')} – a marker for {
+                    Link(
+                        'your own JavaScript code',
+                        to=f'{request.url_path_for("docs:security")}'
+                        '#mark-your-own-code',
+                    )
+                }, subclasses {Code('Safe')}"
             ),
         ),
         H3(t"{Code('ludic.styles')}"),

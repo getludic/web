@@ -83,6 +83,14 @@ SECTIONS: tuple[Section, ...] = (
                 "libraries.",
             ),
             PageInfo(
+                "security",
+                "Values in Code",
+                "Prevent XSS in HTML, JavaScript and CSS from Python",
+                "How to put user input into scripts, events, CSS, addresses and JSON "
+                "with t-strings, so that it cannot run as code, and what is not "
+                "covered.",
+            ),
+            PageInfo(
                 "styles",
                 "Styles",
                 "CSS for HTML components in Python",
@@ -111,6 +119,20 @@ SECTIONS: tuple[Section, ...] = (
                 "parsers, error handlers and exceptions in an app with LudicApp.",
             ),
             PageInfo(
+                "forms",
+                "Forms",
+                "Forms with validation in Python",
+                "Describe a form as a class with types, read it, and show a message "
+                "at every wrong field. With htmx, and also without JavaScript.",
+            ),
+            PageInfo(
+                "checks",
+                "Checks During Development",
+                "Warnings about mistakes in HTML from Python",
+                "Every warning of Ludic with the mistake and its repair, and how to "
+                "turn the checks on in an app, in pytest and in Django.",
+            ),
+            PageInfo(
                 "integrations",
                 "Other Integrations",
                 "HTML components in FastAPI, Django and Jinja2",
@@ -122,7 +144,7 @@ SECTIONS: tuple[Section, ...] = (
                 "Performance",
                 "Benchmark of HTML rendering in Python",
                 "Measured times of Ludic, Jinja2, MiniJinja, Django templates, htpy, "
-                "FastHTML and simple-html, also where Ludic is slower than Jinja2.",
+                "FastHTML and others, also where Ludic is slower than Jinja2.",
             ),
             PageInfo(
                 "comparison",
@@ -138,6 +160,13 @@ SECTIONS: tuple[Section, ...] = (
         title="Catalog",
         description="Ready-made components in the ludic.catalog module.",
         pages=(
+            PageInfo(
+                "plain_elements",
+                "Plain Elements",
+                "Styled HTML pages in Python without CSS",
+                "Tables, forms, buttons, menus and texts from plain HTML elements look "
+                "finished without a class and without CSS. With live examples.",
+            ),
             PageInfo(
                 "index",
                 "Basics",
@@ -249,6 +278,13 @@ SECTIONS: tuple[Section, ...] = (
                 "Edit a table row inline with htmx and Python",
                 "How to turn one row of a table into input fields and save it with a "
                 "PUT request, or cancel the change.",
+            ),
+            PageInfo(
+                "form_errors",
+                "Form With Errors",
+                "Form validation with htmx and Python",
+                "How to show a form again with a message at every wrong field. It "
+                "works with htmx, and also without JavaScript.",
             ),
             PageInfo(
                 "infinite_scroll",

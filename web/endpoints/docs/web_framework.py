@@ -9,7 +9,9 @@ from web.pages import Page
 
 
 def web_framework(request: Request) -> Page:
-    components_url = request.url_path_for("docs:components")
+    checks_url = request.url_path_for("docs:checks")
+    forms_url = request.url_path_for("docs:forms")
+    htmx_url = request.url_path_for("docs:htmx")
     styles_url = request.url_path_for("docs:styles")
     return Page(
         H1("Web Framework"),
@@ -21,9 +23,8 @@ def web_framework(request: Request) -> Page:
             t"Ludic Components."
         ),
         Paragraph(
-            t"Ludic includes an application class {Code('LudicApp')} that tight "
-            t"together all other functionality. Here is how you can create an instance "
-            t"of the class:"
+            t"Ludic includes an application class {Code('LudicApp')} that "
+            t"holds the routes, the middleware and the styles. Create an instance:"
         ),
         CodeBlock(
             """
@@ -44,6 +45,7 @@ def web_framework(request: Request) -> Page:
         ),
         CodeBlock(
             """
+            from ludic.html import p
             from ludic.web import LudicApp, Request
             from ludic.web.routing import Route
 
@@ -63,8 +65,8 @@ def web_framework(request: Request) -> Page:
         ),
         CodeBlock(
             """
+            from ludic.html import p
             from ludic.web import LudicApp, Request
-            from ludic.web.routing import Route
 
             app = LudicApp(debug=True)
 
@@ -78,7 +80,7 @@ def web_framework(request: Request) -> Page:
         Paragraph(
             i("class"),
             " ",
-            Code("ludic.app.LudicApp"),
+            Code("ludic.web.LudicApp"),
             i(
                 "(debug=False, routes=None, middleware=None, exception_handlers=None, "
                 "on_startup=None, on_shutdown=None, lifespan=None, link_styles=True)"
@@ -96,11 +98,8 @@ def web_framework(request: Request) -> Page:
         ),
         List(
             Item(
-                t"{Code('debug=True')} also warns about {
-                    Link(
-                        'unknown attributes',
-                        to=f'{components_url}#unknown-attributes',
-                    )
+                t"{Code('debug=True')} also turns on the {
+                    Link('checks during development', to=checks_url)
                 }."
             ),
             Item(
@@ -148,13 +147,14 @@ def web_framework(request: Request) -> Page:
             ),
             Item(
                 Code("app.add_route"),
-                i("(path: str, route: Callable[..., Any], method: str, **kwargs: Any)"),
+                i("(path: str, route: Callable[..., Any], methods: list[str], ...)"),
                 " – register any endpoint handler",
             ),
             Item(
                 Code("app.url_path_for"),
-                i("(name: str, /, **path_params: Any)"),
-                " – get URL path for endpoint of given name",
+                i("(endpoint: str | Callable[..., Any], /, **path_params: Any)"),
+                " – get the path of a handler, see ",
+                Link("Addresses of Handlers", to="#addresses-of-handlers"),
             ),
             Item(
                 Code("app.exception_handler"),
@@ -163,7 +163,7 @@ def web_framework(request: Request) -> Page:
             ),
         ),
         H2("Endpoints"),
-        Paragraph("There are three types of endpoints that you can create:"),
+        Paragraph("There are two types of endpoints:"),
         List(
             Item(Link("Function-Based", to="#function-based")),
             Item(Link("Component-Based", to="#component-based")),
@@ -187,7 +187,7 @@ def web_framework(request: Request) -> Page:
 
             @app.get("/people/{id}")
             async def show_person(id: str) -> Page:
-                person: Person = db.people.get(id)
+                person: Person | None = db.people.get(id)
 
                 if person is None:
                     raise NotFoundError("Contact not found")
@@ -199,9 +199,9 @@ def web_framework(request: Request) -> Page:
 
 
             @app.post("/people/")
-            async def register_person(data: FormData) -> Page:
+            async def register_person(data: FormData) -> tuple[Page, int]:
                 person: Person = Person.objects.create(**data)
-                return await show_person(person.id), 202
+                return await show_person(person.id), 201
             """,
             language="python",
         ),
@@ -209,10 +209,10 @@ def web_framework(request: Request) -> Page:
         Paragraph(
             t"While it is possible to use function-based handlers everywhere, in the "
             t"case of HTMX-based web applications, we want to also create a lot of "
-            t"endpoints rendering only sole form elements, tables, and so on. We don't "
+            t"endpoints rendering single form elements, tables, and so on. We don't "
             t"need to always return the whole HTML document in {Code('<html>')} tag. "
             t"We could use function-based handlers for that, however, it is often "
-            t"better to think of endpoints as just another components."
+            t"better to think of endpoints as just other components."
         ),
         Paragraph(
             "Component-based endpoints can only have one generic argument which is "
@@ -221,22 +221,26 @@ def web_framework(request: Request) -> Page:
         Paragraph("Here is an example where we create two component-based endpoints:"),
         CodeBlock(
             """
+            from typing import Self, override
+
+            from ludic.catalog.buttons import ButtonDanger, ButtonPrimary
+            from ludic.catalog.forms import Form
+            from ludic.catalog.items import Pairs
+            from ludic.html import div
             from ludic.web import Endpoint
             from ludic.web.datastructures import FormData
 
+            from your_app.attrs import ContactAttrs
+            from your_app.components import Body, Header
             from your_app.database import db
             from your_app.pages import Page
-            from your_app.models import Person
-            from your_app.components import Header, Body
 
 
             @app.get("/")
             async def index() -> Page:
                 return Page(
                     Header("Click To Edit"),
-                    Body(*[
-                        await Contact.get(contact_id) for contact_id in db.contacts
-                    ]),
+                    Body([await Contact.get(id) for id in db.contacts]),
                 )
 
 
@@ -287,137 +291,183 @@ def web_framework(request: Request) -> Page:
         Paragraph(
             t"One benefit of this approach is that you can create components that "
             t"generate the URL path for other component-based endpoints with the "
-            t"{Code('url_for')} method. More about that in the next section."
+            t"{Code('url_for')} method. It fills in the parameters of the path from "
+            t"the attributes, if both endpoints have the same type of attributes."
         ),
-        H3("Reverse URL Lookups"),
+        H2("Addresses of Handlers"),
         Paragraph(
-            "There are two possible ways to generate the URL for a particular route "
-            "handled by an endpoint:"
-        ),
-        List(
-            Item(Code("Request.url_for")),
-            Item(Code("Endpoint.url_for")),
-        ),
-        b(Code("Request.url_for(endpoint: Callable[..., Any] | str, ...)")),
-        Paragraph(
-            t"This method is available on the {Code('ludic.web.requests.Request')} "
-            t"object. It generates and {Code('URLPath')} object for a given endpoint."
-        ),
-        MessageWarning(
-            Title("Host header poisoning"),
-            Paragraph(
-                t"{Code('Request.url_for(...)')} returns an "
-                t"{i('absolute')} URL whose scheme and host are derived from the "
-                t"incoming request – ultimately from the HTTP {Code('Host')} header "
-                t"(and {Code('X-Forwarded-*')} headers when proxy headers are "
-                t"trusted). If your app accepts requests with an untrusted "
-                t"{Code('Host')}, an attacker can poison every absolute URL you "
-                t"render – including {Code('hx-get')} / {Code('hx-post')} attributes, "
-                t"links, redirects, and links sent in outbound messages – pointing "
-                t"the browser at an attacker-controlled domain."
-            ),
-            Paragraph("Mitigations:"),
-            List(
-                Item(
-                    "Prefer ",
-                    Code("request.url_path_for(...)"),
-                    " – or ",
-                    Code("request.url_for(...).path"),
-                    " – for in-app links and HTMX attributes. Relative paths "
-                    "cannot be poisoned and are usually what you want anyway.",
-                ),
-                Item(
-                    "Install ",
-                    Code("starlette.middleware.trustedhost.TrustedHostMiddleware"),
-                    " with an explicit ",
-                    Code("allowed_hosts"),
-                    " list so the app rejects requests with a forged ",
-                    Code("Host"),
-                    " header before any handler runs.",
-                ),
-                Item(
-                    "Behind a reverse proxy or CDN, configure ",
-                    Code("ProxyHeadersMiddleware"),
-                    " (or an equivalent) with a trusted-proxy allowlist so ",
-                    Code("X-Forwarded-Host"),
-                    " / ",
-                    Code("X-Forwarded-Proto"),
-                    " are only honored from your own infrastructure.",
-                ),
-            ),
-            Paragraph(
-                t"FastAPI users get the same exposure: the FastAPI integration "
-                t"wraps the incoming request in Ludic's {Code('Request')}, so "
-                t"{Code('Request.url_for(...)')} is reachable from FastAPI "
-                t"handlers and the same advice applies.",
-            ),
-        ),
-        b(Code("Endpoint.url_for(endpoint: type[RoutedProtocol] | str, ...)")),
-        Paragraph(
-            t"This method is available on a component-based endpoint. It has one small "
-            t"advantage over the {Code('request')}'s method – if the destination "
-            t"component defines the same attributes, the path parameters are "
-            t"automatically extracted so you don't need to pass them via key-word "
-            t"arguments. Here are examples:"
-        ),
-        List(
-            Item(
-                t"{Code('ContactForm(...).url_for(Contact)')}"
-                t" – Even though the {Code('ContactForm')} endpoint requires the "
-                t"{Code('id')} path parameter, it is automatically extracted from "
-                t"{Code('ContactForm(...).attrs')} since the {Code('ContactForm')} and "
-                t"{Code('Contact')} share the same attributes – {Code('ContactAttrs')}."
-            ),
-            Item(
-                t"If these attribute types are not equal, you need to specify the URL "
-                t"path parameter explicitly, e.g. "
-                t"{Code('ContactForm(...).url_for(Foo, id=self.attrs["foo_id"])')}.",
-            ),
-            Item(
-                t"If the first argument to {Code('url_for')} is the name of the "
-                t"endpoint, you need to always specify the URL path parameters "
-                t"explicitly."
-            ),
-        ),
-        H3("Handler Responses"),
-        Paragraph(
-            t"Your handler is not required to return only a valid element or "
-            t"component, you can also modify headers, status code, or return a "
-            t"{Code('JSONResponse')}:"
+            t"Pass the handler itself to {Code('request.url_path_for')}, together with "
+            t"the parameters of its path:"
         ),
         CodeBlock(
             """
-            from ludic import types
-            from ludic.html import div
+            from ludic.html import a, button, div, p
+            from ludic.web import LudicApp, Request
+
+            app = LudicApp()
+
+
+            @app.get("/users/{id:int}")
+            def detail(id: int) -> p:
+                return p(t"User {id}")
+
 
             @app.get("/")
-            def index() -> tuple[div, types.Headers]:
-                return div("Headers Example"), {"Content-Type": "..."}
+            def index(request: Request) -> div:
+                url = request.url_path_for(detail, id=1)  # "/users/1"
+                return div(
+                    a("Profile", href=url),
+                    button("Refresh", hx_get=f"{url}?tab=posts"),
+                )
             """,
             language="python",
         ),
         Paragraph(
-            "When it comes to the handler's return type, you have the following "
-            "options:"
+            "The address always leads to this very handler, even if another module has "
+            "a function of the same name. It can be a function, a method or an "
+            "endpoint class, registered in this app, in a mounted one or in a router "
+            "included in FastAPI. If the parameters do not fit, the error says which "
+            "ones the path needs."
         ),
+        Paragraph(
+            t"Outside of a request, {Code('app.url_path_for(detail, id=1)')} does the "
+            t"same. Inside of an {Code('Endpoint')}, "
+            t"{Code('self.url_for(Item).path')} also fills in the parameters from its "
+            t"attributes."
+        ),
+        H3("When to Use a Name"),
+        Paragraph(
+            "Use a name for a route without a handler of yours, such as static files, "
+            "or when importing the handler would create a circular import:"
+        ),
+        CodeBlock(
+            """
+            from starlette.staticfiles import StaticFiles
+
+            app.mount("/static", StaticFiles(directory="static"), name="static")
+
+            app.url_path_for("static", path="style.css")  # "/static/style.css"
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"A name leads to the first route that has it, so choose a unique one: "
+            t"{Code('@app.get("/users", name="users")')}. For a route in a mounted "
+            t"app, write the name of the mount before it: {Code('"admin:users"')}."
+        ),
+        H3("Parameters and Queries"),
+        Paragraph(
+            t"The parameters are quoted, so a value always stays in its part of the "
+            t"path. Do not quote it yourself: with {Code('name="Who?"')}, the address "
+            t"is {Code('/users/Who%3F')}. A value with a slash needs a route that "
+            t"allows it, such as {Code('/files/{name:path}')}. For another route, "
+            t"{Code('url_path_for')} raises an error that says so."
+        ),
+        Paragraph(
+            t"For the same reason, a query does not belong in a parameter. Add it "
+            t"after the address, and use {Code('urlencode')} for values that come from "
+            t"users:"
+        ),
+        CodeBlock(
+            """
+            from urllib.parse import urlencode
+
+            f"{request.url_path_for('static', path='style.css')}?v=3"
+            f"{request.url_path_for(search)}?{urlencode({'q': text})}"
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"{Code('request.url_for')} returns the same address with the scheme and "
+            t"the host of the request. Prefer {Code('url_path_for')} for links inside "
+            t"of the app."
+        ),
+        MessageWarning(
+            Title("The host comes from the request"),
+            Paragraph(
+                t"{Code('request.url_for')} takes the host from the {Code('Host')} "
+                t"header, and a client can send any host there. An address in an email "
+                t"or in a cached page could then lead to a foreign server. If you need "
+                t"full addresses:"
+            ),
+            List(
+                Item(
+                    t"Add {Code('TrustedHostMiddleware')} from "
+                    t"{Code('starlette.middleware.trustedhost')} with your "
+                    t"{Code('allowed_hosts')}. It rejects requests for other hosts."
+                ),
+                Item(
+                    t"Behind a proxy, let the server accept {Code('X-Forwarded-*')} "
+                    t"headers only from that proxy, for example with "
+                    t"{Code('--forwarded-allow-ips')} of uvicorn."
+                ),
+            ),
+            Paragraph("The same is true for FastAPI."),
+        ),
+        H2("Requests and Responses"),
+        H3("Handler Responses"),
+        Paragraph("A handler can return:"),
         List(
-            Item(Code("BaseElement"), " – any element or component"),
+            Item(t"{b('An element')} or a component."),
             Item(
-                Code("tuple[BaseElement, int]"),
-                " – any element or component and a status code",
+                t"{b('A list or a generator')} of elements, for example rows for the "
+                t"end of a table."
             ),
             Item(
-                Code("tuple[BaseElement, types.Headers]"),
-                " – any element or component and headers as a dict",
+                t"{b('A t-string')}, such as {Code('t"Hello {b(name)}"')}. Its text is "
+                t"escaped, also tags that you write in it, so use elements for them. "
+                t"With the header {Code('{"Content-Type": "text/javascript"}')}, it is "
+                t"JavaScript and its values are data, see {
+                    Link(
+                        'Values in Code',
+                        to=f'{request.url_path_for("docs:security")}#responses',
+                    )
+                }."
             ),
             Item(
-                Code("tuple[BaseElement, int, types.Headers]"),
-                " – any element or component, status code, and headers",
+                t"{b('Safe')} from {Code('ludic.types')} and the result of "
+                t"{Code('to_html()')}, which are finished HTML. Never put in "
+                t"{Code('Safe')} what a user wrote. Any other text is a plain text."
             ),
             Item(
-                Code("starlette.responses.Response"),
-                t" – valid Starlette {Code('Response')} object",
+                t"{b('A response')} of {
+                    Link('Starlette', to='https://www.starlette.io/responses/')
+                }, such as {Code('RedirectResponse')} or {Code('JSONResponse')}."
             ),
+            Item(
+                t"{b('Nothing')}. The answer is 204, or an empty page when htmx sends "
+                t"{Code('DELETE')}, see {
+                    Link('Empty Responses', to=f'{htmx_url}#empty-responses')
+                }."
+            ),
+        ),
+        Paragraph(
+            "All of them except a response can have a status, headers or both. The "
+            "return type can be a union:"
+        ),
+        CodeBlock(
+            """
+            from ludic.catalog.forms import Form
+            from ludic.html import li, p
+            from starlette.responses import RedirectResponse
+
+            @app.get("/names")
+            def names() -> list[li]:
+                return [li(name) for name in ("Ann", "Bob")]
+
+            @app.post("/names")
+            def add_name() -> tuple[list[li], int]:
+                return [li("Eve")], 201
+
+            @app.get("/orders/{id:int}")
+            def order(id: int) -> tuple[p, int, dict[str, str]]:
+                return p("Not found."), 404, {"Cache-Control": "no-store"}
+
+            @app.post("/orders")
+            def create_order(data: Parser[OrderAttrs]) -> Form | RedirectResponse:
+                ...  # the form with errors, or a redirect
+            """,
+            language="python",
         ),
         H3("Handler Arguments"),
         Paragraph(
@@ -427,8 +477,7 @@ def web_framework(request: Request) -> Page:
         List(
             Item(
                 Code("<name>: <type>"),
-                " if the endpoint accepts path parameters, they can be specified in ",
-                "the handler's arguments",
+                " a parameter of the path. Write only those that the handler uses",
             ),
             Item(
                 Code("<name>: str | None"),
@@ -449,6 +498,11 @@ def web_framework(request: Request) -> Page:
                 Code("data: FormData"),
                 " an immutable multi-dict, containing both file uploads and text input "
                 "from form submission",
+            ),
+            Item(
+                Code("data: Parser[<attrs>]"),
+                " a form with checked and converted values, see ",
+                Link("Forms", to=forms_url),
             ),
             Item(
                 Code("headers: Headers"),
@@ -473,8 +527,8 @@ def web_framework(request: Request) -> Page:
         ),
         List(
             Item(
-                t"The value is always a string. Convert it in the handler and handle "
-                t"invalid input."
+                "The value is always a string. Convert it in the handler and handle "
+                "invalid input."
             ),
             Item(
                 t"An empty parameter, as in {Code('?page=')}, is an empty string, not "
@@ -497,31 +551,24 @@ def web_framework(request: Request) -> Page:
             "future.",
         ),
         Paragraph(
-            t"The {Code('ludic.parsers')} module contains helpers for parsing "
-            t"{Code('FormData')}. The way it works is that you define {Code('Attrs')} "
-            t"class with {Code('Annotated')} arguments like here:"
+            t"Parsers need {Code('ludic[full]')}. "
+            t"A {Code('Parser')} reads a form, converts every value to the type of its "
+            t"attribute and collects the errors:"
         ),
         CodeBlock(
             """
-            class PersonAttrs(Attrs):
-                id: NotRequired[int]
-                name: Annotated[str, parse_name]
-                email: Annotated[str, parse_email]
-            """,
-            language="python",
-        ),
-        Paragraph(
-            t"Now you can use the {Code('Parser')} class to annotate arguments of your "
-            t"handler. The parser will attempt to parse form data if any "
-            t"{Code('Callable')} is found in the metadata argument of "
-            t"{Code('Annotated')}:"
-        ),
-        CodeBlock(
-            """
+            from typing import NotRequired
+
+            from ludic.attrs import Attrs
+            from ludic.html import div
             from ludic.web.parsers import Parser
 
+            class PersonAttrs(Attrs):
+                name: str
+                age: NotRequired[int]
+
             @app.put("/people/{id}")
-            async def update_person(cls, id: str, data: Parser[PersonAttrs]) -> div:
+            async def update_person(id: int, data: Parser[PersonAttrs]) -> div:
                 person = db.people.get(id)
                 person.update(data.validate())
                 return div(...)  # return updated person
@@ -529,31 +576,27 @@ def web_framework(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"The {Code('Parser.validate()')} uses {
-                Link('typeguard', to='https://typeguard.readthedocs.io/')
-            } to validate the "
-            t"form data. If the validation fails, the method raises "
-            t"{Code('ludic.parsers.ValidationError')} if the request's form data are "
-            t"not valid. If unhandled, this results in {Code('403')} status code."
+            t"If a value does not fit, {Code('validate()')} raises "
+            t"{Code('ludic.web.parsers.ValidationError')}. If you do not handle it, "
+            t"the response has the status {Code('400')}. {Link('Forms', to=forms_url)} "
+            t"shows how to display the messages at the fields, and which types, lists "
+            t"and files a form can have."
         ),
         H3("Parsing Collections"),
         Paragraph(
-            t"You can also use the {Code('ListParser')} class to parse a list of data. "
-            t"It parses form data in a way similar to the {Code('Parser')} class, "
-            t"however, it expects the form data to have the identifier column as key. "
-            t"For example, we want to parse a first and last name columns from a list "
-            t"of people, here are the example form data the {Code('ListParser')} is "
-            t"able to handle:"
+            t"A {Code('ListParser')} reads a form with many rows, such as a table with "
+            t"inputs. The name of each field has the name of the column, the name of "
+            t"the identifier and its value:"
         ),
         CodeBlock(
             """
-            first_name:id:1=Joe&
-            first_name:id:2=Jane&
-            last_name:id:1=Smith&
+            first_name:id:1=Joe
+            first_name:id:2=Jane
+            last_name:id:1=Smith
             last_name:id:2=Doe
             """
         ),
-        Paragraph("This would be transformed in the following structure:"),
+        Paragraph("It becomes a list of dictionaries:"),
         CodeBlock(
             """
             [
@@ -563,20 +606,27 @@ def web_framework(request: Request) -> Page:
             """,
             language="python",
         ),
-        Paragraph(
-            t"This is how you could use the {Code('ListParser')} to parse a list of "
-            t"this kind of data from your view:"
-        ),
+        Paragraph("Annotate the argument of the handler:"),
         CodeBlock(
             """
             from ludic.web.parsers import ListParser
 
+            class PersonAttrs(Attrs):
+                id: int
+                first_name: str
+                last_name: str
+
             @app.put("/people/")
-            async def update_people(cls, id: str, data: ListParser[PersonAttrs]) -> div:
-                people.update(data.validate())
+            async def update_people(data: ListParser[PersonAttrs]) -> div:
+                people = data.validate()
                 return div(...)  # return updated people
             """,
             language="python",
+        ),
+        Paragraph(
+            t"It converts the values like {Code('Parser')}, but it stops at the first "
+            t"error and does not read lists and files. An identifier that the class "
+            t"does not have is an error too."
         ),
         H2("Error Handlers"),
         Paragraph(
@@ -607,13 +657,18 @@ def web_framework(request: Request) -> Page:
             language="python",
         ),
         Paragraph(
-            t"Optionally, you can use the {Code('request: Request')} and "
-            t"{Code('exc: Exception')} arguments for the handler:"
+            "The response has the status of the exception. These handlers can return "
+            "the same as the others, so a status in a tuple wins. They can also take "
+            "the request and the exception, with types or without them:"
         ),
         CodeBlock(
             """
-            @app.exception_handler(500)
-            async def server_error(request: Request, exc: Exception) -> Page: ...
+            class SoldOutError(Exception): ...
+
+
+            @app.exception_handler(SoldOutError)
+            def sold_out(request, exc):
+                return Page(Header("Sold Out"), Body(Paragraph(str(exc)))), 409
             """,
             language="python",
         ),

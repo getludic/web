@@ -60,7 +60,6 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
             },
             ("h1", "h2", "h3", "h4"): {
                 "color": theme.colors.dark.darken(1),
-                "font-family": theme.fonts.secondary,
                 "font-weight": "800",
                 "letter-spacing": "-0.01em",
             },
@@ -159,7 +158,6 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
 
         return HtmlPage(
             Head(
-                meta(name="viewport", content="width=device-width, initial-scale=1"),
                 meta(name="description", content=description),
                 meta(name="author", content=config.AUTHOR),
                 meta(name="robots", content="index, follow"),

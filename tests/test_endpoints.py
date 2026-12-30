@@ -41,6 +41,9 @@ routes: list[str] = [
     "/docs/integrations/",
     "/docs/performance/",
     "/docs/t-strings/",
+    "/docs/themes/",
+    "/docs/forms/",
+    "/docs/checks/",
     "/docs/comparison/",
     "/examples/",
     "/examples/bulk-update/",
@@ -48,6 +51,7 @@ routes: list[str] = [
     "/examples/click-to-load/",
     "/examples/delete-row/",
     "/examples/edit-row/",
+    "/examples/form-errors/",
     "/examples/infinite-scroll/",
     "/examples/inline-validation/",
     "/examples/lazy-loading/",
@@ -94,7 +98,7 @@ def test_markdown_keeps_code_and_drops_live_demos() -> None:
     with TestClient(app) as client:
         text = client.get("/examples/click-to-edit.md").text
         assert text.startswith("# Click To Edit\n")
-        assert "```python\nfrom typing import Annotated\n" in text
+        assert "```python\nfrom typing import Annotated, NotRequired\n" in text
         assert "## Demo" not in text
         assert "<" not in text.split("```")[0]
 
@@ -236,8 +240,8 @@ def test_pages_have_light_and_dark_styles() -> None:
         assert html.count("<style") == 1  # fonts
         assert 'media="(prefers-color-scheme: dark)" id="ludic-dark-styles"' in html
         light, dark = get_style_links(html)
-        assert "html { color-scheme: light; }" in client.get(light).text
-        assert "html { color-scheme: dark; }" in client.get(dark).text
+        assert "color-scheme: light;" in client.get(light).text
+        assert "color-scheme: dark;" in client.get(dark).text
         assert 'class="color-scheme-toggle"' in html
 
 

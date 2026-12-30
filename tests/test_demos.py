@@ -80,7 +80,10 @@ def test_delete_row() -> None:
     with TestClient(app) as client:
         assert client.get("/demos/delete-row/").status_code == 200
         assert client.get("/demos/delete-row/people/").status_code == 200
-        response = client.delete("/demos/delete-row/people/1")
+        # Without the header of htmx, the response would be 204.
+        response = client.delete(
+            "/demos/delete-row/people/1", headers={"HX-Request": "true"}
+        )
         assert response.status_code == 200
         assert response.text == ""
 
@@ -129,10 +132,9 @@ def test_cascading_selects() -> None:
     with TestClient(app) as client:
         assert client.get("/demos/cascading-selects/").status_code == 200
         assert client.get("/demos/cascading-selects/models/").status_code == 404
-        assert (
-            client.get("/demos/cascading-selects/models/?manufacturer=audi").status_code
-            == 200
-        )
+        response = client.get("/demos/cascading-selects/models/?manufacturer=audi")
+        assert response.status_code == 200
+        assert response.text.count('id="models"') == 1
 
 
 def test_inline_validation() -> None:
@@ -144,13 +146,13 @@ def test_inline_validation() -> None:
         assert index.status_code == 200
         assert f'hx-post="{base}/contact/email/"' in index.text
         assert f'hx-post="{base}/contact/"' in index.text
-        assert "error-message" not in index.text
+        assert "form-error" not in index.text
 
         for url in (f"{base}/contact/email/", f"{base}/contact/"):
             for email, error in (("", invalid), ("a@b", invalid), ("a@b.c", taken)):
                 response = client.post(url, data={"email": email, "first_name": "Joe"})
                 assert response.status_code == 200
-                assert 'class="email-field error"' in response.text
+                assert 'aria-invalid="true"' in response.text
                 assert error in response.text
         assert 'value="Joe"' in response.text
 
@@ -158,8 +160,8 @@ def test_inline_validation() -> None:
         assert 'value="&quot;&gt;&lt;script&gt;"' in escaped.text
 
         valid = client.post(f"{base}/contact/email/", data={"email": "test@test.com"})
-        assert 'class="email-field valid"' in valid.text
-        assert "error-message" not in valid.text
+        assert 'value="test@test.com"' in valid.text
+        assert "form-error" not in valid.text
 
         signup = client.post(f"{base}/contact/", data={"email": "test@test.com"})
         assert "Thank you for signing up!" in signup.text
@@ -175,6 +177,40 @@ def test_inline_validation_is_fast_for_long_emails() -> None:
         )
         assert time.perf_counter() - start < 5
         assert "Please enter a valid email" in response.text
+
+
+def test_form_errors() -> None:
+    url = "/demos/form-errors/"
+    wrong = {"email": '"><script>', "amount": "50", "deliver_on": "tomorrow"}
+    right = {"email": "ann@example.com", "amount": "2", "is_gift": "on"}
+
+    with TestClient(app) as client:
+        # The example contains the form itself, so it works without JavaScript.
+        example = client.get("/examples/form-errors")
+        assert f'method="post" action="{url}" hx-post="{url}"' in example.text
+        assert 'class="form-error"' not in client.get(url).text
+
+        for headers in ({}, {"HX-Request": "true"}):
+            response = client.post(url, data=wrong, headers=headers)
+            assert response.status_code == 200
+            assert response.text.startswith("<!doctype html>")
+            assert 'id="order"' in response.text
+            for message in (
+                "Enter an email address.",
+                "Order 1 to 10 teapots.",
+                "Enter a date.",
+            ):
+                assert message in response.text
+            assert 'value="&quot;&gt;&lt;script&gt;"' in response.text
+            assert 'value="50"' in response.text
+
+        empty = client.post(url, data={"email": "", "amount": "", "deliver_on": ""})
+        assert "Enter a whole number." in empty.text
+
+        saved = client.post(url, data={**right, "deliver_on": ""})
+        assert "Teapots: 2" in saved.text
+        assert "delivery: as soon as possible" in saved.text
+        assert "wrapped as a gift: yes" in saved.text
 
 
 def test_progress_bar_stops_polling() -> None:

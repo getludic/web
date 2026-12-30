@@ -64,7 +64,9 @@ async def click_to_load(request: Request) -> Page:
 
             from ludic.catalog.tables import Table, TableHead, TableRow
             from ludic.components import Blank, Component
+            from ludic.html import td
             from ludic.web import Endpoint, LudicApp
+            from ludic.web.datastructures import QueryParams
 
             from your_app.attrs import ContactAttrs, ContactsSliceAttrs
             from your_app.database import db
@@ -74,7 +76,7 @@ async def click_to_load(request: Request) -> Page:
 
             @app.get("/")
             async def table_of_contacts() -> ContactsTable:
-                return ContactsTable(await ContactsSlice.get(QueryParams(page=1))),
+                return ContactsTable(await ContactsSlice.get(QueryParams(page=1)))
 
             @app.endpoint("/contacts/")
             class ContactsSlice(Endpoint[ContactsSliceAttrs]):
@@ -87,7 +89,7 @@ async def click_to_load(request: Request) -> Page:
                 def render(self) -> Blank[TableRow]:
                     next_page = self.attrs["page"] + 1
                     return Blank(
-                        *(
+                        (
                             TableRow(contact["id"], contact["name"], contact["email"])
                             for contact in self.attrs["contacts"]
                         ),

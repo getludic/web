@@ -11,6 +11,7 @@ from web.pages import Page
 
 def integrations(request: Request) -> Page:
     styles_url = request.url_path_for("docs:styles")
+    web_framework_url = request.url_path_for("docs:web_framework")
     return Page(
         H1("Other Integrations"),
         Paragraph(
@@ -56,23 +57,19 @@ def integrations(request: Request) -> Page:
         CodeBlock(
             """
             from fastapi import FastAPI
-            from ludic.html import html, head, body, div, h1, p, title, b
+            from ludic.catalog.pages import Body, Head, HtmlPage
             from ludic.contrib.fastapi import LudicRoute
+            from ludic.html import b, h1, main, p
 
             app = FastAPI()
             app.router.route_class = LudicRoute
 
             @app.get("/")
-            def index() -> html:
-                return html(
-                    head(title("My Page")),
-                    body(
-                        div(
-                            h1("My Homepage"),
-                            p(t"Hello {b('World!')}"),
-                            id="container",
-                        )
-                    )
+            def index() -> HtmlPage:
+                return HtmlPage(
+                    Head(title="My Page"),
+                    Body(main(h1("My Homepage"), p(t"Hello {b('World!')}"))),
+                    lang="en",
                 )
             """,
             language="python",
@@ -83,6 +80,7 @@ def integrations(request: Request) -> Page:
             """
             import json
             from fastapi import FastAPI, Request
+            from ludic.attrs import GlobalAttrs
             from ludic.catalog.pages import HtmlPage, Head, Body
             from ludic.catalog.headers import H1
             from ludic.catalog.typography import Code, CodeBlock, Link, Paragraph
@@ -101,7 +99,7 @@ def integrations(request: Request) -> Page:
                         Body(
                             Center(
                                 Stack(*self.children, **self.attrs),
-                                style={"padding-block": "xxl"},
+                                style={"padding-block": self.theme.sizes.xxl},
                             ),
                             htmx_version="2.0.11",
                         ),
@@ -130,6 +128,142 @@ def integrations(request: Request) -> Page:
                     to=f'{styles_url}#linked-styles-in-other-frameworks',
                 )
             }."
+        ),
+        H3("Status and Headers"),
+        Paragraph(
+            t"Return a pair of an element and a status, of an element and headers, or "
+            t"all three. The argument {Code('status_code')} of a route works too:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import p
+
+            @app.get("/orders/{id}")
+            def order(id: int) -> tuple[p, int]:
+                return p(t"Order {id} does not exist."), 404
+
+            @app.post("/orders")
+            def create_order() -> tuple[p, int, dict[str, str]]:
+                return p("Saved."), 201, {"HX-Trigger": "orderCreated"}
+
+            @app.post("/notes", status_code=201)
+            def create_note() -> p:
+                return p("Saved.")
+            """,
+            language="python",
+        ),
+        H3("Lists, T-Strings and Nothing"),
+        Paragraph(
+            t"A handler can also return a list or a generator of elements, a t-string "
+            t"or {Code('Safe')}, as {
+                Link('in LudicApp', to=f'{web_framework_url}#handler-responses')
+            }. Everything else stays JSON, as usual in FastAPI:"
+        ),
+        CodeBlock(
+            """
+            from ludic.html import li
+
+            @app.get("/names")
+            def names() -> list[li]:
+                return [li(name) for name in ("Ann", "Bob")]
+
+            @app.delete("/names/{id}")
+            def delete_name(id: int) -> None:
+                ...  # htmx gets an empty page and removes the target
+
+            @app.delete("/drafts/{id}", status_code=204)
+            def delete_draft(id: int) -> None:
+                ...  # htmx leaves the page as it is
+
+            @app.post("/drafts/{id}/close")
+            def close_draft(id: int) -> tuple[None, int]:
+                return None, 204  # the same
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Without a return type, {Code('None, 204')} is an empty response only for "
+            t"a request from htmx. Other requests get it as JSON."
+        ),
+        H3("Cookies and Headers"),
+        Paragraph(
+            t"Set them in the parameter {Code('response')}, as in the documentation of "
+            t"FastAPI:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import Response
+            from ludic.html import p
+
+            @app.post("/language/{code}")
+            def set_language(code: str, response: Response) -> p:
+                response.set_cookie("language", code)
+                return p("Saved.")
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"Handlers can be functions, methods, objects with {Code('__call__')} and "
+            t"{Code('functools.partial')}."
+        ),
+        H3("Forms"),
+        Paragraph("Forms need a few more packages:"),
+        CodeBlock('pip install "ludic[full,fastapi]"', language="sh"),
+        Paragraph("Without them, the parser does not notice that a field is missing."),
+        Paragraph(
+            t"A handler takes a {Code('Parser')} or a {Code('ListParser')}, as in a "
+            t"{Code('LudicApp')}. {
+                Link('Forms', to=request.url_path_for('docs:forms'))
+            } describes the types, the messages and the fields. The return type "
+            t"can be a union, for example of a form and a redirect:"
+        ),
+        CodeBlock(
+            """
+            from typing import Annotated
+
+            from fastapi.responses import RedirectResponse
+            from ludic.attrs import Attrs
+            from ludic.catalog.buttons import ButtonPrimary
+            from ludic.catalog.forms import FieldMeta, Form, create_fields
+            from ludic.web.parsers import Parser, ValidationError
+
+            class ContactAttrs(Attrs):
+                name: Annotated[str, FieldMeta()]
+                age: Annotated[int, FieldMeta(type="number")]
+
+            @app.post("/contacts")
+            def create_contact(
+                data: Parser[ContactAttrs],
+            ) -> Form | RedirectResponse:
+                try:
+                    contact = data.validate()
+                except ValidationError as error:
+                    fields = create_fields(
+                        data.form_data, spec=ContactAttrs, errors=error.errors
+                    )
+                    return Form(
+                        *fields,
+                        ButtonPrimary("Save"),
+                        method="post",
+                        action="/contacts",
+                    )
+                ...  # save the contact
+                return RedirectResponse("/", status_code=303)
+            """,
+            language="python",
+        ),
+        Paragraph(
+            t"A function for {Code('Depends')} cannot take a {Code('Parser')}. Create "
+            t"it there from the form of the request:"
+        ),
+        CodeBlock(
+            """
+            from fastapi import Request
+
+            async def get_contact(request: Request) -> ContactAttrs:
+                return Parser[ContactAttrs](await request.form()).validate()
+            """,
+            language="python",
         ),
         H3("Manual Response Handling"),
         Paragraph(t"If you need more control, use {Code('LudicResponse')} explicitly:"),
@@ -170,7 +304,7 @@ def integrations(request: Request) -> Page:
         ),
         H2("Django", id="django"),
         Paragraph(
-            "This guide wil walk you through integration of the Ludic framework with "
+            "This guide will walk you through integration of the Ludic framework with "
             "a Django project. We will cover the necessary setup steps, how to "
             "configure middleware, and provide examples of how to use Ludic in your "
             "Django views."
@@ -206,23 +340,17 @@ def integrations(request: Request) -> Page:
         CodeBlock(
             """
             from django.http import HttpRequest
+            from ludic.catalog.pages import Body, Head, HtmlPage
             from ludic.contrib.django import LudicResponse
-            from ludic.html import html, head, body, div, h1, p, title, b
+            from ludic.html import b, h1, main, p
 
 
             def index(request: HttpRequest) -> LudicResponse:
                 return LudicResponse(
-                    html(
-                        head(
-                            title("My Page"),
-                        ),
-                        body(
-                            div(
-                                h1("My Homepage"),
-                                p(t"Hello {b("World!")}"),
-                                id="container",
-                            )
-                        )
+                    HtmlPage(
+                        Head(title="My Page"),
+                        Body(main(h1("My Homepage"), p(t"Hello {b("World!")}"))),
+                        lang="en",
                     )
                 )
             """,
@@ -289,6 +417,84 @@ def integrations(request: Request) -> Page:
             t"If you keep the {Code('LudicMiddleware')} in the {Code('MIDDLEWARE')} "
             t"variable as the last, you can directly return Ludic components in your "
             t"views, without wrapping them in the {Code('LudicResponse')} class.",
+        ),
+        Paragraph(
+            t"{Code('LudicResponse("text")')} escapes the text like an element does. "
+            t"The values in a t-string are written for the {Code('content_type')} of "
+            t"the response, for example as data in {Code('text/javascript')}. {
+                Link(
+                    'Values in Code',
+                    to=f'{request.url_path_for("docs:security")}#responses',
+                )
+            } has an example."
+        ),
+        H3("Forms", id="django-forms"),
+        Paragraph("Forms need a few more packages:"),
+        CodeBlock('pip install "ludic[full,django]"', language="sh"),
+        Paragraph("Without them, the parser does not notice that a field is missing."),
+        Paragraph(
+            t"Give {Code('request.POST')} to a {Code('Parser')}. {
+                Link('Forms', to=request.url_path_for('docs:forms'))
+            } describes the types, the messages and the fields. The view shows the "
+            t"empty form, and shows it again with the messages if something is wrong:"
+        ),
+        CodeBlock(
+            """
+            from typing import Annotated
+
+            from django.http import HttpRequest, HttpResponse
+            from django.middleware.csrf import get_token
+            from django.shortcuts import redirect
+            from ludic.attrs import Attrs
+            from ludic.catalog.buttons import ButtonPrimary
+            from ludic.catalog.forms import FieldMeta, Form, create_fields
+            from ludic.catalog.pages import Body, Head, HtmlPage
+            from ludic.contrib.django import LudicResponse
+            from ludic.html import input
+            from ludic.web.parsers import Parser, ValidationError
+
+
+            class ContactAttrs(Attrs):
+                name: Annotated[str, FieldMeta()]
+                age: Annotated[int, FieldMeta(type="number")]
+
+
+            def create_contact(request: HttpRequest) -> HttpResponse:
+                data = Parser[ContactAttrs](request.POST)
+                errors: dict[str, str] = {}
+
+                if request.method == "POST":
+                    try:
+                        contact = data.validate()
+                    except ValidationError as error:
+                        errors = error.errors
+                    else:
+                        ...  # save the contact
+                        return redirect("/")
+
+                token = input(
+                    type="hidden", name="csrfmiddlewaretoken", value=get_token(request)
+                )
+                fields = create_fields(data.form_data, spec=ContactAttrs, errors=errors)
+                return LudicResponse(
+                    HtmlPage(
+                        Head(title="New Contact"),
+                        Body(Form(token, *fields, ButtonPrimary("Save"), method="post")),
+                        lang="en",
+                    )
+                )
+            """,  # noqa: E501
+            language="python",
+        ),
+        List(
+            Item(
+                t"The form needs the hidden field with the token. Without it, Django "
+                t"answers with the status 403."
+            ),
+            Item(
+                t"Files are only in {Code('request.FILES')}, which {Code('Parser')} "
+                t"does not read."
+            ),
         ),
         H2("Jinja2 Templates", id="jinja2"),
         Paragraph(
