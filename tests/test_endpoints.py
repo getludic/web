@@ -203,6 +203,19 @@ def test_headings_do_not_skip_levels() -> None:
                 assert level <= previous + 1, (url, levels)
 
 
+def test_only_small_controls_have_a_tooltip() -> None:
+    small = {"a", "abbr", "button", "img", "input", "select", "textarea"}
+    with TestClient(app) as client:
+        paths = [
+            app.url_path_for(f"{section.name}:{page.name}")
+            for section in SECTIONS
+            for page in section.pages
+        ]
+        for path in ("/", *paths):
+            tags = re.findall(r"<(\w+)\s[^>]*?\btitle=", client.get(path).text)
+            assert set(tags) <= small, path
+
+
 def test_every_page_links_its_markdown_version() -> None:
     with TestClient(app) as client:
         for section in SECTIONS:

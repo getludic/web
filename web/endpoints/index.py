@@ -330,13 +330,15 @@ class HomeSection(Component[AnyChildren, SectionAttrs]):
         header: list[h2 | p] = [h2(self.attrs["title"])]
         if lead := self.attrs.get("lead"):
             header.append(p(lead, classes=["lead"]))
+        attrs = self.attrs_for(section)
+        attrs.pop("title", None)  # It would be a tooltip over the whole section
         return section(
             div(
                 div(*header, classes=["section-header"]),
                 *self.children,
                 classes=["section-content"],
             ),
-            **self.attrs_for(section),
+            **attrs,
         )
 
 

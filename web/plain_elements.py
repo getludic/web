@@ -239,6 +239,9 @@ class ExampleFrame(Component[NoChildren, ExampleFrameAttrs]):
 
     @override
     def render(self) -> div:
+        # The attribute title could show a tooltip over the whole example.
         return div(
-            iframe(src=self.attrs["src"], title=self.attrs["title"], loading="lazy")
+            iframe(
+                src=self.attrs["src"], aria_label=self.attrs["title"], loading="lazy"
+            )
         )
