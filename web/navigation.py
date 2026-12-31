@@ -38,6 +38,10 @@ class Section:
     description: str
     pages: tuple[PageInfo, ...]
 
+    @property
+    def short_title(self) -> str:
+        return "Docs" if self.name == "docs" else self.title
+
 
 HOME = PageInfo(
     "index",

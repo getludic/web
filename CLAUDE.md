@@ -35,13 +35,16 @@ This is the homepage for The Ludic Framework (https://github.com/getludic/ludic)
 - **web/endpoints/docs/**: Comprehensive documentation including getting started guides, component guides, HTMX integration, and styling
 - **web/endpoints/demos/**: Interactive HTMX demos (bulk update, click-to-edit, lazy loading, infinite scroll, etc.)
 - **web/endpoints/examples/**: Code examples corresponding to the demos
-- **web/endpoints/search.py**: Full-text search functionality with TF-IDF ranking
+- **web/endpoints/search.py**: Answers the search field in the header
 - **web/endpoints/status.py**: Health check and status endpoint
 
 #### Search System
-- **web/search/index.py**: Custom search index implementation with TF-IDF scoring
-- **web/search/documents.py**: Document structure for search indexing
+- **web/search/index.py**: Custom search index, ranked by BM25 with extra weight for titles
+- **web/search/documents.py**: Document structure for search indexing, one per section of a page
+- **web/search/texts.py**: Texts of the elements of a page, without live previews
+- **web/search/excerpts.py**: Excerpts around the searched words
 - **web/search/analysis.py**: Text analysis and tokenization for search
+- A page with `?search=` in its address shows the results too, so the search works without JavaScript
 - Search index is built at startup using `build_index()` from all documentation and catalog pages
 
 #### Components & Styling

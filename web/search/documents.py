@@ -1,39 +1,63 @@
 from collections import Counter
-from dataclasses import dataclass
+from collections.abc import Collection
+from dataclasses import dataclass, field
 
-from ludic.base import BaseElement
+from .analysis import tokenize
+from .excerpts import Content, Excerpt
 
-from .analysis import analyze
+
+def count_terms(text: str) -> Counter[str]:
+    return Counter(token.term for token in tokenize(text))
 
 
 @dataclass
 class Document:
-    """Ludic Web searchable document."""
+    """A section of a page, which is one result of the search."""
 
     id: int
-    title: BaseElement
-    content: BaseElement
+    title: str
+    # The names of the page and of its part of the site, e.g. ("Docs", "Forms").
+    place: tuple[str, str]
+    content: Content
     url: str
+    # The text before the first subheading stands for the whole page.
+    is_page: bool = False
+
+    title_terms: Counter[str] = field(init=False)
+    page_terms: Counter[str] = field(init=False)
+    heading_terms: Counter[str] = field(init=False)
+    text_terms: Counter[str] = field(init=False)
+    code_terms: Counter[str] = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.title_terms = count_terms(self.title)
+        self.page_terms = count_terms(self.place[1])
+        self.heading_terms = Counter(
+            token.term for flow, _ in self.content.headings for token in flow.tokens
+        )
+        self.text_terms = Counter(
+            token.term
+            for flow in (self.content.texts, self.content.summary)
+            for token in flow.tokens
+        )
+        self.code_terms = Counter(
+            token.term for flow in self.content.codes for token in flow.tokens
+        )
 
     @property
-    def fulltext(self) -> str:
-        return " ".join([self.title.text, self.content.text])
+    def terms(self) -> set[str]:
+        return {
+            *self.title_terms,
+            *self.page_terms,
+            *self.heading_terms,
+            *self.text_terms,
+            *self.code_terms,
+        }
 
-    def analyze(self) -> None:
-        self.term_frequencies = Counter(analyze(self.fulltext))
+    @property
+    def length(self) -> int:
+        return self.text_terms.total() + self.code_terms.total()
 
-    def term_frequency(self, term: str) -> int:
-        return self.term_frequencies.get(term, 0)
-
-    def get_content(self, max_words: int) -> BaseElement:
-        children = []
-        words = 0
-
-        for child in self.content.children:
-            if isinstance(child, BaseElement):
-                children.append(child)
-                words += child.text.count(" ") + 1
-            if words >= max_words:
-                break
-
-        return type(self.content)(*children, **self.content.attrs)
+    def get_excerpt(self, terms: Collection[str]) -> Excerpt:
+        titles = self.title_terms.keys() | self.page_terms.keys()
+        return self.content.get_excerpt(terms, not titles.isdisjoint(terms))

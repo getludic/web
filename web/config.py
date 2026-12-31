@@ -17,6 +17,7 @@ BLUESKY_URL = os.getenv(
 )
 
 SEARCH_MAX_LENGTH = 100
+SEARCH_MAX_RESULTS = 20
 
 # The file dist/htmx.min.js of the npm package htmx.org. The version is a part of
 # the name, so a new version is never mixed up with a cached old one.
