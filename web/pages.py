@@ -1,8 +1,10 @@
 import json
+from collections.abc import Sequence
 from typing import NotRequired, override
 
 from ludic import Component
 from ludic.attrs import Attrs
+from ludic.base import BaseElement
 from ludic.catalog.layouts import Stack
 from ludic.catalog.navigation import TableOfContents
 from ludic.catalog.pages import Body, Head, HtmlPage
@@ -11,7 +13,15 @@ from ludic.types import AnyChildren
 from ludic.web import Request
 
 from . import config
-from .components import Menu, MobileMenu, PageActions, SiteFooter, SiteHeader
+from .components import (
+    Menu,
+    MobileMenu,
+    PageActions,
+    SiteFooter,
+    SiteHeader,
+    get_search_query,
+    get_search_results,
+)
 from .navigation import HOME, PageInfo, get_page, markdown_path
 from .themes import dark_theme, light_theme
 
@@ -213,6 +223,12 @@ class BasePage(Component[AnyChildren, BasePageAttrs]):
         )
 
 
+def get_content(page: BaseElement, request: Request) -> Sequence[AnyChildren]:
+    """Get the content of the page, or the results if its address has ``?search=``."""
+    results = get_search_results(request, get_search_query(request))
+    return page.children if results is None else [results]
+
+
 class PageAttrs(Attrs):
     request: Request
     active_item: str | None
@@ -323,7 +339,7 @@ class Page(Component[AnyChildren, PageAttrs]):
                 ),
                 main(
                     MobileMenu(request=request, active_item=active_item),
-                    Stack(*self.children, id="main-content"),
+                    Stack(*get_content(self, request), id="main-content"),
                     div(actions, classes=["page-footer"]),
                 ),
                 aside(
@@ -350,7 +366,7 @@ class HomePage(Component[AnyChildren, HomePageAttrs]):
     def render(self) -> BasePage:
         request = self.attrs["request"]
         return BasePage(
-            main(*self.children, id="main-content", classes=["home"]),
+            main(*get_content(self, request), id="main-content", classes=["home"]),
             request=request,
             page=HOME,
             path=request.url_path_for("index"),

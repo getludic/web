@@ -203,6 +203,19 @@ def test_headings_do_not_skip_levels() -> None:
                 assert level <= previous + 1, (url, levels)
 
 
+def test_only_small_controls_have_a_tooltip() -> None:
+    small = {"a", "abbr", "button", "img", "input", "select", "textarea"}
+    with TestClient(app) as client:
+        paths = [
+            app.url_path_for(f"{section.name}:{page.name}")
+            for section in SECTIONS
+            for page in section.pages
+        ]
+        for path in ("/", *paths):
+            tags = re.findall(r"<(\w+)\s[^>]*?\btitle=", client.get(path).text)
+            assert set(tags) <= small, path
+
+
 def test_every_page_links_its_markdown_version() -> None:
     with TestClient(app) as client:
         for section in SECTIONS:
@@ -292,13 +305,13 @@ def test_repeated_search_gives_the_same_html() -> None:
         first, second = (
             client.post("/search/", data={"search": "button"}).text for _ in range(2)
         )
-        assert 'class="small btn primary"' in first
+        assert "<mark>Buttons</mark>" in first
         assert first == second
 
 
 def test_search_without_any_word_finds_nothing() -> None:
     with TestClient(app) as client:
-        for query in ("the", "?", " ", "the of ..."):
+        for query in ("the", "?", "the of ..."):
             response = client.post("/search/", data={"search": query})
             assert response.status_code == 200, query
             assert "No results found" in response.text
@@ -308,7 +321,7 @@ def test_search_uses_only_the_start_of_a_long_query() -> None:
     with TestClient(app) as client:
         response = client.post("/search/", data={"search": "button " * 10_000})
         assert response.status_code == 200
-        title = response.text.split("</h2>")[0]
+        title = response.text.split("</h1>")[0]
         assert len(title) < config.SEARCH_MAX_LENGTH + 200
 
 

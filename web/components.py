@@ -1,9 +1,9 @@
-from typing import override
+from typing import TYPE_CHECKING, cast, override
 
 from ludic import Component
 from ludic.attrs import Attrs, GlobalAttrs
-from ludic.catalog.cards import Card
-from ludic.catalog.forms import InputField, InputFieldAttrs
+from ludic.catalog.forms import InputField
+from ludic.catalog.headers import H1
 from ludic.catalog.layouts import Cluster
 from ludic.catalog.navigation import NavBar, Navigation, NavItem
 from ludic.catalog.pages import ColorSchemeToggle
@@ -15,21 +15,41 @@ from ludic.html import (
     details,
     div,
     footer,
+    form,
+    h2,
     img,
     li,
+    mark,
     nav,
     p,
-    span,
     style,
     summary,
     ul,
 )
-from ludic.types import AnyChildren, NoChildren, Safe
+from ludic.styles.types import CSSProperties
+from ludic.types import NoChildren, Safe
 from ludic.web import Request
 
 from . import config
 from .navigation import SECTIONS, get_page
 from .themes import field_color
+
+if TYPE_CHECKING:
+    from .search import Index
+
+SEARCH_STATUS_ID = "search-status"
+
+# The types of Ludic do not know the second property, without which the third one
+# does nothing.
+THREE_LINES = cast(
+    CSSProperties,
+    {
+        "display": "-webkit-box",
+        "-webkit-box-orient": "vertical",
+        "-webkit-line-clamp": "3",
+        "overflow": "hidden",
+    },
+)
 
 GITHUB_ICON = Safe(
     '<svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" '
@@ -158,7 +178,17 @@ class BlueskyLink(Component[NoChildren, IconLinkAttrs]):
         )
 
 
-class SearchBar(Component[NoChildren, InputFieldAttrs]):
+class SearchBarAttrs(Attrs):
+    request: Request
+
+
+class SearchBar(Component[NoChildren, SearchBarAttrs]):
+    """The search field, which works also without JavaScript.
+
+    The browser then opens the same page with ``?search=``, which shows the results
+    too, see ``get_search_results``.
+    """
+
     classes = ["search-bar"]
     styles = style.use(
         lambda theme: {
@@ -180,20 +210,44 @@ class SearchBar(Component[NoChildren, InputFieldAttrs]):
                 "border-color": theme.colors.primary,
                 "outline": f"{theme.borders.thin} solid {theme.colors.primary}",
             },
+            # Only for screen readers, which read a new text in it.
+            ".search-bar [role=status]": {
+                "position": "absolute",
+                "inline-size": "1px",
+                "block-size": "1px",
+                "margin": "0",
+                "overflow": "hidden",
+                "clip-path": "inset(50%)",
+                "white-space": "nowrap",
+            },
         }
     )
 
     @override
-    def render(self) -> InputField:
-        attrs: InputFieldAttrs = {
-            "type": "search",
-            "name": "search",
-            "placeholder": "Search the docs",
-            "aria_label": "Search the docs",
-            "maxlength": config.SEARCH_MAX_LENGTH,
-            **self.attrs,
-        }
-        return InputField(**attrs)
+    def render(self) -> form:
+        request = self.attrs["request"]
+        return form(
+            InputField(
+                type="search",
+                name="search",
+                value=get_search_query(request),
+                placeholder="Search the docs",
+                aria_label="Search the docs",
+                maxlength=config.SEARCH_MAX_LENGTH,
+            ),
+            p(id=SEARCH_STATUS_ID, role="status"),
+            role="search",
+            hx_post=request.url_for("search_docs").path,
+            hx_trigger="submit, input changed delay:400ms from:find input",
+            hx_target="#main-content",
+            hx_select="#main-content > *",
+            hx_select_oob=f"#{SEARCH_STATUS_ID}:innerHTML",
+            hx_swap="innerHTML show:window:top",
+            # An older answer must not replace a newer one.
+            hx_sync="this:replace",
+            # An empty query leads back to the page, see ``search_docs``.
+            hx_replace_url="true",
+        )
 
 
 class SiteHeaderAttrs(Attrs):
@@ -293,7 +347,7 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
         active = self.attrs["active_section"]
         links = []
         for section in SECTIONS:
-            title = "Docs" if section.name == "docs" else section.title
+            title = section.short_title
             url = request.url_for(f"{section.name}:index").path
             if active == section.name:
                 links.append(li(a(title, href=url, aria_current="page")))
@@ -309,12 +363,7 @@ class SiteHeader(Component[NoChildren, SiteHeaderAttrs]):
                 classes=["small"],
             ),
             Cluster(
-                SearchBar(
-                    hx_post=request.url_for("search_docs").path,
-                    hx_trigger="input changed delay:400ms, search",
-                    hx_target="#main-content",
-                    hx_select="#main-content",
-                ),
+                SearchBar(request=request),
                 GitHubLink(to=config.GITHUB_REPO_URL, label="Ludic on GitHub"),
                 BlueskyLink(to=config.BLUESKY_URL, label="Ludic on Bluesky"),
                 ColorSchemeToggle(),
@@ -581,42 +630,169 @@ class SiteFooter(Component[NoChildren, SiteFooterAttrs]):
 
 
 class SearchResultAttrs(Attrs):
-    title: AnyChildren
-    content: AnyChildren
+    title: str
+    place: str
+    excerpt: list[str | mark]
     url: str
 
 
 class SearchResult(Component[NoChildren, SearchResultAttrs]):
+    """One result. The title is its only link and covers the whole result."""
+
     classes = ["search-result"]
     styles = style.use(
         lambda theme: {
-            "#main-content.search-results": {
-                "max-inline-size": "50rem",
-                "margin-inline": "auto",
-                "padding": f"{theme.sizes.xxl} {theme.sizes.l} 0",
+            "li.search-result": {
+                "position": "relative",
+                "margin": "0",
+                "padding-block": theme.sizes.m,
+                "border-block-start": (
+                    f"{theme.borders.thin} solid {theme.colors.light.darken(1)}"
+                ),
+                "overflow-wrap": "anywhere",
             },
-            ".docs-layout #main-content.search-results": {
-                "margin-inline": "0",
-                "padding": "0",
+            ".search-result h2": {
+                "font-size": theme.fonts.size * 1.15,
+                "font-family": theme.fonts.primary,
+                "font-weight": "700",
+                "letter-spacing": "normal",
+                "line-height": 1.4,
             },
-            ".search-result .anchor": {
-                "display": "none",
-            },
-            ".search-result .read-more": {
+            ".search-result h2 a": {
                 "color": theme.colors.primary.darken(1),
-                "font-weight": "600",
+                "text-decoration": "none",
+            },
+            ".search-result h2 a::after": {
+                "content": "''",
+                "position": "absolute",
+                "inset": "0",
+            },
+            ".search-result:hover h2 a": {
+                "text-decoration": "underline",
+            },
+            ".search-result .place": {
+                "margin": "0",
+                "color": theme.colors.dark.lighten(1),
+                "font-size": theme.fonts.size * 0.875,
+            },
+            ".search-result .excerpt": {
+                **THREE_LINES,
+                "max-inline-size": "none",
+                "margin-block-start": theme.sizes.xxxs,
+                "font-size": theme.fonts.size * 0.95,
+                "line-height": 1.55,
+            },
+            ".search-result mark": {
+                "background": "none",
+                "color": theme.colors.dark.darken(1),
+                "font-weight": "700",
             },
         }
     )
 
     @override
-    def render(self) -> Card:
-        return Card(
-            self.attrs["title"],
-            self.attrs["content"],
-            span("Read more →", classes=["read-more"]),
-            to=self.attrs["url"],
+    def render(self) -> li:
+        return li(
+            h2(a(self.attrs["title"], href=self.attrs["url"])),
+            p(self.attrs["place"], classes=["place"]),
+            p(*self.attrs["excerpt"], classes=["excerpt"]),
         )
+
+
+class SearchResultsAttrs(Attrs):
+    request: Request
+    query: str
+    total: int
+
+
+class SearchResults(Component[SearchResult, SearchResultsAttrs]):
+    """The results of the search, which replace the content of the page."""
+
+    classes = ["search-results"]
+    styles = style.use(
+        lambda theme: {
+            ".search-results h1": {
+                "overflow-wrap": "anywhere",
+            },
+            ".search-results > p": {
+                "margin-block-start": theme.sizes.xs,
+                "color": theme.colors.dark.lighten(1),
+            },
+            ".search-results > ul": {
+                "margin-block-start": theme.sizes.l,
+                "padding": "0",
+                "list-style": "none",
+            },
+            ".home > .search-results": {
+                "max-inline-size": "50rem",
+                "margin-inline": "auto",
+                "padding": f"{theme.sizes.xxl} {theme.sizes.l} {theme.sizes.xxxxl}",
+            },
+            # These belong to the page that the results replaced.
+            (
+                ".docs-layout:has(.search-results) > .docs-aside > *",
+                ".docs-layout:has(.search-results) .page-footer",
+            ): {
+                "display": "none",
+            },
+        }
+    )
+
+    @property
+    def summary(self) -> str:
+        """The number of the results, shown and read by screen readers."""
+        total, shown = self.attrs["total"], len(self.children)
+        if not total:
+            return "No results found."
+        count = "1 result" if total == 1 else f"{total} results"
+        return count if shown == total else f"{count}, the first {shown} are here."
+
+    @override
+    def render(self) -> div:
+        heading = H1(f"Search results for “{self.attrs['query']}”", anchor=False)
+        if self.children:
+            return div(heading, p(self.summary), ul(*self.children))
+
+        request = self.attrs["request"]
+        docs, catalog, examples = (
+            a(section.short_title, href=request.url_for(f"{section.name}:index").path)
+            for section in SECTIONS
+        )
+        return div(
+            heading,
+            p(self.summary),
+            p(
+                t"Try fewer words or another one, or look for it in the {docs}, the "
+                t"{catalog} and the {examples}."
+            ),
+        )
+
+
+def get_search_query(request: Request) -> str:
+    return request.query_params.get("search", "").strip()[: config.SEARCH_MAX_LENGTH]
+
+
+def get_search_results(request: Request, query: str) -> SearchResults | None:
+    """Search for the query, or return nothing if it is empty."""
+    if not query:
+        return None
+    index: Index = request.state.index
+    terms = index.get_terms(query)
+    documents = index.search(query)
+    return SearchResults(
+        *(
+            SearchResult(
+                title=document.title,
+                place=" / ".join(document.place),
+                excerpt=document.get_excerpt(terms),
+                url=document.url,
+            )
+            for document in documents[: config.SEARCH_MAX_RESULTS]
+        ),
+        request=request,
+        query=query,
+        total=len(documents),
+    )
 
 
 class QuoteAttrs(Attrs):
